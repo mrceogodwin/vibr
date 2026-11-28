@@ -1982,3 +1982,645 @@
 @media (max-width:650px) {
   .vmp-category-options { grid-template-columns:1fr; }
 }
+
+
+/* --------------------------------------------------------------------------
+   DISCOVER — flagship African startup intelligence dashboard
+   Reference-matched five-card layout, built from live VIBR data.
+   -------------------------------------------------------------------------- */
+.vh-discover-dashboard {
+  width:min(1640px,calc(100% - 56px));
+  margin-top:54px;
+  scroll-margin-top:28px;
+}
+.vh-discover-heading {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:24px;
+  margin-bottom:30px;
+}
+.vh-discover-title-block { min-width:0; }
+.vh-discover-eyebrow {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:0 0 13px;
+  color:#1457FF;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:3px;
+}
+.vh-discover-eyebrow i {
+  width:47px;
+  height:2px;
+  display:block;
+  background:#1457FF;
+}
+.vh-discover-title-block h2 {
+  margin:0;
+  color:#101A31;
+  font-size:clamp(28px,3vw,42px);
+  font-weight:900;
+  line-height:1.08;
+  letter-spacing:-.065em;
+}
+.vh-discover-title-block h2 em {
+  background:linear-gradient(100deg,#16A8F6,#155BFF 60%,#5546F2);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  font-style:normal;
+}
+.vh-discover-title-block > p:last-child {
+  max-width:760px;
+  margin:10px 0 0;
+  color:#50627F;
+  font-size:14px;
+  line-height:1.5;
+}
+.vh-discover-tabs {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:flex-end;
+  gap:9px;
+}
+.vh-discover-tab {
+  min-height:46px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:0 18px;
+  border:1px solid #E5ECF7;
+  border-radius:999px;
+  background:rgba(255,255,255,.92);
+  box-shadow:0 5px 19px rgba(32,72,142,.07);
+  color:#18243A;
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.vh-discover-tab:hover { transform:translateY(-1px); border-color:#BFD1F5; }
+.vh-discover-tab.is-active {
+  border-color:#0B1A38;
+  background:#0B1A38;
+  color:#FFFFFF;
+  box-shadow:0 8px 24px rgba(10,27,62,.19);
+}
+.vh-discover-cards {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:13px;
+  align-items:stretch;
+}
+.vh-discover-card {
+  min-width:0;
+  min-height:515px;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:22px 20px 18px;
+  border:1px solid #DDE7F5;
+  border-radius:23px;
+  background:#FFFFFF;
+  box-shadow:0 10px 28px rgba(30,68,132,.055);
+  color:#101A31;
+  scroll-margin-top:30px;
+}
+.vh-discover-card-startups,
+.vh-discover-card-investors {
+  border-color:#112B56;
+  background:
+    radial-gradient(circle at 12% 93%,rgba(0,145,255,.28),transparent 40%),
+    radial-gradient(circle at 95% 4%,rgba(31,107,255,.28),transparent 35%),
+    linear-gradient(152deg,#123A7B 0%,#071A3A 48%,#07142F 100%);
+  box-shadow:0 17px 40px rgba(8,32,78,.19);
+  color:#FFFFFF;
+}
+.vh-discover-card-people {
+  border-color:#E2DAFF;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(255,255,255,.78),transparent 28%),
+    linear-gradient(155deg,#F1ECFF 0%,#F8F5FF 50%,#EDE8FF 100%);
+  box-shadow:0 12px 32px rgba(104,75,203,.1);
+}
+.vh-discover-card-top {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:21px;
+}
+.vh-discover-card-label {
+  min-width:0;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  color:#152039;
+  font-size:11px;
+  font-weight:950;
+  letter-spacing:.25px;
+}
+.vh-discover-card-startups .vh-discover-card-label,
+.vh-discover-card-investors .vh-discover-card-label { color:#FFFFFF; }
+.vh-discover-card-sectors .vh-discover-card-label { color:#0B52F0; }
+.vh-discover-card-people .vh-discover-card-label { color:#2455E8; }
+.vh-discover-card-arrow {
+  flex:0 0 auto;
+  color:#17243A;
+  font-size:21px;
+  line-height:1;
+}
+.vh-discover-card-startups .vh-discover-card-arrow,
+.vh-discover-card-investors .vh-discover-card-arrow { color:#FFFFFF; }
+.vh-discover-metric {
+  min-width:0;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+.vh-discover-metric > strong {
+  color:#101827;
+  font-size:clamp(34px,3vw,49px);
+  font-weight:950;
+  line-height:1;
+  letter-spacing:-.07em;
+  font-variant-numeric:tabular-nums;
+}
+.vh-discover-card-startups .vh-discover-metric > strong,
+.vh-discover-card-investors .vh-discover-metric > strong { color:#FFFFFF; }
+.vh-discover-live-pill,
+.vh-discover-growth-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 9px;
+  border:1px solid #BFEAD1;
+  border-radius:999px;
+  background:#DDF8E8;
+  color:#16764A;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:7px;
+  font-weight:950;
+  letter-spacing:.3px;
+  white-space:nowrap;
+}
+.vh-discover-live-pill i {
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#21A66C;
+}
+.vh-discover-card-startups .vh-discover-live-pill,
+.vh-discover-card-investors .vh-discover-live-pill {
+  border-color:rgba(147,239,190,.34);
+  background:rgba(95,219,157,.14);
+  color:#B6F3D1;
+}
+.vh-discover-card-startups .vh-discover-live-pill i,
+.vh-discover-card-investors .vh-discover-live-pill i { background:#65E0A2; }
+.vh-discover-growth-pill {
+  border-color:#D7CEFF;
+  background:#E7E0FF;
+  color:#6047C8;
+}
+.vh-discover-card-subtitle {
+  margin:9px 0 0;
+  color:#283A5B;
+  font-size:13px;
+  font-weight:550;
+  line-height:1.4;
+}
+.vh-discover-card-startups .vh-discover-card-subtitle,
+.vh-discover-card-investors .vh-discover-card-subtitle { color:#E0EAFF; }
+
+/* 01 — project footprint */
+.vh-discover-map {
+  position:relative;
+  min-height:192px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:8px -7px 7px;
+  overflow:hidden;
+}
+.vh-discover-map-orbit {
+  position:absolute;
+  inset:12% 8%;
+  border:1px solid rgba(78,160,255,.2);
+  border-radius:50%;
+  background:radial-gradient(ellipse at 50% 56%,rgba(0,132,255,.17),transparent 66%);
+  transform:rotate(-13deg);
+  box-shadow:0 0 38px rgba(0,115,255,.08);
+}
+.vh-discover-map .vh-africa-dots {
+  position:relative;
+  z-index:1;
+  top:auto;
+  left:auto;
+  width:76%;
+  max-width:238px;
+  height:auto;
+  opacity:.95;
+  filter:drop-shadow(0 4px 15px rgba(42,154,255,.2));
+}
+.vh-map-country-tag {
+  position:absolute;
+  z-index:2;
+  padding:3px 5px;
+  border:1px solid rgba(119,194,255,.38);
+  border-radius:5px;
+  background:rgba(5,21,49,.73);
+  color:#D7ECFF;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:7px;
+  font-weight:900;
+}
+.vh-map-country-tag.tag-ng { left:35%; top:48%; }
+.vh-map-country-tag.tag-ke { right:18%; top:54%; }
+.vh-map-country-tag.tag-za { left:56%; bottom:9%; }
+.vh-discover-card-insight {
+  min-height:50px;
+  margin:8px 0 14px;
+  color:#50627E;
+  font-size:11px;
+  font-weight:550;
+  line-height:1.52;
+}
+.vh-discover-card-insight strong { color:#16233C; font-weight:900; }
+.vh-discover-card-startups .vh-discover-card-insight,
+.vh-discover-card-investors .vh-discover-card-insight { color:#D9E7FF; }
+.vh-discover-card-startups .vh-discover-card-insight strong,
+.vh-discover-card-investors .vh-discover-card-insight strong { color:#FFFFFF; }
+
+/* 02 — sector distribution */
+.vh-discover-sector-main {
+  min-height:180px;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin:8px -3px 4px;
+}
+.vh-discover-donut {
+  width:clamp(104px,8vw,142px);
+  height:clamp(104px,8vw,142px);
+  flex:0 0 clamp(104px,8vw,142px);
+  display:grid;
+  place-items:center;
+  position:relative;
+  border-radius:50%;
+  box-shadow:0 5px 16px rgba(42,77,147,.08);
+}
+.vh-discover-donut::before {
+  content:"";
+  position:absolute;
+  inset:15%;
+  border:1px solid rgba(225,232,244,.8);
+  border-radius:50%;
+  background:#FFFFFF;
+  box-shadow:inset 0 0 0 7px #F8FAFE;
+}
+.vh-discover-donut > span {
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+}
+.vh-discover-donut strong {
+  color:#101A31;
+  font-size:21px;
+  font-weight:950;
+  letter-spacing:-.06em;
+}
+.vh-discover-donut small {
+  color:#63728A;
+  font-size:8px;
+  font-weight:750;
+  text-align:center;
+}
+.vh-discover-sector-legend {
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.vh-discover-sector-legend > div {
+  min-width:0;
+  display:grid;
+  grid-template-columns:9px minmax(0,1fr) 31px;
+  align-items:center;
+  gap:6px;
+}
+.vh-discover-sector-legend i { width:8px; height:8px; border-radius:50%; }
+.vh-discover-sector-legend span {
+  overflow:hidden;
+  color:#455775;
+  font-size:9px;
+  font-weight:650;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.vh-discover-sector-legend b {
+  color:#14223A;
+  font-size:9px;
+  font-weight:900;
+  text-align:right;
+}
+.vh-discover-sector-legend > p {
+  margin:0;
+  color:#74839A;
+  font-size:9px;
+  line-height:1.5;
+}
+.vh-discover-sector-bars {
+  height:46px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:6px;
+  margin:0 0 6px;
+  padding:0 6px 5px;
+  border-bottom:1px solid #E7EDF6;
+}
+.vh-discover-sector-bars > i {
+  width:100%;
+  max-width:15px;
+  min-height:5px;
+  display:block;
+  border-radius:4px 4px 1px 1px;
+  opacity:.82;
+}
+.vh-discover-sector-bars > span {
+  width:100%;
+  color:#98A5B8;
+  font-size:8px;
+  text-align:center;
+}
+
+/* 03 — investor network */
+.vh-investor-matrix {
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:6px;
+  margin:24px 0 17px;
+  padding:2px;
+}
+.vh-investor-matrix > i {
+  aspect-ratio:1;
+  display:block;
+  border-radius:3px;
+  background:#9BAFD1;
+  opacity:.52;
+}
+.vh-investor-matrix > i.tone-bright { background:#168DFF; opacity:.96; }
+.vh-investor-matrix > i.tone-mid { background:#3B78D9; opacity:.75; }
+.vh-investor-matrix > i.tone-soft { background:#C4D2EB; opacity:.58; }
+.vh-investor-types {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px 8px;
+  margin-bottom:8px;
+}
+.vh-investor-types > span {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:#E2ECFF;
+  font-size:8px;
+  font-weight:650;
+  white-space:nowrap;
+}
+.vh-investor-types > span i {
+  width:9px;
+  height:9px;
+  flex:0 0 auto;
+  border-radius:2px;
+  background:#155BFF;
+}
+.vh-investor-types > span:nth-child(2) i { background:#64D7F1; }
+.vh-investor-types > span:nth-child(3) i { background:#FFFFFF; }
+.vh-investor-types > span:nth-child(4) i { background:#8FA2C5; }
+
+/* 04 — funding chart placeholder until real round records exist */
+.vh-funding-not-tracked {
+  min-height:54px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:4px;
+}
+.vh-funding-not-tracked > strong {
+  color:#13213B;
+  font-size:26px;
+  font-weight:950;
+  line-height:1;
+  letter-spacing:-.055em;
+}
+.vh-funding-not-tracked > strong span { color:#1457FF; }
+.vh-funding-not-tracked > small {
+  color:#77869D;
+  font-size:8px;
+  line-height:1.4;
+}
+.vh-funding-chart {
+  position:relative;
+  height:151px;
+  margin:11px 0 0;
+}
+.vh-funding-chart svg { width:100%; height:100%; overflow:visible; }
+.vh-funding-gridline { fill:none; stroke:#E8EEF7; stroke-width:1; stroke-dasharray:3 5; }
+.vh-funding-placeholder-line { fill:none; stroke:#B8C7DF; stroke-width:2; stroke-dasharray:5 6; }
+.vh-funding-chart-label {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0 13px;
+  color:#8B9BB3;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:7px;
+  font-weight:850;
+  letter-spacing:1px;
+  text-align:center;
+}
+.vh-funding-months {
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+  margin-top:-3px;
+  color:#8998AE;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:7px;
+  letter-spacing:.4px;
+}
+
+/* 05 — actual builder profiles */
+.vh-discover-card-people .vh-discover-metric > strong { color:#10182D; }
+.vh-discover-avatar-stack {
+  min-height:63px;
+  display:flex;
+  align-items:center;
+  gap:0;
+  margin:12px 0 8px;
+}
+.vh-discover-avatar {
+  width:49px;
+  height:49px;
+  flex:0 0 auto;
+  display:block;
+  overflow:hidden;
+  margin-right:-7px;
+  border:3px solid rgba(255,255,255,.94);
+  border-radius:50%;
+  background:#E5EAF7;
+  box-shadow:0 4px 12px rgba(49,54,119,.15);
+  object-fit:cover;
+}
+.vh-discover-avatar-initial {
+  display:grid;
+  place-items:center;
+  color:#FFFFFF;
+  font-size:12px;
+  font-weight:950;
+}
+.vh-discover-avatar-initial.avatar-tone-0 { background:linear-gradient(135deg,#2563EB,#183A84); }
+.vh-discover-avatar-initial.avatar-tone-1 { background:linear-gradient(135deg,#7C3AED,#4D2B91); }
+.vh-discover-avatar-initial.avatar-tone-2 { background:linear-gradient(135deg,#0F9B8E,#14645E); }
+.vh-discover-avatar-initial.avatar-tone-3 { background:linear-gradient(135deg,#C07839,#87491C); }
+.vh-discover-people-list {
+  display:flex;
+  flex-direction:column;
+  margin:0 0 4px;
+  border-top:1px solid rgba(99,91,176,.15);
+}
+.vh-discover-people-list > div {
+  min-width:0;
+  min-height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  border-bottom:1px solid rgba(99,91,176,.13);
+}
+.vh-discover-people-list > div strong {
+  min-width:0;
+  overflow:hidden;
+  color:#182441;
+  font-size:9px;
+  font-weight:850;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.vh-discover-people-list > div span {
+  max-width:50%;
+  overflow:hidden;
+  color:#7B83A5;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:7px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.vh-discover-people-list > p {
+  margin:8px 0;
+  color:#747F9E;
+  font-size:9px;
+  line-height:1.5;
+}
+.vh-discover-card-people .vh-discover-card-insight { color:#626D91; }
+.vh-discover-card-people .vh-discover-card-insight strong { color:#182441; }
+
+/* Shared action row */
+.vh-discover-card-action {
+  width:100%;
+  min-height:46px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  margin-top:auto;
+  padding:0 15px;
+  border:1px solid #D9E4F5;
+  border-radius:13px;
+  background:linear-gradient(180deg,#FFFFFF,#F7FAFF);
+  box-shadow:0 7px 15px rgba(31,69,139,.1);
+  color:#13213B;
+  font-size:10px;
+  font-weight:900;
+  text-align:left;
+  transition:transform .17s ease,box-shadow .17s ease,border-color .17s ease;
+}
+.vh-discover-card-action > span {
+  color:#1457FF;
+  font-size:22px;
+  font-weight:500;
+  line-height:1;
+}
+.vh-discover-card-action:hover {
+  transform:translateY(-2px);
+  border-color:#9CB8F3;
+  box-shadow:0 10px 20px rgba(31,69,139,.15);
+}
+.vh-discover-card-startups .vh-discover-card-action,
+.vh-discover-card-investors .vh-discover-card-action {
+  border-color:rgba(255,255,255,.76);
+  background:linear-gradient(180deg,#FFFFFF,#EEF4FF);
+  color:#0C1C3A;
+}
+.vh-discover-data-note {
+  margin:12px 2px 0;
+  color:#8996AA;
+  font-size:8px;
+  line-height:1.5;
+  text-align:right;
+}
+
+/* Larger laptop and tablet layouts */
+@media (max-width:1350px) {
+  .vh-discover-dashboard { width:min(1240px,calc(100% - 44px)); }
+  .vh-discover-heading { align-items:flex-start; flex-direction:column; gap:18px; }
+  .vh-discover-tabs { justify-content:flex-start; flex-wrap:wrap; }
+  .vh-discover-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .vh-discover-card { min-height:490px; }
+}
+@media (max-width:850px) {
+  .vh-discover-dashboard { width:calc(100% - 36px); margin-top:40px; }
+  .vh-discover-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .vh-discover-card { min-height:490px; padding:18px 16px 15px; }
+  .vh-discover-heading { margin-bottom:20px; }
+  .vh-discover-title-block h2 { font-size:clamp(27px,5vw,38px); }
+  .vh-discover-tabs { width:100%; overflow-x:auto; flex-wrap:nowrap; padding:2px 1px 9px; }
+  .vh-discover-tab { min-height:41px; padding:0 14px; font-size:10px; }
+}
+@media (max-width:560px) {
+  .vh-discover-dashboard { width:calc(100% - 28px); margin-top:33px; }
+  .vh-discover-heading { gap:16px; }
+  .vh-discover-eyebrow { margin-bottom:9px; font-size:9px; letter-spacing:2.3px; }
+  .vh-discover-title-block h2 { font-size:29px; line-height:1.12; }
+  .vh-discover-title-block > p:last-child { font-size:11px; }
+  .vh-discover-cards { grid-template-columns:1fr; gap:11px; }
+  .vh-discover-card { min-height:0; padding:18px 17px 16px; border-radius:19px; }
+  .vh-discover-card-top { margin-bottom:15px; }
+  .vh-discover-metric > strong { font-size:42px; }
+  .vh-discover-map { min-height:190px; }
+  .vh-discover-map .vh-africa-dots { width:62%; }
+  .vh-discover-sector-main { min-height:170px; justify-content:center; }
+  .vh-discover-donut { width:132px; height:132px; flex-basis:132px; }
+  .vh-discover-sector-legend { max-width:190px; gap:10px; }
+  .vh-investor-matrix { gap:7px; }
+  .vh-funding-chart { height:130px; }
+  .vh-discover-card-action { min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .vh-discover-tab,.vh-discover-card-action { transition:none; }
+}
