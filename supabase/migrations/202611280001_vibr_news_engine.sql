@@ -38,7 +38,7 @@ CREATE POLICY "Public can read published news"
   USING (status = 'published');
 
 GRANT SELECT (
-  id, source_name, canonical_url, title, summary, category,
+  id, source_name, canonical_url, origin_type, title, summary, category,
   tags, image_url, published_at
 ) ON public.news_articles TO anon, authenticated;
 
