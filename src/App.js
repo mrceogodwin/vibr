@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import * as tus from "tus-js-client";
 import LandingPage from "./HomePage";
+import "./BuilderSignup.css";
 
 // ── SUPABASE CLIENT ──────────────────────────────────────────────────────────
 // Install: npm install @supabase/supabase-js
@@ -905,6 +906,7 @@ function AccountTypePage({mode="signup",navigate}){
 // ── AUTH (Builder login/signup) ───────────────────────────────────────────────
 function AuthPage({mode="login",navigate,onAuth}){
   const [isLogin,setIsLogin]=useState(mode==="login");
+  const [showPassword,setShowPassword]=useState(false);
   const [form,setForm]=useState({name:"",email:"",password:"",country:""});
   const [loading,setLoading]=useState(false);
   const [err,setErr]=useState("");
@@ -945,6 +947,164 @@ function AuthPage({mode="login",navigate,onAuth}){
       setLoading(false);
     }
   };
+
+
+  if (!isLogin) return (
+    <div className="vibr-builder-signup">
+      <header className="vbs-header">
+        <button type="button" className="vbs-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vbs-wordmark">VIBR<i /></span>
+          <span className="vbs-brand-divider" aria-hidden="true" />
+          <span className="vbs-brand-tagline">The African Builders Network</span>
+        </button>
+        <div className="vbs-header-right">
+          <span>Already a member?</span>
+          <button type="button" className="vbs-signin" onClick={()=>{setIsLogin(true);setErr("");}}>Sign in</button>
+        </div>
+      </header>
+
+      <main className="vbs-main">
+        <section className="vbs-left" aria-labelledby="vbs-title">
+          <span className="vbs-left-kicker">THE AFRICAN BUILDERS NETWORK</span>
+          <h1 id="vbs-title">Build what’s next.<br /><span>Together.</span></h1>
+          <p className="vbs-left-copy">Create your builder profile, share what you’re making, and connect with people who can help you move forward.</p>
+
+          <svg className="vbs-map" viewBox="0 0 420 310" role="img" aria-label="African builder network illustration">
+            <defs>
+              <pattern id="vbs-map-dots" width="11" height="11" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="1.8" fill="#1457ff" />
+              </pattern>
+              <clipPath id="vbs-map-africa">
+                <path d="M137 10 165 5 187 15 211 12 230 29 255 30 271 51 295 58 301 81 323 91 328 115 350 127 342 147 360 165 345 184 351 202 330 216 321 238 301 250 286 271 271 297 250 309 233 290 220 267 205 243 191 216 176 190 160 163 143 137 127 109 114 83 119 61 110 42Z" />
+              </clipPath>
+            </defs>
+            <g clipPath="url(#vbs-map-africa)">
+              <rect x="105" y="0" width="270" height="315" fill="url(#vbs-map-dots)" />
+            </g>
+            <path d="M154 111 Q205 66 265 92 M154 111 Q203 145 225 198 M265 92 Q299 140 336 160 M225 198 Q280 191 336 160 M225 198 Q229 244 262 278" fill="none" stroke="#1457ff" strokeWidth="1.5" opacity=".55" />
+            <circle cx="154" cy="111" r="6" fill="#1457ff" />
+            <circle cx="265" cy="92" r="6" fill="#1457ff" />
+            <circle cx="336" cy="160" r="6" fill="#1457ff" />
+            <circle cx="225" cy="198" r="6" fill="#1457ff" />
+            <circle cx="262" cy="278" r="6" fill="#1457ff" />
+          </svg>
+
+          <div className="vbs-benefits">
+            <div className="vbs-benefit">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m20 4 16 9-16 9-16-9 16-9Z" /><path d="m4 20 16 9 16-9M4 27l16 9 16-9" />
+              </svg>
+              <strong>Show your projects</strong>
+            </div>
+            <div className="vbs-benefit">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="15" cy="12" r="6" /><circle cx="29" cy="15" r="5" /><path d="M3 34v-3a12 12 0 0 1 24 0v3H3ZM27 25a9 9 0 0 1 10 9" />
+              </svg>
+              <strong>Meet collaborators</strong>
+            </div>
+            <div className="vbs-benefit">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="32" height="24" rx="3" /><path d="M14 11V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4M4 20h32M17 20v4h6v-4" />
+              </svg>
+              <strong>Find opportunities</strong>
+            </div>
+          </div>
+        </section>
+
+        <section className="vbs-form-card" aria-labelledby="vbs-form-title">
+          <div className="vbs-form-head">
+            <span className="vbs-form-step">BUILDER PROFILE · STEP 1 OF 1</span>
+            <h2 id="vbs-form-title">Create your builder account</h2>
+            <p>A few details to get started.</p>
+          </div>
+
+          {err && <div className="vbs-error" role="alert">{err}</div>}
+          {needsConfirmation && (
+            <button type="button" className="vbs-resend" onClick={resendConfirmation} disabled={resending}>
+              {resending ? "Sending confirmation email…" : "Resend confirmation email"}
+            </button>
+          )}
+          {resendSent && <p className="vbs-success" role="status">Confirmation email requested. Check your inbox and spam folder.</p>}
+
+          <form onSubmit={(event)=>{event.preventDefault();handleSubmit();}} noValidate>
+            <div className="vbs-field">
+              <label htmlFor="vbs-name">Full name</label>
+              <input
+                id="vbs-name"
+                className="vbs-input"
+                value={form.name}
+                onChange={event=>upd("name",event.target.value)}
+                placeholder="Your full name"
+                autoComplete="name"
+              />
+            </div>
+
+            <div className="vbs-field">
+              <label htmlFor="vbs-email">Email address</label>
+              <input
+                id="vbs-email"
+                className="vbs-input"
+                value={form.email}
+                onChange={event=>upd("email",event.target.value)}
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                aria-label="Email address"
+              />
+            </div>
+
+            <div className="vbs-field">
+              <label htmlFor="vbs-password">Password</label>
+              <div className="vbs-control-wrap">
+                <input
+                  id="vbs-password"
+                  className="vbs-input"
+                  value={form.password}
+                  onChange={event=>upd("password",event.target.value)}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Create a password"
+                  autoComplete="new-password"
+                  aria-label="Password"
+                />
+                <button type="button" className="vbs-password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {showPassword ? <><path d="M3 3l18 18" /><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" /><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.6 4.2 9.5 7-.3 1-1.1 2.1-2.2 3.2M6.2 6.3C3.9 7.8 2.7 10 2.5 12c.6 2.1 3.9 7 9.5 7 1 0 2-.2 2.9-.5" /></> : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" /><circle cx="12" cy="12" r="3" /></>}
+                  </svg>
+                </button>
+              </div>
+              <span className="vbs-hint">Use at least 8 characters.</span>
+            </div>
+
+            <div className="vbs-field">
+              <label htmlFor="vbs-country">Country</label>
+              <div className="vbs-control-wrap vbs-select-wrap">
+                <select id="vbs-country" className="vbs-select" value={form.country} onChange={event=>upd("country",event.target.value)}>
+                  <option value="">Select your country</option>
+                  {["Nigeria 🇳🇬","Kenya 🇰🇪","Ghana 🇬🇭","South Africa 🇿🇦","Ethiopia 🇪🇹","Senegal 🇸🇳","Rwanda 🇷🇼","Other"].map(country=><option key={country} value={country}>{country}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" className="vbs-submit" disabled={loading}>
+              {loading ? "Creating your account…" : <>Create builder account <span aria-hidden="true">→</span></>}
+            </button>
+            <p className="vbs-legal">By continuing, you agree to VIBR’s terms and privacy policy.</p>
+          </form>
+
+          <div className="vbs-form-bottom">
+            Already have an account?{" "}
+            <button type="button" className="vbs-inline-link" onClick={()=>{setIsLogin(true);setErr("");}}>Sign in</button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="vbs-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vbs-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>
+    </div>
+  );
+
 
   return (
     <div className="vibr-auth-grid" style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr"}}>
