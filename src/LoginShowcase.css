@@ -592,3 +592,148 @@
 @media (prefers-reduced-motion:reduce) {
   .vibr-login-page * { transition-duration:.01ms!important; animation-duration:.01ms!important; animation-iteration-count:1!important; }
 }
+
+/* Builder Sign In — same flagship light system as Investor and Company access */
+.vl-builder-main {
+  grid-template-columns:minmax(0,1.08fr) minmax(390px,.72fr);
+  gap:clamp(38px,6vw,90px);
+}
+.vl-builder-left {
+  min-height:520px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:15px 0 8px;
+}
+.vl-builder-left .vl-map-mark {
+  width:clamp(150px,17vw,230px);
+  height:auto;
+  top:-30px;
+  right:2%;
+  opacity:.16;
+}
+.vl-builder-left .vl-hero-title { max-width:670px; }
+.vl-builder-left .vl-hero-copy { max-width:620px; }
+.vl-builder-benefits {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-top:13px;
+}
+.vl-builder-benefits article {
+  min-width:0;
+  min-height:125px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:12px;
+  padding:15px 13px;
+  border:1px solid #dce6f5;
+  border-radius:13px;
+  background:linear-gradient(145deg,#fff,#f8faff);
+  box-shadow:0 6px 20px rgba(28,65,139,.035);
+}
+.vl-builder-benefit-icon {
+  width:36px;
+  height:36px;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  border-radius:10px;
+  background:#edf3ff;
+  color:#1457ff;
+}
+.vl-builder-benefit-icon svg { width:21px; height:21px; }
+.vl-builder-benefits article > span:last-child {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.vl-builder-benefits strong {
+  color:#17243a;
+  font-size:10px;
+  font-weight:950;
+}
+.vl-builder-benefits small {
+  color:#6c7890;
+  font-size:8px;
+  line-height:1.45;
+}
+.vl-builder-signin-footnote {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:24px;
+  color:#78859b;
+  font-size:9px;
+  font-weight:650;
+}
+.vl-builder-footnote-mark {
+  width:25px;
+  height:25px;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:#111f3e;
+  color:#fff;
+  font-size:10px;
+  font-weight:950;
+}
+.vl-builder-login-card { width:100%; }
+.vl-builder-login-card .vl-login-fields { margin:0; }
+.vl-builder-resend {
+  min-height:40px;
+  padding:0 12px;
+  border:1px solid #d7a440;
+  border-radius:9px;
+  background:#fff9eb;
+  color:#95610a;
+  font-size:11px;
+  font-weight:850;
+}
+.vl-builder-resend:disabled { cursor:wait; opacity:.65; }
+.vl-builder-success {
+  padding:11px 12px;
+  border:1px solid #b7e4ce;
+  border-radius:9px;
+  background:#f0fbf5;
+  color:#14764b;
+  font-size:10px;
+  line-height:1.5;
+}
+.vl-builder-login-card .vl-login-links {
+  align-items:center;
+}
+@media (max-width:1120px) {
+  .vl-builder-main {
+    grid-template-columns:minmax(0,1.05fr) minmax(360px,.85fr);
+    gap:24px;
+  }
+  .vl-builder-benefits { gap:7px; }
+  .vl-builder-benefits article { padding:12px 10px; }
+}
+@media (max-width:850px) {
+  .vl-builder-main { grid-template-columns:1fr; gap:22px; }
+  .vl-builder-left { min-height:0; }
+  .vl-builder-benefits { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .vl-builder-benefits article { min-height:116px; }
+  .vl-builder-login-card { max-width:620px; justify-self:center; }
+}
+@media (max-width:560px) {
+  .vl-builder-left { padding:0; }
+  .vl-builder-left .vl-map-mark { width:86px; top:-9px; right:0; opacity:.2; }
+  .vl-builder-left .vl-hero-title { max-width:450px; }
+  .vl-builder-benefits { grid-template-columns:1fr; gap:7px; }
+  .vl-builder-benefits article {
+    min-height:0;
+    display:grid;
+    grid-template-columns:34px minmax(0,1fr);
+    align-items:center;
+    gap:10px;
+    padding:10px;
+  }
+  .vl-builder-benefit-icon { width:32px; height:32px; }
+  .vl-builder-signin-footnote { margin-top:14px; font-size:8px; }
+  .vl-builder-login-card .vl-login-links { gap:11px; }
+}
