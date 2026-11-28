@@ -34,7 +34,7 @@
   ],
   "crons": [
     {
-      "path": "/api/news",
+      "path": "/api/news?cron=1",
       "schedule": "0 6 * * *"
     }
   ]
