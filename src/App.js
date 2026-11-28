@@ -1666,7 +1666,7 @@ function CompanyLoginPage({navigate,onAuth}){
             </div>
             <div className="vl-showcase-grid" aria-live="polite">
               {projects.slice(0,4).map(project=><ProjectCard key={project.id} project={project}/>)}
-              {Array.from({length:Math.max(0,4-projects.length)},(_,index)=>(
+              {projectsLoaded&&Array.from({length:Math.max(0,4-projects.length)},(_,index)=>(
                 <div className="vl-project-empty" key={"empty-"+index}>
                   <span>MORE BUILDER WORK</span>
                   <strong>{index===0?"New project submissions":index===1?"New products and tools":"More builders to discover"}</strong>
@@ -2175,7 +2175,7 @@ function InvestorLoginPage({navigate,onAuth}){
             </div>
             <div className="vl-showcase-grid" aria-live="polite">
               {projects.slice(0,4).map(project=><ProjectCard key={project.id} project={project}/>)}
-              {Array.from({length:Math.max(0,4-projects.length)},(_,index)=>(
+              {projectsLoaded&&Array.from({length:Math.max(0,4-projects.length)},(_,index)=>(
                 <div className="vl-project-empty" key={"empty-"+index}>
                   <span>MORE DEAL FLOW</span>
                   <strong>{index===0?"New founder projects":index===1?"New products":"More teams to discover"}</strong>
