@@ -58,3 +58,36 @@ Vercel Hobby supports daily cron schedules; the schedule runs only after a Produ
 The current fixed RSS source list includes TechCabal, BBC Technology, BBC Business, TechCrunch, MIT Technology Review AI, The Verge AI, Bloomberg Technology, Business Insider Africa and Africanews Business.
 
 News summaries are taken from publisher feed descriptions where available. Story titles, source names and publication timestamps are kept with the article, and links point to the original publisher. VIBR does not copy full publisher articles.
+
+
+## 5. VIBR Market Pulse ticker
+
+Apply both market ticker migrations in order in the VIBR Supabase SQL Editor:
+
+1. `supabase/migrations/202611280002_vibr_market_pulse.sql`
+2. The same file includes the mixed-feed settings columns for the ticker categories, maximum item count and rotation interval.
+
+The market table is private to the server. Public visitors read the ticker through `GET /api/market-pulse`; browser code never receives the MyStocks API key.
+
+### Configure market data
+
+Add this server-only Vercel variable to Preview and Production:
+
+| Variable | Purpose |
+|---|---|
+| `MYSTOCKS_DATA_KEY` | MyStocks Africa Partner API key for market quote requests. |
+| `MYSTOCKS_BASE_URL` | Optional override. Production default is `https://mystocks.africa/api/v1/partner`; sandbox is `https://mystocks.africa/api/sandbox/v1/partner`. |
+
+Never prefix the key with `REACT_APP_` or `NEXT_PUBLIC_`. A sandbox key must use the sandbox base URL; a production key must use the production base URL.
+
+MyStocks African equity data is 15-minute delayed and targets a 900-second refresh interval. The ticker shows the provider's observation timestamps and stale flags. Do not relabel this feed as real-time. Display the required attribution: **Market data provided by MyStocks Africa**.
+
+### Super Admin controls
+
+1. Open Admin → **Market**.
+2. Enable or disable the homepage ticker.
+3. Choose any combination of markets, projects, discussions, project votes, connections, collaborations, bounties, challenges, new builder joins and VIBR Newsroom posts.
+4. Set the displayed mix to 20–50 items and choose how often the visible order reshuffles.
+5. Enable or disable randomized ordering, edit the stock watchlist, and save.
+
+The ticker assembles current quotes and public VIBR activity from the database. Entries are not fabricated. The number of visible items depends on the amount of actual content and valid provider quotes available at that time. The browser refreshes the activity feed periodically and reshuffles the selected real items according to the Super Admin settings.
