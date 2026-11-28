@@ -4979,6 +4979,205 @@ function CompaniesPage({navigate,returnTo,userRole}){
   );
 }
 
+function AdminNewsPanel({session}){
+  const token=session?.access_token||"";
+  const userId=session?.user?.id||"";
+  const [data,setData]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState("");
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+
+  const request=async(path,options={})=>{
+    const response=await fetch(path,{
+      ...options,
+      headers:{
+        "Content-Type":"application/json",
+        Authorization:"Bearer "+token,
+        ...(options.headers||{})
+      }
+    });
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(payload.error||"The News Engine request failed.");
+    return payload;
+  };
+
+  const refresh=useCallback(async()=>{
+    if(!token){setLoading(false);setError("A signed-in session is required.");return;}
+    setLoading(true);
+    try{
+      const payload=await request("/api/news?scope=admin");
+      setData(payload);
+      setError("");
+    }catch(err){
+      setError(err.message||"Could not load News Engine settings.");
+    }finally{
+      setLoading(false);
+    }
+  },[token]);
+
+  useEffect(()=>{refresh();},[refresh]);
+
+  const runScan=async()=>{
+    setBusy("scan");setNotice("");setError("");
+    try{
+      const result=await request("/api/news",{method:"POST",body:JSON.stringify({action:"sync"})});
+      setNotice(
+        "Scan complete · "+result.shortlisted+" stories shortlisted · "+
+        (result.mode==="auto-publish"?"published automatically":"sent to the review queue")+
+        (result.sourceErrors?.length?" · "+result.sourceErrors.length+" sources could not be reached":"")
+      );
+      await refresh();
+    }catch(err){setError(err.message);}
+    finally{setBusy("");}
+  };
+
+  const saveSettings=async(next)=>{
+    setBusy("settings");setError("");setNotice("");
+    try{
+      await request("/api/news",{method:"POST",body:JSON.stringify({
+        action:"update-settings",
+        auto_publish:next.auto_publish,
+        topics:next.topics
+      })});
+      await refresh();
+      setNotice("News Engine settings saved.");
+    }catch(err){setError(err.message);}
+    finally{setBusy("");}
+  };
+
+  const setArticleStatus=async(id,status)=>{
+    setBusy(id);setError("");setNotice("");
+    try{
+      await request("/api/news",{method:"POST",body:JSON.stringify({action:"set-status",id,status})});
+      await refresh();
+      setNotice(status==="published"?"Story published on the homepage.":"Story moved out of the review queue.");
+    }catch(err){setError(err.message);}
+    finally{setBusy("");}
+  };
+
+  const settings=data?.settings||{auto_publish:false,topics:[]};
+  const articles=data?.articles||[];
+  const pending=articles.filter(item=>item.status==="pending");
+
+  return (
+    <section className="vna-wrap">
+      <div className="vna-heading">
+        <div>
+          <span className="vna-kicker">EDITORIAL CONTROL ROOM</span>
+          <h2>VIBR <em>News Engine</em></h2>
+          <p>Global technology, AI, business and African ecosystem stories, selected for the people building what comes next.</p>
+        </div>
+        <button type="button" className="vna-primary" disabled={busy==="scan"||loading} onClick={runScan}>
+          {busy==="scan"?"SCANNING SOURCES…":"RUN GLOBAL SCAN →"}
+        </button>
+      </div>
+
+      {error&&(
+        <div className="vna-alert">
+          <strong>Action required</strong>
+          <p>{error}</p>
+          {/not authorised|not authorized/i.test(error)&&userId&&(
+            <div className="vna-id-row">
+              <code>{userId}</code>
+              <button type="button" onClick={()=>navigator.clipboard?.writeText(userId)}>Copy user ID</button>
+            </div>
+          )}
+        </div>
+      )}
+      {notice&&<div className="vna-notice">{notice}</div>}
+
+      {loading&&!data?(
+        <div className="vna-loading">Loading News Engine controls…</div>
+      ):data?(
+        <>
+          <div className="vna-overview">
+            <div><span>CONNECTED SOURCES</span><strong>{data.sources?.length||0}</strong><small>RSS publishers monitored</small></div>
+            <div><span>AWAITING REVIEW</span><strong>{pending.length}</strong><small>Stories ready for editorial review</small></div>
+            <div><span>PUBLISHED STORIES</span><strong>{articles.filter(item=>item.status==="published").length}</strong><small>Recent articles in the system</small></div>
+          </div>
+
+          <div className="vna-settings">
+            <div className="vna-settings-copy">
+              <span className="vna-kicker">PUBLISHING MODE</span>
+              <strong>Automatic publishing</strong>
+              <p>When enabled, new stories that match your topics are published automatically after deduplication and relevance filtering. Leave it off to review every story first.</p>
+            </div>
+            <label className="vna-switch-row">
+              <span>{settings.auto_publish?"AUTO-PUBLISH ON":"REVIEW BEFORE PUBLISHING"}</span>
+              <input
+                type="checkbox"
+                checked={!!settings.auto_publish}
+                disabled={!!busy}
+                onChange={event=>saveSettings({...settings,auto_publish:event.target.checked})}
+              />
+            </label>
+          </div>
+
+          <div className="vna-topic-box">
+            <div><span className="vna-kicker">COMMUNITY RELEVANCE</span><strong>Choose the topics VIBR follows</strong></div>
+            <div className="vna-topics">
+              {(data.topicOptions||[]).map(topic=>(
+                <label key={topic} className={(settings.topics||[]).includes(topic)?"is-selected":""}>
+                  <input
+                    type="checkbox"
+                    checked={(settings.topics||[]).includes(topic)}
+                    disabled={!!busy}
+                    onChange={event=>{
+                      const topics=event.target.checked
+                        ? [...(settings.topics||[]),topic]
+                        : (settings.topics||[]).filter(value=>value!==topic);
+                      saveSettings({...settings,topics});
+                    }}
+                  />
+                  {topic}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="vna-sources">
+            <div><span className="vna-kicker">GLOBAL SOURCE NETWORK</span><strong>Publishers being monitored</strong></div>
+            <div className="vna-source-list">
+              {(data.sources||[]).map(source=><span key={source.id}><i />{source.name}</span>)}
+            </div>
+          </div>
+
+          <div className="vna-queue-heading">
+            <div><span className="vna-kicker">EDITORIAL DESK</span><strong>Latest stories</strong></div>
+            <button type="button" onClick={refresh} disabled={!!busy}>Refresh list ↻</button>
+          </div>
+          <div className="vna-article-list">
+            {articles.length?articles.map(article=>(
+              <article key={article.id} className="vna-article">
+                <div className="vna-article-copy">
+                  <div className="vna-article-meta">
+                    <span>{article.category}</span><i>{article.source_name}</i>
+                    <b className={"status-"+article.status}>{article.status}</b>
+                  </div>
+                  <strong>{article.title}</strong>
+                  {article.summary&&<p>{article.summary}</p>}
+                  <a href={article.canonical_url} target="_blank" rel="noreferrer">Open original story ↗</a>
+                </div>
+                <div className="vna-article-actions">
+                  {article.status!=="published"&&<button type="button" disabled={!!busy} onClick={()=>setArticleStatus(article.id,"published")}>Publish</button>}
+                  {article.status!=="rejected"&&<button type="button" className="is-muted" disabled={!!busy} onClick={()=>setArticleStatus(article.id,"rejected")}>Reject</button>}
+                </div>
+              </article>
+            )):<div className="vna-empty">No stories yet. Run a global scan to fetch the latest headlines.</div>}
+          </div>
+        </>
+      ):null}
+
+      <div className="vna-security-note">
+        <strong>Super Admin access</strong>
+        <span>Publishing actions require a trusted Supabase app_metadata super_admin claim or this account ID in the Vercel environment variable VIBR_SUPER_ADMIN_IDS.</span>
+        {userId&&<code>{userId}</code>}
+      </div>
+    </section>
+  );
+}
+
 // ── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
 function AdminPage({navigate,session,profile,onSignOut}){
   const [tab,setTab]=useState("overview");
@@ -5036,7 +5235,7 @@ function AdminPage({navigate,session,profile,onSignOut}){
           <div style={{display:"flex",alignItems:"center",gap:5,marginTop:6,padding:"3px 7px",background:"rgba(209,43,43,.15)",border:"1px solid rgba(209,43,43,.4)",width:"fit-content"}}><span style={{width:5,height:5,background:"var(--red)",borderRadius:"50%",display:"inline-block",animation:"pulse 2s infinite"}}/><span style={{fontFamily:"var(--fm)",fontSize:7,color:"var(--r2)",letterSpacing:2}}>ADMIN</span></div>
         </div>
         <nav style={{flex:1,padding:"8px 0"}}>
-          {["overview","members","content","revenue","admins"].map(t=>{const a=tab===t;return <div key={t} onClick={()=>setTab(t)} style={{padding:"11px 16px",cursor:"pointer",transition:"all .15s",background:a?"rgba(209,43,43,.12)":"transparent",borderLeft:a?"3px solid var(--red)":"3px solid transparent",color:a?"var(--white)":"#555",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,textTransform:"uppercase",display:"flex",alignItems:"center",gap:8}} onMouseEnter={e=>{if(!a){e.currentTarget.style.background="#111";e.currentTarget.style.color="var(--white)";}}} onMouseLeave={e=>{if(!a){e.currentTarget.style.background="transparent";e.currentTarget.style.color="#555";}}}>{({overview:"⚡",members:"👥",content:"📋",revenue:"💰",admins:"🛡️"})[t]} {t}</div>;})}</nav>
+          {["overview","members","content","news","revenue","admins"].map(t=>{const a=tab===t;return <div key={t} onClick={()=>setTab(t)} style={{padding:"11px 16px",cursor:"pointer",transition:"all .15s",background:a?"rgba(209,43,43,.12)":"transparent",borderLeft:a?"3px solid var(--red)":"3px solid transparent",color:a?"var(--white)":"#555",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,textTransform:"uppercase",display:"flex",alignItems:"center",gap:8}} onMouseEnter={e=>{if(!a){e.currentTarget.style.background="#111";e.currentTarget.style.color="var(--white)";}}} onMouseLeave={e=>{if(!a){e.currentTarget.style.background="transparent";e.currentTarget.style.color="#555";}}}>{({overview:"⚡",members:"👥",content:"📋",news:"🗞️",revenue:"💰",admins:"🛡️"})[t]} {t}</div>;})}</nav>
         <div style={{padding:"12px",borderTop:"1px solid #1A1A1A"}}>
           <button onClick={()=>navigate("landing")} style={{width:"100%",padding:"8px",background:"transparent",border:"1px solid #2A2A2A",color:"#444",fontFamily:"var(--fm)",fontSize:8,letterSpacing:2,cursor:"pointer",textTransform:"uppercase",transition:"all .2s"}} onMouseEnter={e=>{e.target.style.borderColor="#555";e.target.style.color="#888";}} onMouseLeave={e=>{e.target.style.borderColor="#2A2A2A";e.target.style.color="#444";}}>← Exit Admin</button>
         </div>
@@ -5156,6 +5355,11 @@ function AdminPage({navigate,session,profile,onSignOut}){
                 </div>
               ))}
             </div>
+          </div>
+        )}
+        {tab==="news"&&(
+          <div className="fu">
+            <AdminNewsPanel session={session}/>
           </div>
         )}
         {tab==="admins"&&(
