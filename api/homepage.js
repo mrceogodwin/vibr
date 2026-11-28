@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
       admin.from("profiles").select("country").limit(5000),
       resolve(
         admin.from("posts")
-          .select("id,title,description,tags,niche,image_url,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country,role),comments(id)")
+          .select("id,title,description,tags,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country),comments(id)")
           .order("created_at", { ascending: false })
           .limit(30)
       ),
@@ -51,14 +51,14 @@ module.exports = async function handler(req, res) {
       ),
       resolve(
         admin.from("bounties")
-          .select("id,title,description,amount,currency,deadline,tags,status,created_at")
+          .select("id,title,description,amount,tags,status,created_at")
           .eq("status", "open")
           .order("created_at", { ascending: false })
           .limit(4)
       ),
       resolve(
         admin.from("collabs")
-          .select("id,project,description,roles,country,status,created_at")
+          .select("id,project,description,roles,status,created_at")
           .eq("status", "open")
           .order("created_at", { ascending: false })
           .limit(4)
@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
         displayTitle: item.title,
         description: item.description,
         kind: "Bounty",
-        detail: item.amount ? (item.currency || "USD") + " " + (Number(item.amount) / 100).toLocaleString() : "Paid opportunity",
+        detail: item.amount ? "USD " + (Number(item.amount) / 100).toLocaleString() : "Paid opportunity",
         page: "bounties",
         created_at: item.created_at
       })),
@@ -120,7 +120,6 @@ module.exports = async function handler(req, res) {
         description: post.description,
         tags: post.tags || [],
         niche: post.niche || "",
-        image_url: post.image_url || "",
         vote_count: post.vote_count || 0,
         created_at: post.created_at,
         author: {
@@ -128,7 +127,6 @@ module.exports = async function handler(req, res) {
           username: author.username || "",
           avatar_url: author.avatar_url || "",
           country: author.country || "",
-          role: author.role || "builder"
         },
         comment_count: Array.isArray(post.comments) ? post.comments.length : 0
       };
