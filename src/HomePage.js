@@ -13,14 +13,7 @@ const NAV = [
 
 const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS"];
 
-const HERO_LINES = [
-  "build things that matter.",
-  "find the people who move ideas forward.",
-  "turn skills into real opportunities.",
-  "connect across borders.",
-  "learn, share and grow together.",
-  "put African innovation on the map.",
-];
+const HERO_HEADLINE_END = "VIBR.";
 
 const PILLARS = [
   { number: "01", title: "Show what you’re building", copy: "Launch a project page, share progress and make your work discoverable.", detail: "PROJECTS & IDEAS", page: "feed", icon: "layers", tone: "ink" },
@@ -34,7 +27,7 @@ const PILLARS = [
 const ECOSYSTEM = [
   { title: "People", copy: "Meet builders and find your next collaborator.", page: "leaderboard", icon: "users" },
   { title: "Projects", copy: "Explore what African builders are creating.", page: "feed", icon: "layers" },
-  { title: "Collaborations", copy: "Find co-founders, teammates and creative partners.", page: "collabs", icon: "handshake" },
+  { title: "Startups", copy: "Discover African startups and emerging teams.", page: "companies", icon: "rocket" },
   { title: "Opportunities", copy: "Discover bounties, challenges and hackathons.", page: "bounties", icon: "briefcase" },
   { title: "Resources", copy: "Learn, share knowledge and grow your craft.", page: "hackathons", icon: "book" },
 ];
@@ -67,6 +60,9 @@ function Icon({ name, size = 19 }) {
     globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>,
     rocket: <><path d="M5 15c-1.5 0-2.5 1-3 3 2 0 3-.5 3-2" /><path d="M8 14 5 11c2-4 6-7 14-8-1 8-4 12-8 14l-3-3Z" /><circle cx="15" cy="9" r="1.5" /><path d="m8 16-1 5 4-3" /></>,
     chart: <><path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12" /></>,
+    zap: <><path d="m13 2-3 8h7l-6 12 1-9H5l8-11Z" /></>,
+    comment: <><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.5 8.5 0 0 1-3.5-.7L4 20l1.3-3.8A7.2 7.2 0 0 1 4 12c0-4.1 3.6-7.5 8-7.5s8 3.1 8 7Z" /></>,
+    bookmark: <><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" /></>,
     compass: <><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z" /></>,
     menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
@@ -180,6 +176,7 @@ function toHomePost(post, index) {
     avatar: profile.avatar_url || "",
     country: profile.country || "",
     role: profile.role || "",
+    image: post.image_url || "",
     tags: normalizeTags(post.tags),
     comments: Number.isFinite(comments) ? comments : 0,
     votes: Number.isFinite(votes) ? votes : 0,
@@ -277,6 +274,317 @@ function PillarCard({ item, onOpen }) {
       <span className="vh-pillar-copy">{item.copy}</span>
       <span className="vh-pillar-bottom"><i>{item.detail}</i><Icon name="arrow" size={15} /></span>
     </button>
+  );
+}
+
+
+function displayCount(value) {
+  return value == null ? "—" : Number(value).toLocaleString();
+}
+
+function MetricStrip({ stats }) {
+  const metrics = [
+    { key: "builders", label: "Builders", icon: "users" },
+    { key: "projects", label: "Projects", icon: "layers" },
+    { key: "collaborations", label: "Collaborations", icon: "handshake" },
+    { key: "opportunities", label: "Opportunities", icon: "zap" },
+    { key: "countries", label: "African countries", icon: "chart" },
+  ];
+  return (
+    <section className="vh-metric-strip vh-container" aria-label="VIBR platform metrics">
+      {metrics.map(metric => (
+        <div className="vh-metric" key={metric.key}>
+          <span className="vh-metric-icon"><Icon name={metric.icon} size={26}/></span>
+          <span className="vh-metric-copy">
+            <strong>{displayCount(stats?.[metric.key])}</strong>
+            <small>{metric.label}</small>
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function relativeTime(value) {
+  if (!value) return "Recently";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recently";
+  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  if (minutes < 60) return minutes < 2 ? "Just now" : minutes + "m ago";
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + "h ago";
+  const days = Math.floor(hours / 24);
+  return days < 7 ? days + "d ago" : date.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+}
+
+function DashboardProjectRow({ post, index, onOpen }) {
+  const palettes = ["violet","green","amber"];
+  return (
+    <button type="button" className="vh-dashboard-project" onClick={onOpen}>
+      <span className={"vh-project-mark "+palettes[index%palettes.length]}>
+        {post.image
+          ? <img src={post.image} alt="" loading="lazy"/>
+          : <Icon name={index===1?"compass":index===2?"book":"layers"} size={23}/>}
+      </span>
+      <span className="vh-dashboard-row-main">
+        <strong>{post.title}</strong>
+        <small>{post.description || ("By "+post.author)}</small>
+        <span className="vh-dashboard-tags">
+          {post.tags.slice(0,2).map(tag=><i key={tag}>{tag}</i>)}
+          {post.country&&<i>{post.country}</i>}
+        </span>
+      </span>
+      <Icon name="bookmark" size={17}/>
+    </button>
+  );
+}
+
+function DiscussionRow({ post, onOpen }) {
+  return (
+    <button type="button" className="vh-dashboard-discussion" onClick={onOpen}>
+      <ProfileThumb post={post} size="feed"/>
+      <span className="vh-dashboard-row-main">
+        <strong>{post.title}</strong>
+        <small>{post.author} <i>·</i> {post.comments} {post.comments===1?"reply":"replies"} <i>·</i> {relativeTime(post.createdAt)}</small>
+      </span>
+      <span className="vh-discussion-count"><Icon name="comment" size={13}/>{post.comments}</span>
+    </button>
+  );
+}
+
+function OpportunityRow({ item, onOpen }) {
+  return (
+    <button type="button" className="vh-dashboard-opportunity" onClick={onOpen}>
+      <span className="vh-opportunity-symbol"><Icon name={item.kind==="Collaboration"?"users":item.kind==="Grant / Challenge"?"rocket":"briefcase"} size={20}/></span>
+      <span className="vh-dashboard-row-main">
+        <strong>{item.displayTitle}</strong>
+        <small>{item.kind} <i>·</i> {item.detail}</small>
+      </span>
+      <span className="vh-opportunity-kind">{item.kind==="Collaboration"?"Co-founder":item.kind==="Grant / Challenge"?"Grant":"Open"}</span>
+    </button>
+  );
+}
+
+function LatestDashboard({ posts, opportunities, onPost, navigate }) {
+  const projects = posts.slice(0,3);
+  const discussions = posts.filter(post=>post.comments>0).slice(0,3);
+  return (
+    <section className="vh-section vh-container vh-latest-dashboard" aria-labelledby="vh-latest-title">
+      <div className="vh-section-heading vh-dashboard-section-heading">
+        <div>
+          <p className="vh-section-kicker">WHAT’S HAPPENING RIGHT NOW</p>
+          <h2 id="vh-latest-title">Latest on VIBR.</h2>
+          <p>New projects, conversations, opportunities and community activity.</p>
+        </div>
+        <button type="button" className="vh-section-link" onClick={()=>navigate("feed")}>View all <Icon name="arrow" size={15}/></button>
+      </div>
+      <div className="vh-latest-grid">
+        <section className="vh-dashboard-panel" aria-label="Recent projects">
+          <div className="vh-dashboard-panel-heading"><h3>Recent Projects</h3><button type="button" onClick={()=>navigate("feed")}>View all <Icon name="arrow" size={13}/></button></div>
+          <div className="vh-dashboard-list">
+            {projects.length ? projects.map((post,index)=>(
+              <DashboardProjectRow key={post.id} post={post} index={index} onOpen={()=>onPost(post.id)}/>
+            )) : (
+              <div className="vh-dashboard-empty">
+                <span><Icon name="layers" size={22}/></span>
+                <strong>Your next project belongs here.</strong>
+                <p>Share what you are building and make it discoverable across VIBR.</p>
+                <button type="button" onClick={()=>navigate("account-signup")}>Share a project <Icon name="arrow" size={13}/></button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="vh-dashboard-panel" aria-label="Community discussions">
+          <div className="vh-dashboard-panel-heading"><h3>Community Discussions</h3><button type="button" onClick={()=>navigate("community")}>View all <Icon name="arrow" size={13}/></button></div>
+          <div className="vh-dashboard-list">
+            {discussions.length ? discussions.map(post=>(
+              <DiscussionRow key={post.id} post={post} onOpen={()=>onPost(post.id)}/>
+            )) : (
+              <div className="vh-dashboard-empty">
+                <span><Icon name="message" size={22}/></span>
+                <strong>Start the first conversation.</strong>
+                <p>Ask a question, share a lesson or get feedback from other builders.</p>
+                <button type="button" onClick={()=>navigate("community")}>Join the conversation <Icon name="arrow" size={13}/></button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className="vh-dashboard-panel" aria-label="New opportunities">
+          <div className="vh-dashboard-panel-heading"><h3>New Opportunities</h3><button type="button" onClick={()=>navigate("bounties")}>View all <Icon name="arrow" size={13}/></button></div>
+          <div className="vh-dashboard-list">
+            {opportunities.length ? opportunities.slice(0,3).map(item=>(
+              <OpportunityRow key={item.id} item={item} onOpen={()=>navigate(item.page)}/>
+            )) : (
+              <div className="vh-dashboard-empty">
+                <span><Icon name="briefcase" size={22}/></span>
+                <strong>Make the next opportunity happen.</strong>
+                <p>Explore open bounties, grants and collaborations as new listings arrive.</p>
+                <button type="button" onClick={()=>navigate("bounties")}>Explore opportunities <Icon name="arrow" size={13}/></button>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
+function sectorFor(tag) {
+  const value=String(tag||"").toLowerCase();
+  if(/ai|machine|data|artificial/.test(value))return "AI & Data";
+  if(/fintech|finance|payment|bank/.test(value))return "Fintech";
+  if(/health|medical|care/.test(value))return "HealthTech";
+  if(/education|learning|edtech/.test(value))return "EdTech";
+  if(/climate|energy|agri|farm/.test(value))return "ClimateTech";
+  if(/saas|software|platform|cloud/.test(value))return "SaaS";
+  return "Others";
+}
+
+function buildActivity(posts) {
+  const now=Date.now();
+  const buckets=Array.from({length:5},(_,index)=>({
+    label:["4w ago","3w ago","2w ago","Last week","This week"][index],
+    start:now-(5-index)*7*86400000,
+    end:now-(4-index)*7*86400000,
+    count:0
+  }));
+  posts.forEach(post=>{
+    const time=new Date(post.createdAt||0).getTime();
+    const bucket=buckets.find(item=>time>=item.start&&time<item.end);
+    if(bucket)bucket.count+=1;
+  });
+  return buckets;
+}
+
+function TrendsDashboard({ posts, builders }) {
+  const sectorColors=["#245BEB","#63B1D9","#BD86F5","#27B7AC","#F3B348","#AAB8CC"];
+  const sectorCounts=posts.reduce((acc,post)=>{
+    (post.tags.length?post.tags:["Others"]).forEach(tag=>{
+      const sector=sectorFor(tag);
+      acc[sector]=(acc[sector]||0)+1;
+    });
+    return acc;
+  },{});
+  const sectorRows=Object.entries(sectorCounts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const sectorTotal=sectorRows.reduce((sum,item)=>sum+item[1],0);
+  let cursor=0;
+  const gradientStops=sectorRows.map((item,index)=>{
+    const start=sectorTotal?cursor/sectorTotal*100:0;
+    cursor+=item[1];
+    const end=sectorTotal?cursor/sectorTotal*100:100;
+    return sectorColors[index]+" "+start+"% "+end+"%";
+  });
+  const activity=buildActivity(posts);
+  const maxActivity=Math.max(1,...activity.map(item=>item.count));
+  const countryCounts=builders.reduce((acc,builder)=>{
+    const country=String(builder.country||"Not specified").replace(/\s*[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu,"").trim()||"Not specified";
+    acc[country]=(acc[country]||0)+1;
+    return acc;
+  },{});
+  const countries=Object.entries(countryCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const spotlight=builders[0];
+  const recentCount=posts.filter(post=>{
+    const time=new Date(post.createdAt||0).getTime();
+    return time>=Date.now()-30*86400000;
+  }).length;
+
+  return (
+    <section className="vh-section vh-container vh-trends-section" aria-labelledby="vh-trends-title">
+      <div className="vh-section-heading">
+        <div><p className="vh-section-kicker">THE SIGNAL BEHIND THE MOVEMENT</p><h2 id="vh-trends-title">Trends in the Ecosystem</h2><p>What African builders are working on right now.</p></div>
+      </div>
+      <div className="vh-trends-grid">
+        <article className="vh-trend-card vh-sectors-card">
+          <div className="vh-trend-card-heading"><h3>Top Sectors (Projects)</h3><span>LIVE DATA</span></div>
+          {sectorTotal?(
+            <div className="vh-sector-content">
+              <div className="vh-donut" style={{background:"conic-gradient("+gradientStops.join(",")+")"}}>
+                <span><strong>{posts.length.toLocaleString()}</strong><small>Projects</small></span>
+              </div>
+              <div className="vh-sector-legend">
+                {sectorRows.map(([name,count],index)=>(
+                  <div key={name}><i style={{background:sectorColors[index]}}/><span>{name}</span><b>{Math.round(count/sectorTotal*100)}%</b></div>
+                ))}
+              </div>
+            </div>
+          ):(
+            <div className="vh-trend-empty"><span><Icon name="chart" size={22}/></span><strong>Sector insights are taking shape.</strong><small>Project tags will reveal the most active sectors here.</small></div>
+          )}
+        </article>
+
+        <article className="vh-trend-card vh-activity-card">
+          <div className="vh-trend-card-heading"><h3>Activity <small>(Last 30 Days)</small></h3><span>{recentCount} NEW</span></div>
+          <div className="vh-bars" aria-label="Weekly project activity over the last 30 days">
+            {activity.map(item=>(
+              <div className="vh-bar-column" key={item.label}>
+                <span className="vh-bar-value">{item.count||""}</span>
+                <i style={{height:(item.count?Math.max(8,item.count/maxActivity*100):3)+"%"}}/>
+                <small>{item.label}</small>
+              </div>
+            ))}
+          </div>
+          <div className="vh-bars-caption">New projects shared by the community</div>
+        </article>
+
+        <article className="vh-trend-card vh-country-card">
+          <div className="vh-trend-card-heading"><h3>Builders by Country</h3><span>COMMUNITY</span></div>
+          <div className="vh-country-content">
+            <div className="vh-country-map"><AfricaDots/></div>
+            <div className="vh-country-list">
+              {countries.length?countries.map(([country,count])=>(
+                <div key={country}><i/><span>{country}</span><b>{count}</b></div>
+              )):<p>Country insights will appear as builders join VIBR.</p>}
+            </div>
+          </div>
+        </article>
+
+        <article className="vh-trend-card vh-spotlight-card">
+          <div className="vh-trend-card-heading"><h3>Builder Spotlight</h3><span>COMMUNITY VOICE</span></div>
+          {spotlight?(
+            <div className="vh-spotlight-content">
+              {spotlight.avatar_url
+                ? <img src={spotlight.avatar_url} alt="" loading="lazy"/>
+                : <span className="vh-spotlight-initials">{String(spotlight.full_name||spotlight.username||"VB").split(/\s+/).map(part=>part[0]).join("").slice(0,2).toUpperCase()}</span>}
+              <div><strong>{spotlight.full_name||spotlight.username||"VIBR Builder"}</strong><small>{spotlight.rank||"Builder"}{spotlight.country?" · "+spotlight.country.replace(/\s*[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu,"").trim():""}</small><p>{spotlight.bio||"Building, learning and moving ideas forward with the VIBR community."}</p><span>{Number(spotlight.vibe_points||0).toLocaleString()} Vibe Points</span></div>
+            </div>
+          ):(
+            <div className="vh-trend-empty"><span><Icon name="users" size={22}/></span><strong>Your profile could be featured.</strong><small>Builder spotlights will appear as community profiles grow.</small></div>
+          )}
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function InsightsSection({ navigate }) {
+  const stories=[
+    {type:"INSIGHT",title:"The AI opportunity for African builders",copy:"Explore how local knowledge, skills and new tools can become useful products.",image:"/home/talkai.jpg",page:"community"},
+    {type:"ECOSYSTEM",title:"Make your work visible across the network",copy:"A practical look at sharing projects, finding feedback and building in public.",image:"/home/crowd.jpg",page:"feed"},
+    {type:"GUIDE",title:"From your first idea to your first collaborator",copy:"Find the people and momentum that help a promising idea move forward.",image:"/home/builders-banner.jpg",page:"collabs"}
+  ];
+  return (
+    <section className="vh-section vh-container vh-insights-section" aria-labelledby="vh-insights-title">
+      <div className="vh-section-heading">
+        <div><p className="vh-section-kicker">KNOWLEDGE THAT MOVES YOU FORWARD</p><h2 id="vh-insights-title">Insights & Stories</h2><p>Ideas, perspectives and practical lessons from the world of African building.</p></div>
+        <button type="button" className="vh-section-link" onClick={()=>navigate("community")}>All articles <Icon name="arrow" size={15}/></button>
+      </div>
+      <div className="vh-insights-grid">
+        {stories.map(story=>(
+          <button type="button" className="vh-insight-card" key={story.title} onClick={()=>navigate(story.page)}>
+            <img src={story.image} alt="" loading="lazy"/>
+            <span className="vh-insight-copy">
+              <i>{story.type}</i>
+              <strong>{story.title}</strong>
+              <small>{story.copy}</small>
+              <b>Explore story <Icon name="arrow" size={13}/></b>
+            </span>
+            <Icon name="bookmark" size={17}/>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
