@@ -157,32 +157,28 @@ function ProfileThumb({ post, size = "md" }) {
     : <span className={"vh-profile-thumb vh-profile-initials is-" + size} aria-hidden="true">{post.initials || "VB"}</span>;
 }
 
-function ProjectRow({ post, onOpen }) {
-  return (
-    <button type="button" className="vh-project-row" onClick={onOpen}>
-      <ProfileThumb post={post} />
-      <span className="vh-row-main">
-        <strong>{post.title}</strong>
-        <small>{post.description || "Shared by " + post.author}</small>
-        <span className="vh-row-tags">
-          {post.tags.map((tag) => <i key={tag}>{tag}</i>)}
-          {post.country && <i>{post.country}</i>}
-        </span>
-      </span>
-      <span className="vh-row-end"><Icon name="arrow" size={15} /></span>
-    </button>
-  );
-}
+function LiveFeedCard({ post, onOpen }) {
+  const summary = post.description || post.title;
+  const tags = post.tags.length ? post.tags : (post.country ? [post.country] : []);
 
-function DiscussionRow({ post, onOpen }) {
   return (
-    <button type="button" className="vh-discussion-row" onClick={onOpen}>
-      <ProfileThumb post={post} size="sm" />
-      <span className="vh-row-main">
-        <strong>{post.title}</strong>
-        <small>{post.author} <span>·</span> {post.comments} {post.comments === 1 ? "reply" : "replies"} <span>·</span> {timeAgo(post.createdAt)}</small>
+    <button
+      type="button"
+      className="vh-live-item"
+      onClick={onOpen}
+      aria-label={"Open community post by " + post.author + ": " + summary}
+    >
+      <span className="vh-live-identity">
+        <ProfileThumb post={post} size="feed" />
+        <strong>{post.author}</strong>
+        <span className="vh-live-score"><i aria-hidden="true">▲</i>{post.votes.toLocaleString()}</span>
       </span>
-      <span className="vh-reply-count"><Icon name="message" size={13} />{post.comments}</span>
+      <span className="vh-live-summary">{summary}</span>
+      {tags.length > 0 && (
+        <span className="vh-live-tags">
+          {tags.map((tag, index) => <i key={tag + index}>{tag}</i>)}
+        </span>
+      )}
     </button>
   );
 }
@@ -286,8 +282,7 @@ export default function LandingPage({ navigate, getPosts }) {
     if (field) field.focus();
   };
 
-  const recentProjects = filteredPosts.slice(0, 3);
-  const conversations = [...filteredPosts].sort((a, b) => b.comments - a.comments).slice(0, 3);
+  const liveFeedPosts = filteredPosts.slice(0, 3);
 
   return (
     <div className="vh">
@@ -404,22 +399,28 @@ export default function LandingPage({ navigate, getPosts }) {
           </div>
 
           <div className="vh-activity-grid">
-            <section className="vh-panel" aria-labelledby="vh-projects-title">
-              <div className="vh-panel-heading"><div><span className="vh-panel-label">01 / BUILD</span><h3 id="vh-projects-title">Recent projects & ideas</h3></div><button type="button" onClick={() => go("feed")}>View all <Icon name="arrow" size={14} /></button></div>
-              <div className="vh-panel-content">
-                {loadingPosts ? <div className="vh-loading-lines"><i /><i /><i /></div> : recentProjects.length ? recentProjects.map((post) => <ProjectRow key={post.id} post={post} onOpen={() => go("feed")} />) : (
-                  <EmptyState title="The next build could be yours." copy="Be among the first to share a project or idea with the VIBR community." action="Share a project" onAction={() => go("account-signup")} />
-                )}
+            <section className="vh-panel vh-live-feed-panel" aria-labelledby="vh-live-feed-title">
+              <div className="vh-live-heading">
+                <div className="vh-live-heading-title">
+                  <i className="vh-live-dot" aria-hidden="true" />
+                  <h3 id="vh-live-feed-title">LIVE FEED</h3>
+                  <span className="vh-live-heading-mark" aria-hidden="true" />
+                </div>
+                <button type="button" className="vh-live-view-all" onClick={() => go("feed")}>Explore feed <Icon name="arrow" size={14} /></button>
               </div>
-            </section>
-
-            <section className="vh-panel" aria-labelledby="vh-discussions-title">
-              <div className="vh-panel-heading"><div><span className="vh-panel-label">02 / EXCHANGE</span><h3 id="vh-discussions-title">Builder conversations</h3></div><button type="button" onClick={() => go("community")}>Join in <Icon name="arrow" size={14} /></button></div>
-              <div className="vh-panel-content">
-                {loadingPosts ? <div className="vh-loading-lines"><i /><i /><i /></div> : conversations.length ? conversations.map((post) => <DiscussionRow key={post.id} post={post} onOpen={() => go("feed")} />) : (
-                  <EmptyState title="Good ideas start with a conversation." copy="Meet other builders, ask questions and share what you’re learning." action="Explore community" onAction={() => go("community")} />
-                )}
-              </div>
+              {loadingPosts ? (
+                <div className="vh-live-grid is-loading" aria-label="Loading community feed">
+                  {[0, 1, 2].map((item) => <div className="vh-live-skeleton" key={item}><i /><i /><i /></div>)}
+                </div>
+              ) : liveFeedPosts.length ? (
+                <div className="vh-live-grid">
+                  {liveFeedPosts.map((post) => <LiveFeedCard key={post.id} post={post} onOpen={() => go("feed")} />)}
+                </div>
+              ) : (
+                <div className="vh-live-empty">
+                  <EmptyState title="The next build could be yours." copy="Share a project or idea and be part of the VIBR community feed." action="Share a project" onAction={() => go("account-signup")} />
+                </div>
+              )}
             </section>
 
             <section className="vh-panel vh-opportunities-card" aria-labelledby="vh-opportunities-title">
