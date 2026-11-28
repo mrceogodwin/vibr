@@ -1251,3 +1251,106 @@
 @media (prefers-reduced-motion: reduce) {
   .vh-dashboard-loading i { animation:none; }
 }
+
+
+/* Hero community invitation — sits over the lower image area, away from faces */
+.vh-photo-join-card {
+  right:13px;
+  bottom:13px;
+  left:auto;
+  width:min(246px,calc(100% - 26px));
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  padding:12px 13px;
+  border:1px solid rgba(255,255,255,.86);
+  border-radius:15px;
+  background:rgba(255,255,255,.97);
+  box-shadow:0 12px 32px rgba(15,35,76,.17);
+}
+.vh-photo-join-row {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.vh-photo-join-row .vh-caption-mark {
+  width:34px;
+  height:34px;
+  flex:0 0 auto;
+}
+.vh-photo-join-row > span:last-child {
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.vh-photo-join-row strong {
+  color:#13213A;
+  font-size:10px;
+  font-weight:900;
+  line-height:1.25;
+}
+.vh-photo-join-row small {
+  color:#718097;
+  font-size:8px;
+  line-height:1.3;
+}
+.vh-photo-join-card ul {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px 8px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.vh-photo-join-card li {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#3B4960;
+  font-size:7.5px;
+  font-weight:700;
+  line-height:1.25;
+}
+.vh-photo-join-card li i {
+  width:13px;
+  height:13px;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#EAF1FF;
+  color:#1457FF;
+  font-size:8px;
+  font-style:normal;
+  font-weight:900;
+}
+.vh-photo-join-card > button {
+  min-height:31px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:0 11px;
+  border:0;
+  border-radius:999px;
+  background:#1457FF;
+  color:#FFFFFF;
+  font-size:9px;
+  font-weight:850;
+  box-shadow:0 4px 12px rgba(20,87,255,.18);
+}
+.vh-photo-join-card > button:hover { background:#1046D2; }
+@media (max-width:460px) {
+  .vh-photo-join-card {
+    right:9px;
+    bottom:9px;
+    width:min(246px,calc(100% - 18px));
+    padding:10px;
+    gap:7px;
+  }
+  .vh-photo-join-card li { font-size:7px; }
+}
