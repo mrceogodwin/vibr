@@ -4,6 +4,7 @@ import LandingPage from "./HomePage";
 import "./BuilderSignup.css";
 import "./AccountType.css";
 import "./InvestorSignup.css";
+import "./CompanySignup.css";
 
 // ── SUPABASE CLIENT ──────────────────────────────────────────────────────────
 // Install: npm install @supabase/supabase-js
@@ -1221,100 +1222,343 @@ function CompanySignupPage({navigate,onAuth}){
   const [done,setDone]=useState(false);
   const [loading,setLoading]=useState(false);
   const [err,setErr]=useState("");
+  const [showPassword,setShowPassword]=useState(false);
+  const [companies,setCompanies]=useState([]);
+  const [companiesLoaded,setCompaniesLoaded]=useState(false);
+  const [companyPage,setCompanyPage]=useState(0);
   const [form,setForm]=useState({name:"",email:"",password:"",company:"",website:"",type:"",size:"",country:"",needs:[],bio:""});
   const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
   const toggleNeed=v=>setForm(f=>({...f,needs:f.needs.includes(v)?f.needs.filter(x=>x!==v):[...f.needs,v]}));
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
+  const steps=["Account Details","Company Profile","Hiring Needs"];
+
+  useEffect(()=>{
+    let active=true;
+    const loadCompanies=async()=>{
+      try{
+        const {data,error}=await supabase
+          .from("profiles")
+          .select("id,company_name,company_type,company_size,country,website,avatar_url,created_at")
+          .eq("role","company")
+          .order("created_at",{ascending:false})
+          .limit(24);
+        if(error) throw error;
+        const rows=Array.isArray(data)?data.filter(row=>String(row.company_name||"").trim()):[];
+        if(active) setCompanies(rows);
+      }catch(e){
+        if(active) setCompanies([]);
+      }finally{
+        if(active) setCompaniesLoaded(true);
+      }
+    };
+    loadCompanies();
+    return ()=>{active=false;};
+  },[]);
+
+  const pageSize=4;
+  const pageCount=Math.ceil(companies.length/pageSize);
+  const visibleCompanies=companies.length
+    ? Array.from({length:Math.min(pageSize,companies.length)},(_,i)=>companies[(companyPage*pageSize+i)%companies.length])
+    : [];
+  const moveCompanies=(direction)=>{
+    if(pageCount>1) setCompanyPage(page=>(page+direction+pageCount)%pageCount);
+  };
+
   const handleFinish=async()=>{
-    setErr(""); setLoading(true);
+    setErr("");
+    setLoading(true);
     try {
       await signUp({
-        email:form.email, password:form.password,
-        name:form.name, country:form.country,
+        email:form.email,password:form.password,
+        name:form.name,country:form.country,
         role:"company",
-        meta:{ company_name:form.company, company_type:form.type,
-               company_size:form.size, website:form.website,
-               bio:form.bio, needs:form.needs }
+        meta:{
+          company_name:form.company,
+          company_type:form.type,
+          company_size:form.size,
+          website:form.website,
+          bio:form.bio,
+          needs:form.needs
+        }
       });
       setDone(true);
       if(onAuth) onAuth();
-    } catch(e){ setErr(e.message||"Signup failed. Please try again."); }
-    finally { setLoading(false); }
+    } catch(e) {
+      setErr(e.message||"Signup failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
-  const steps=["Account Details","Company Profile","Hiring Needs"];
 
-  if(done) return (
-    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 20px",textAlign:"center"}}>
-      <div style={{fontSize:60,marginBottom:18}} className="fu">🏢</div>
-      <div className="fu1" style={{fontFamily:"var(--fd)",fontSize:44,letterSpacing:2,lineHeight:1,marginBottom:10}}>COMPANY <span style={{color:"var(--gr2)"}}>VERIFIED</span></div>
-      <p className="fu2" style={{color:"var(--muted)",fontSize:14,lineHeight:1.8,maxWidth:400,marginBottom:10}}>Your company account is live on VIBR. Start posting bounties, discovering builders, and sponsoring hackathons.</p>
-      <div className="fu3" style={{background:"rgba(34,160,80,.06)",border:"2px solid rgba(34,160,80,.2)",padding:"14px 24px",marginBottom:24,maxWidth:360,width:"100%"}}>
-        <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--gr2)",letterSpacing:2,marginBottom:8}}>WHAT YOU CAN DO NOW</div>
-        {["Post bounties — hire African builders","Browse top talent by rank and stack","Sponsor hackathons on VIBR","Build your company profile","Direct message any builder"].map(f=><div key={f} style={{fontSize:12,color:"#aaa",padding:"3px 0",display:"flex",gap:8}}><span style={{color:"var(--gr2)"}}>✓</span>{f}</div>)}
+  const CompanyCard=({company})=>{
+    const initials=String(company.company_name||"").split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+    return(
+      <article className="vcs-company-card">
+        <div className="vcs-company-logo">
+          <span>{initials||"CO"}</span>
+          {company.avatar_url&&<img src={company.avatar_url} alt={company.company_name+" profile image"} loading="lazy" onError={event=>{event.currentTarget.style.display="none";}}/>}
+        </div>
+        <strong className="vcs-company-name" title={company.company_name}>{company.company_name}</strong>
+        <span className="vcs-company-meta">{company.company_type||"VIBR COMPANY"}</span>
+        <span className="vcs-company-country">{company.country||"Africa"}</span>
+      </article>
+    );
+  };
+
+  const NetworkCarousel=()=>(
+    <section className="vcs-network" aria-labelledby="vcs-network-title">
+      <div className="vcs-network-head">
+        <div>
+          <h2 id="vcs-network-title">Companies on VIBR</h2>
+          <p>Registered organisations building across Africa.</p>
+        </div>
+        <div className="vcs-carousel-controls">
+          <button type="button" onClick={()=>moveCompanies(-1)} disabled={pageCount<2} aria-label="Previous companies">‹</button>
+          <button type="button" onClick={()=>moveCompanies(1)} disabled={pageCount<2} aria-label="Next companies">›</button>
+        </div>
       </div>
-      <button onClick={()=>navigate("company-dashboard")} style={{background:"var(--gr2)",color:"#fff",border:"2px solid var(--gr2)",padding:"13px 36px",fontFamily:"var(--fd)",fontSize:19,letterSpacing:3,cursor:"pointer",transition:"all .15s"}} onMouseEnter={e=>{e.target.style.background="transparent";e.target.style.color="var(--gr2)";}} onMouseLeave={e=>{e.target.style.background="var(--gr2)";e.target.style.color="#fff";}}>ENTER COMPANY DASHBOARD →</button>
+      <div className="vcs-company-grid" aria-live="polite">
+        {visibleCompanies.map(company=><CompanyCard key={company.id} company={company}/>)}
+        {!companiesLoaded&&<div className="vcs-company-empty"><strong>Loading company profiles</strong><span>Finding registered organisations on the VIBR network.</span></div>}
+        {companiesLoaded&&companies.length===0&&(
+          <div className="vcs-company-empty">
+            <strong>The VIBR company network is growing</strong>
+            <span>Company profiles will appear here as registered organisations complete their public company profiles. Your organisation can be part of what comes next.</span>
+          </div>
+        )}
+      </div>
+      {pageCount>1&&(
+        <div className="vcs-carousel-dots" aria-label="Company carousel pages">
+          {Array.from({length:pageCount},(_,index)=>(
+            <button type="button" key={index} className={index===companyPage?"is-active":""} onClick={()=>setCompanyPage(index)} aria-label={"Show company page "+(index+1)}/>
+          ))}
+        </div>
+      )}
+      <div className="vcs-network-note">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 2.5 23 6v7.4c0 6.4-4 10.2-9 12.1-5-1.9-9-5.7-9-12.1V6l9-3.5Z"/><path d="m9.5 14 3 3 6-6"/>
+        </svg>
+        <span>Discover real organisations, then introduce your company to Africa’s builder network.</span>
+      </div>
+    </section>
+  );
+
+  const CompanyShell=({children,showBottom=true})=>(
+    <div className="vibr-company-signup">
+      <header className="vcs-header">
+        <button type="button" className="vcs-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vcs-wordmark">VIBR<i/></span>
+          <span className="vcs-brand-divider" aria-hidden="true"/>
+          <span className="vcs-brand-tagline">The African Builders Network</span>
+        </button>
+        <nav className="vcs-header-nav" aria-label="VIBR navigation">
+          <button type="button" onClick={()=>navigate("feed")}>Discover</button>
+          <button type="button" onClick={()=>navigate("leaderboard")}>Builders</button>
+          <button type="button" onClick={()=>navigate("bounties")}>Opportunities</button>
+        </nav>
+        <div className="vcs-header-right">
+          <span>Already a member?</span>
+          <button type="button" className="vcs-signin" onClick={()=>navigate("company-login")}>Sign in</button>
+        </div>
+      </header>
+      {children}
+      {showBottom&&<footer className="vcs-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vcs-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>}
     </div>
   );
 
-  return (
-    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 20px"}}>
-      <div style={{width:"100%",maxWidth:560}}>
-        <div style={{textAlign:"center",marginBottom:28}} className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:3,lineHeight:1,marginBottom:5}}>COMPANY <span style={{color:"var(--gr2)"}}>SIGNUP</span></div>
-          <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:2}}>ACCESS AFRICA'S BEST BUILDER NETWORK</div>
-        </div>
-        <div style={{display:"flex",gap:0,marginBottom:30}}>
-          {steps.map((s,i)=><div key={s} style={{flex:1,paddingRight:i<2?9:0}}><div style={{height:3,background:i+1<=step?"var(--gr2)":"var(--s2)",marginBottom:5,transition:"background .3s"}}/><div style={{fontFamily:"var(--fm)",fontSize:8,letterSpacing:2,color:i+1<=step?"var(--gr2)":"var(--muted)",textTransform:"uppercase"}}>{String(i+1).padStart(2,"0")} {s}</div></div>)}
-        </div>
+  if(done) return(
+    <CompanyShell showBottom={false}>
+      <main className="vcs-done">
+        <div className="vcs-done-icon">✓</div>
+        <h1>Your company is on VIBR.</h1>
+        <p>Your company account has been created. Start building your profile, meeting African talent and exploring ways to work with the VIBR community.</p>
+        <button type="button" onClick={()=>navigate("company-dashboard")}>Enter company dashboard →</button>
+      </main>
+    </CompanyShell>
+  );
 
-        {step===1&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:30,letterSpacing:2,marginBottom:4}}>ACCOUNT <span style={{color:"var(--gr2)"}}>DETAILS</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>Create your VIBR company account.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            {[["Your Full Name","Contact person's name","text","name"],["Work Email","you@company.com","email","email"],["Password","Min 8 characters","password","password"]].map(([l,ph,type,key])=>(
-              <div key={key}><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>{l}</div><input value={form[key]} onChange={e=>upd(key,e.target.value)} type={type} placeholder={ph} style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
+  return(
+    <CompanyShell>
+      <main className="vcs-main">
+        <section className="vcs-left" aria-labelledby="vcs-hero-title">
+          <span className="vcs-kicker">COMPANY ON VIBR</span>
+          <h1 id="vcs-hero-title" className="vcs-hero-title">Grow your company with Africa’s <span>builders network.</span></h1>
+          <div className="vcs-green-rule" aria-hidden="true"/>
+          <p className="vcs-hero-copy">Create your company profile, showcase your projects, find talent, attract investors and partner on real opportunities across Africa.</p>
+
+          <div className="vcs-building-scene" aria-label="Abstract illustration of a modern VIBR business headquarters">
+            <div className="vcs-building-sky"/>
+            <div className="vcs-building">
+              <div className="vcs-building-front"/>
+              <div className="vcs-building-side"/>
+              <span className="vcs-building-sign">VIBR.</span>
+            </div>
+            <div className="vcs-building-glow"/>
+            <span className="vcs-building-caption"><i/> A network built for companies and builders</span>
+          </div>
+
+          <div className="vcs-benefits" aria-label="Company benefits">
+            <div className="vcs-benefit">
+              <span className="vcs-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19V9h5v10M10 19V4h5v15M16 19v-7h4v7M2 19h20"/></svg></span>
+              <strong>Showcase projects</strong>
+            </div>
+            <div className="vcs-benefit">
+              <span className="vcs-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="18" cy="9" r="2.5"/><path d="M2 21v-2a7 7 0 0 1 14 0v2H2ZM17 16a5 5 0 0 1 5 5"/></svg></span>
+              <strong>Hire talent</strong>
+            </div>
+            <div className="vcs-benefit">
+              <span className="vcs-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+              <strong>Attract investment</strong>
+            </div>
+            <div className="vcs-benefit">
+              <span className="vcs-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 12 4-4 4 1 2-2 4 1 4 4-3 3-3-2-3 3-3-2-3 2-3-4Z"/><path d="m7 8 3-3 4 1 3-1 3 3"/></svg></span>
+              <strong>Find partners</strong>
+            </div>
+          </div>
+
+          <NetworkCarousel/>
+        </section>
+
+        <section className="vcs-form-card" aria-labelledby="vcs-form-title">
+          <div className="vcs-stepper" aria-label="Company registration progress">
+            {steps.map((label,index)=>(
+              <div key={label} className={"vcs-step"+(index+1<=step?" is-active":"")}>
+                <div className="vcs-step-line"/>
+                <div className="vcs-step-label">{String(index+1).padStart(2,"0")} {label}</div>
+              </div>
             ))}
           </div>
-        </div>}
 
-        {step===2&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:30,letterSpacing:2,marginBottom:4}}>COMPANY <span style={{color:"var(--gr2)"}}>PROFILE</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>Tell builders about your company.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Company Name</div><input value={form.company} onChange={e=>upd("company",e.target.value)} placeholder="e.g. Paystack, Flutterwave, Your Startup" style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Website</div><input value={form.website} onChange={e=>upd("website",e.target.value)} placeholder="https://yourcompany.com" style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-              <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Company Type</div><select value={form.type} onChange={e=>upd("type",e.target.value)} style={{...inp,appearance:"none"}} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}><option value="">Select type</option>{CO_TYPES.map(t=><option key={t}>{t}</option>)}</select></div>
-              <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Team Size</div><select value={form.size} onChange={e=>upd("size",e.target.value)} style={{...inp,appearance:"none"}} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}><option value="">Select size</option>{CO_SIZES.map(s=><option key={s}>{s}</option>)}</select></div>
-            </div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Country / HQ</div><select value={form.country} onChange={e=>upd("country",e.target.value)} style={{...inp,appearance:"none"}} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}><option value="">Select country</option>{["Nigeria 🇳🇬","Kenya 🇰🇪","Ghana 🇬🇭","South Africa 🇿🇦","Remote / Global 🌍","Other"].map(c=><option key={c}>{c}</option>)}</select></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Company Bio</div><textarea value={form.bio} onChange={e=>upd("bio",e.target.value)} placeholder="What does your company do? What are you building?" rows={3} style={{...inp,resize:"none",lineHeight:1.6}} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
-          </div>
-        </div>}
+          {err&&<div className="vcs-form-alert" role="alert">{err}</div>}
 
-        {step===3&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:30,letterSpacing:2,marginBottom:4}}>HIRING <span style={{color:"var(--gr2)"}}>NEEDS</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>What roles are you looking to fill? This helps us surface relevant builders for you.</p>
-          <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:20}}>
-            {CO_NEEDS.map(n=><button key={n} onClick={()=>toggleNeed(n)} style={{padding:"8px 16px",fontFamily:"var(--fm)",fontSize:10,letterSpacing:1,background:form.needs.includes(n)?"var(--gr2)":"var(--s2)",color:form.needs.includes(n)?"#fff":"var(--muted)",border:`2px solid ${form.needs.includes(n)?"var(--gr2)":"var(--border)"}`,cursor:"pointer",transition:"all .15s"}}>{n}{form.needs.includes(n)?" ✓":""}</button>)}
-          </div>
-          <div style={{padding:"14px",background:"rgba(34,160,80,.04)",border:"1px solid rgba(34,160,80,.2)"}}>
-            <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--gr2)",letterSpacing:2,marginBottom:6}}>WHAT HAPPENS NEXT</div>
-            <p style={{fontSize:12,color:"var(--muted)",lineHeight:1.7}}>Your company profile goes live immediately. You can post bounties, search talent by stack and rank, and message any builder directly. No approval needed.</p>
-          </div>
-        </div>}
+          {step===1&&(
+            <>
+              <div className="vcs-form-heading">
+                <h2 id="vcs-form-title">Create your company account</h2>
+                <p>Set up your company on VIBR in a few simple steps.</p>
+              </div>
+              <div className="vcs-fields">
+                <div className="vcs-field">
+                  <label htmlFor="vcs-contact-name">Contact person’s full name</label>
+                  <input id="vcs-contact-name" className="vcs-input" value={form.name} onChange={event=>upd("name",event.target.value)} placeholder="e.g. John Adeyemi" autoComplete="name"/>
+                </div>
+                <div className="vcs-field">
+                  <label htmlFor="vcs-work-email">Work email</label>
+                  <input id="vcs-work-email" className="vcs-input" value={form.email} onChange={event=>upd("email",event.target.value)} type="email" placeholder="you@company.com" autoComplete="email"/>
+                </div>
+                <div className="vcs-field">
+                  <label htmlFor="vcs-password">Create password</label>
+                  <div className="vcs-input-wrap">
+                    <input id="vcs-password" className="vcs-input has-toggle" value={form.password} onChange={event=>upd("password",event.target.value)} type={showPassword?"text":"password"} placeholder="Create a secure password" autoComplete="new-password"/>
+                    <button type="button" className="vcs-password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?"Hide password":"Show password"}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        {showPassword?<><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.6 4.2 9.5 7-.3 1-1.1 2.1-2.2 3.2M6.2 6.3C3.9 7.8 2.7 10 2.5 12c.6 2.1 3.9 7 9.5 7 1 0 2-.2 2.9-.5"/></>:<><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}
+                      </svg>
+                    </button>
+                  </div>
+                  <span className="vcs-field-hint">Use at least 8 characters.</span>
+                </div>
+              </div>
+            </>
+          )}
 
-        <div style={{display:"flex",justifyContent:"space-between",marginTop:24}}>
-          <button onClick={step>1?()=>setStep(s=>s-1):()=>navigate("account-signup")} style={{background:"transparent",border:"2px solid var(--border)",color:"var(--muted)",padding:"9px 20px",fontFamily:"var(--fd)",fontSize:15,letterSpacing:3,cursor:"pointer",transition:"all .15s"}} onMouseEnter={e=>{e.target.style.borderColor="var(--text)";e.target.style.color="var(--text)";}} onMouseLeave={e=>{e.target.style.borderColor="var(--border)";e.target.style.color="var(--muted)";}}>← BACK</button>
-          <button onClick={step<3?()=>setStep(s=>s+1):handleFinish} style={{background:"var(--gr2)",color:"#fff",border:"2px solid var(--gr2)",padding:"9px 26px",fontFamily:"var(--fd)",fontSize:15,letterSpacing:3,cursor:"pointer",transition:"all .15s"}} onMouseEnter={e=>{e.target.style.background="transparent";e.target.style.color="var(--gr2)";}} onMouseLeave={e=>{e.target.style.background="var(--gr2)";e.target.style.color="#fff";}}>{step===3?"CREATE COMPANY →":"NEXT →"}</button>
-        </div>
-        <div style={{textAlign:"center",marginTop:18,fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:1}}>Already have an account? <span onClick={()=>navigate("company-login")} style={{color:"var(--gr2)",cursor:"pointer",textDecoration:"underline"}}>Log in</span></div>
-      </div>
-    </div>
+          {step===2&&(
+            <>
+              <div className="vcs-form-heading">
+                <h2 id="vcs-form-title">Tell us about your company</h2>
+                <p>Create a profile that helps builders and partners understand what you do.</p>
+              </div>
+              <div className="vcs-fields">
+                <div className="vcs-field">
+                  <label htmlFor="vcs-company-name">Company name</label>
+                  <input id="vcs-company-name" className="vcs-input" value={form.company} onChange={event=>upd("company",event.target.value)} placeholder="Your registered or trading name"/>
+                </div>
+                <div className="vcs-field">
+                  <label htmlFor="vcs-website">Company website</label>
+                  <input id="vcs-website" className="vcs-input" value={form.website} onChange={event=>upd("website",event.target.value)} placeholder="https://yourcompany.com" inputMode="url"/>
+                </div>
+                <div className="vcs-two-col">
+                  <div className="vcs-field">
+                    <label htmlFor="vcs-company-type">Company type</label>
+                    <div className="vcs-input-wrap vcs-select-wrap">
+                      <select id="vcs-company-type" className="vcs-select" value={form.type} onChange={event=>upd("type",event.target.value)}>
+                        <option value="">Select type</option>
+                        {CO_TYPES.map(type=><option key={type} value={type}>{type}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="vcs-field">
+                    <label htmlFor="vcs-team-size">Team size</label>
+                    <div className="vcs-input-wrap vcs-select-wrap">
+                      <select id="vcs-team-size" className="vcs-select" value={form.size} onChange={event=>upd("size",event.target.value)}>
+                        <option value="">Select size</option>
+                        {CO_SIZES.map(size=><option key={size} value={size}>{size}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div className="vcs-field">
+                  <label htmlFor="vcs-country">Country / HQ</label>
+                  <div className="vcs-input-wrap vcs-select-wrap">
+                    <select id="vcs-country" className="vcs-select" value={form.country} onChange={event=>upd("country",event.target.value)}>
+                      <option value="">Select country</option>
+                      {["Nigeria 🇳🇬","Kenya 🇰🇪","Ghana 🇬🇭","South Africa 🇿🇦","Remote / Global 🌍","Other"].map(country=><option key={country} value={country}>{country}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="vcs-field">
+                  <label htmlFor="vcs-bio">Company overview</label>
+                  <textarea id="vcs-bio" className="vcs-textarea" value={form.bio} onChange={event=>upd("bio",event.target.value)} placeholder="What does your company do? What are you building?" rows={3}/>
+                </div>
+              </div>
+            </>
+          )}
+
+          {step===3&&(
+            <>
+              <div className="vcs-form-heading">
+                <h2 id="vcs-form-title">What are you looking for?</h2>
+                <p>Select the skills and roles that would help your company move forward.</p>
+              </div>
+              <div className="vcs-fields">
+                <div className="vcs-field">
+                  <label>Hiring and collaboration needs</label>
+                  <div className="vcs-choice-group">
+                    {CO_NEEDS.map(need=>(
+                      <button type="button" key={need} className={"vcs-choice"+(form.needs.includes(need)?" is-selected":"")} onClick={()=>toggleNeed(need)} aria-pressed={form.needs.includes(need)}>
+                        {need}{form.needs.includes(need)?" ✓":""}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="vcs-next-info">
+                  <strong>YOUR COMPANY, CONNECTED</strong>
+                  <p>After registration, you can build out your company profile, publish bounties, discover talent and explore collaboration opportunities across the VIBR network.</p>
+                </div>
+              </div>
+            </>
+          )}
+
+          <div className="vcs-form-actions">
+            <button type="button" className="vcs-back" onClick={step>1?()=>setStep(current=>current-1):()=>navigate("account-signup")}>← Back</button>
+            <button type="button" className="vcs-next" disabled={loading} onClick={step<3?()=>{setErr("");setStep(current=>current+1);}:handleFinish}>
+              {loading?"Creating account…":step===1?"Continue to company profile":step===2?"Continue to hiring needs":"Create company account"}
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div className="vcs-form-bottom">
+            Already have a company account?
+            <button type="button" onClick={()=>navigate("company-login")}>Sign in</button>
+          </div>
+        </section>
+      </main>
+    </CompanyShell>
   );
 }
 
-// ── COMPANY LOGIN ──────────────────────────────────────────────────────────────
 function CompanyLoginPage({navigate,onAuth}){
   const [loading,setLoading]=useState(false);
   const [err,setErr]=useState("");
