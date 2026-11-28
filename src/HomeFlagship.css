@@ -1227,3 +1227,27 @@
   .vh-insight-copy > strong { font-size:10px; }
   .vh-insight-copy > small { font-size:7px; }
 }
+
+
+.vh-dashboard-loading {
+  min-height:196px;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:0 4px;
+}
+.vh-dashboard-loading i {
+  display:block;
+  height:58px;
+  border-bottom:1px solid #EDF0F5;
+  background:linear-gradient(90deg,#F1F4F9 24%,#F8FAFD 38%,#F1F4F9 62%);
+  background-size:400% 100%;
+  animation:vh-dashboard-shimmer 1.5s ease infinite;
+}
+@keyframes vh-dashboard-shimmer {
+  0% { background-position:100% 0; }
+  100% { background-position:0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh-dashboard-loading i { animation:none; }
+}
