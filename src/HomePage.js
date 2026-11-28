@@ -743,7 +743,7 @@ function MarketPulseTicker({navigate}) {
     };
   },[]);
 
-  const items=Array.isArray(market?.tickerItems)?market.tickerItems:[];
+  const items=useMemo(()=>Array.isArray(market?.tickerItems)?market.tickerItems:[],[market?.tickerItems]);
   const randomize=market?.tickerRandomize!==false;
   const rotationSeconds=Math.max(10,Math.min(120,Number(market?.tickerRotationSeconds)||24));
   const itemLimit=Math.max(12,Math.min(50,Number(market?.tickerMaxItems)||32));
@@ -778,7 +778,7 @@ function MarketPulseTicker({navigate}) {
           {marketItem?(
             <small>{item.symbol||item.detail}</small>
           ):(
-            <small>{item.detail||item.createdAt&&new Date(item.createdAt).toLocaleDateString()}</small>
+            <small>{item.detail||(item.createdAt&&new Date(item.createdAt).toLocaleDateString())}</small>
           )}
         </span>
         {marketItem?(
