@@ -5,6 +5,7 @@ import "./BuilderSignup.css";
 import "./AccountType.css";
 import "./InvestorSignup.css";
 import "./CompanySignup.css";
+import { InvestorLoginPage, CompanyLoginPage } from "./AuthLoginPages";
 
 // ── SUPABASE CLIENT ──────────────────────────────────────────────────────────
 // Install: npm install @supabase/supabase-js
@@ -1559,53 +1560,6 @@ function CompanySignupPage({navigate,onAuth}){
   );
 }
 
-function CompanyLoginPage({navigate,onAuth}){
-  const [loading,setLoading]=useState(false);
-  const [err,setErr]=useState("");
-  const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
-  const login=async()=>{
-    setErr(""); setLoading(true);
-    try {
-      await signIn({email,password});
-      if(onAuth) onAuth();
-    } catch(e){ setErr(e.message||"Login failed."); }
-    finally { setLoading(false); }
-  };
-  return (
-    <div className="vibr-auth-grid" style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr"}}>
-      <div className="vibr-auth-panel" style={{background:"#0A0A0A",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:"48px 46px",position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:"linear-gradient(90deg,transparent,var(--gr2),transparent)"}}/>
-        <div style={{cursor:"pointer"}} onClick={()=>navigate("landing")}><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:4,display:"flex",alignItems:"center"}}><span style={{color:"var(--white)"}}>V</span><span style={{color:"var(--red)"}}>I</span><span style={{color:"var(--white)"}}>B</span><span style={{color:"var(--gold)"}}>R</span><span style={{width:5,height:5,background:"var(--gr2)",borderRadius:"50%",marginLeft:2,marginBottom:2,display:"inline-block"}}/></div></div>
-        <div>
-          <div style={{fontFamily:"var(--fd)",fontSize:52,lineHeight:.9,color:"var(--white)",marginBottom:18,letterSpacing:-1}}>AFRICA'S<br/><span style={{color:"var(--gr2)"}}>BUILDER</span><br/>TALENT<br/>IS HERE.</div>
-          <p style={{color:"#666",fontSize:13,lineHeight:1.8,maxWidth:300,marginBottom:20}}>12,000+ vetted African builders ready to be hired. Post bounties, scout engineers, and build your team from one platform.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:9}}>{[["Paystack","Hired 23 engineers from VIBR in 2025"],["Flutterwave","Completed 14 bounties via VIBR builders"],["Andela","890 placements discovered through VIBR"]].map(([n,t])=><div key={n} style={{display:"flex",gap:9,alignItems:"flex-start"}}><span style={{color:"var(--gr2)",fontSize:11,marginTop:2}}>✦</span><div><div style={{color:"var(--gr2)",fontWeight:700,fontSize:12}}>{n}</div><div style={{color:"#555",fontSize:12,lineHeight:1.5}}>{t}</div></div></div>)}</div>
-        </div>
-        <div style={{fontFamily:"var(--fm)",fontSize:8,color:"var(--muted2)",letterSpacing:2}}>COMPANY ACCESS · POST BOUNTIES · HIRE BUILDERS</div>
-      </div>
-      <div style={{background:"var(--surface)",display:"flex",alignItems:"center",justifyContent:"center",padding:"48px 46px"}}>
-        <div style={{width:"100%",maxWidth:370}}>
-          <button onClick={()=>navigate("account-login")} style={{background:"transparent",border:"none",color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,cursor:"pointer",marginBottom:28,display:"flex",alignItems:"center",gap:6}} onMouseEnter={e=>e.target.style.color="var(--text)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>← All account types</button>
-          <div style={{marginBottom:26}}>
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}><span style={{fontSize:20}}>🏢</span><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:2,lineHeight:1,color:"var(--gr2)"}}>COMPANY<br/>LOGIN</div></div>
-            <div style={{color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,marginTop:4}}>ACCESS YOUR COMPANY DASHBOARD</div>
-          </div>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            {err&&<div style={{background:"rgba(209,43,43,.1)",border:"1px solid var(--red)",padding:"9px 12px",fontFamily:"var(--fm)",fontSize:10,color:"var(--r2)",letterSpacing:.5,marginBottom:4,lineHeight:1.5}}>{err}</div>}
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Work Email</div><input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="you@company.com" style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Password</div><input value={password} onChange={e=>setPassword(e.target.value)} type="password" placeholder="••••••••" aria-label="Password" style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-            <button onClick={login} disabled={loading} style={{width:"100%",background:loading?"var(--s2)":"var(--gr2)",color:loading?"var(--muted)":"#fff",border:`2px solid ${loading?"var(--border)":"var(--gr2)"}`,padding:"12px",fontFamily:"var(--fd)",fontSize:17,letterSpacing:3,cursor:loading?"not-allowed":"pointer",transition:"all .3s",display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginTop:4}}>{loading?<><div style={{width:14,height:14,border:"2px solid var(--gr2)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite"}}/> LOGGING IN...</>:"LOG IN →"}</button>
-            <div style={{textAlign:"center",color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)"}}>No account? <span onClick={()=>navigate("company-signup")} style={{color:"var(--gr2)",cursor:"pointer",textDecoration:"underline"}}>Create company account</span></div>
-            <div style={{textAlign:"center"}}><span onClick={()=>navigate("forgot-password")} style={{color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)",cursor:"pointer",textDecoration:"underline",transition:"color .2s"}} onMouseEnter={e=>e.target.style.color="var(--gr2)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>Forgot password?</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 const INV_FOCUS=["Fintech","EdTech","HealthTech","AgriTech","CleanTech","AI/ML","Web3","E-Commerce","Developer Tools","SaaS","Consumer Apps","DeepTech"];
 const INV_STAGES=["Pre-seed","Seed","Series A","Series B+","Any stage"];
 const INV_TYPES=["Angel Investor","Venture Capital","Corporate VC","Family Office","Accelerator / Incubator","Impact Fund","Syndicate Lead"];
@@ -1946,58 +1900,6 @@ function InvestorSignupPage({navigate,onAuth}){
         </button>
       </div>
     </InvestorShell>
-  );
-}
-
-function InvestorLoginPage({navigate,onAuth}){
-  const [loading,setLoading]=useState(false);
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
-  const [err,setErr]=useState("");
-  const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");
-  const login=async()=>{
-    setErr(""); setLoading(true);
-    try {
-      await signIn({email,password});
-      if(onAuth) onAuth();
-    } catch(e){ setErr(e.message||"Login failed."); }
-    finally { setLoading(false); }
-  };
-  return (
-    <div className="vibr-auth-grid" style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr"}}>
-      <div className="vibr-auth-panel" style={{background:"#0A0A0A",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:"48px 46px",position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:"linear-gradient(90deg,transparent,var(--gold),transparent)"}}/>
-        <div style={{cursor:"pointer"}} onClick={()=>navigate("landing")}><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:4,display:"flex",alignItems:"center"}}><span style={{color:"var(--white)"}}>V</span><span style={{color:"var(--red)"}}>I</span><span style={{color:"var(--white)"}}>B</span><span style={{color:"var(--gold)"}}>R</span><span style={{width:5,height:5,background:"var(--gr2)",borderRadius:"50%",marginLeft:2,marginBottom:2,display:"inline-block"}}/></div></div>
-        <div>
-          <div style={{fontFamily:"var(--fd)",fontSize:52,lineHeight:.9,color:"var(--white)",marginBottom:18,letterSpacing:-1}}>AFRICA'S<br/><span style={{color:"var(--gold)"}}>DEAL FLOW</span><br/>STARTS<br/>HERE.</div>
-          <p style={{color:"#666",fontSize:13,lineHeight:1.8,maxWidth:300,marginBottom:20}}>12,000+ vetted African builders. Filter by sector, stage, and rank. Find your next investment before anyone else.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:9}}>{[["Ventures Platform","Invested in 3 VIBR builders in Q1 2025"],["Google Africa","Hired 12 engineers discovered on VIBR"],["Partech Africa","Found 2 portfolio companies through deal flow"]].map(([n,t])=><div key={n} style={{display:"flex",gap:9,alignItems:"flex-start"}}><span style={{color:"var(--gold)",fontSize:11,marginTop:2}}>✦</span><div><div style={{color:"var(--gold)",fontWeight:700,fontSize:12}}>{n}</div><div style={{color:"#555",fontSize:12,lineHeight:1.5}}>{t}</div></div></div>)}</div>
-        </div>
-        <div style={{fontFamily:"var(--fm)",fontSize:8,color:"var(--muted2)",letterSpacing:2}}>INVESTOR ACCESS · VERIFIED ACCOUNTS ONLY</div>
-      </div>
-      <div style={{background:"var(--surface)",display:"flex",alignItems:"center",justifyContent:"center",padding:"48px 46px"}}>
-        <div style={{width:"100%",maxWidth:370}}>
-          <button onClick={()=>navigate("account-login")} style={{background:"transparent",border:"none",color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,cursor:"pointer",marginBottom:28,display:"flex",alignItems:"center",gap:6}} onMouseEnter={e=>e.target.style.color="var(--text)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>← All account types</button>
-          <div style={{marginBottom:26}}>
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}><span style={{fontSize:20}}>💼</span><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:2,lineHeight:1,color:"var(--gold)"}}>INVESTOR<br/>LOGIN</div></div>
-            <div style={{color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,marginTop:4}}>VERIFIED ACCOUNTS ONLY</div>
-          </div>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            {err&&<div style={{background:"rgba(209,43,43,.1)",border:"1px solid var(--red)",padding:"9px 12px",fontFamily:"var(--fm)",fontSize:10,color:"var(--r2)",letterSpacing:.5,marginBottom:4,lineHeight:1.5}}>{err}</div>}
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Email</div><input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="you@fund.com" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Password</div><input value={password} onChange={e=>setPassword(e.target.value)} type="password" placeholder="••••••••" aria-label="Password" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-            <button onClick={login} disabled={loading} style={{width:"100%",background:loading?"var(--s2)":"var(--gold)",color:loading?"var(--muted)":"#000",border:`2px solid ${loading?"var(--border)":"var(--gold)"}`,padding:"12px",fontFamily:"var(--fd)",fontSize:17,letterSpacing:3,cursor:loading?"not-allowed":"pointer",transition:"all .3s",display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginTop:4}}>{loading?<><div style={{width:14,height:14,border:"2px solid var(--gold)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite"}}/> LOGGING IN...</>:"LOG IN →"}</button>
-            <div style={{textAlign:"center",color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)"}}>Not verified? <span onClick={()=>navigate("investor-signup")} style={{color:"var(--gold)",cursor:"pointer",textDecoration:"underline"}}>Apply for investor access</span></div>
-            <div style={{textAlign:"center"}}><span onClick={()=>navigate("forgot-password")} style={{color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)",cursor:"pointer",textDecoration:"underline",transition:"color .2s"}} onMouseEnter={e=>e.target.style.color="var(--gold)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>Forgot password?</span></div>
-          </div>
-          <div style={{marginTop:18,padding:12,background:"rgba(240,165,0,.05)",border:"1px solid rgba(240,165,0,.2)"}}>
-            <div style={{fontFamily:"var(--fm)",fontSize:8,color:"var(--gold)",letterSpacing:2,marginBottom:4}}>⚠ RESTRICTED ACCESS</div>
-            <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",lineHeight:1.7}}>Investor accounts require verification. Unverified access attempts are logged.</div>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -6167,12 +6069,12 @@ export default function App(){
       {page==="forgot-password"      && <ForgotPasswordPage navigate={navigate}/>}
       {/* ── Investor */}
       {page==="investor-signup"      && <InvestorSignupPage navigate={navigate} onAuth={()=>{ setUserRole("investor"); navigate("investor-dashboard"); }}/>}
-      {page==="investor-login"       && <InvestorLoginPage  navigate={navigate} onAuth={()=>{ setUserRole("investor"); navigate("investor-dashboard"); }}/>}
+      {page==="investor-login"       && <InvestorLoginPage navigate={navigate} signIn={signIn} getPosts={getPosts} onAuth={()=>{ setUserRole("investor"); navigate("investor-dashboard"); }}/>}
       {page==="investor-dashboard"   && <InvestorDashboard  navigate={navigate} {...sharedAuth}/>}
       {page==="investor-settings"    && <InvestorSettingsPage navigate={navigate} profile={profile} onUpdate={setProfile}/>}
       {/* ── Company */}
       {page==="company-signup"       && <CompanySignupPage navigate={navigate} onAuth={()=>{ setUserRole("company"); navigate("company-dashboard"); }}/>}
-      {page==="company-login"        && <CompanyLoginPage  navigate={navigate} onAuth={()=>{ setUserRole("company"); navigate("company-dashboard"); }}/>}
+      {page==="company-login"        && <CompanyLoginPage navigate={navigate} signIn={signIn} getPosts={getPosts} onAuth={()=>{ setUserRole("company"); navigate("company-dashboard"); }}/>}
       {page==="company-dashboard"    && <CompanyDashboard  navigate={navigate} {...sharedAuth}/>}
       {page==="company-settings"     && <CompanySettingsPage navigate={navigate} profile={profile} onUpdate={setProfile}/>}
       {/* ── Builder platform */}
