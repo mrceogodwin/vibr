@@ -32,10 +32,10 @@ module.exports = async function handler(req, res) {
     ] = await Promise.all([
       admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "builder"),
       admin.from("posts").select("id", { count: "exact", head: true }),
-      admin.from("collabs").select("id", { count: "exact", head: true }).eq("status", "open"),
+      admin.from("collabs").select("id", { count: "exact", head: true }),
       admin.from("bounties").select("id", { count: "exact", head: true }).eq("status", "open"),
       admin.from("challenges").select("id", { count: "exact", head: true }).in("status", ["upcoming", "live"]),
-      admin.from("profiles").select("country").limit(5000),
+      admin.from("profiles").select("country").eq("role", "builder").limit(5000),
       resolve(
         admin.from("posts")
           .select("id,title,description,tags,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country),comments(id)")
