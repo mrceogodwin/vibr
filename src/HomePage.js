@@ -846,6 +846,41 @@ function formatPulsePrice(value,currency) {
   return (currency?currency+" ":"")+formatted;
 }
 
+function PulseGlyph({type}) {
+  const common={fill:"none",stroke:"currentColor",strokeWidth:"1.8",strokeLinecap:"round",strokeLinejoin:"round"};
+  let drawing;
+  switch(type){
+    case "projects":
+      drawing=<><path d="m12 2 3 7-3 3-3-3 3-7Z"/><path d="m9 9-5 1 3 4-1 5 6-3 6 3-1-5 3-4-5-1"/><path d="m12 12 0 10"/></>;
+      break;
+    case "builders":
+    case "connections":
+      drawing=<><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><path d="M16 5a3 3 0 0 1 0 6M18 14a4 4 0 0 1 3 4v2"/></>;
+      break;
+    case "discussions":
+      drawing=<><path d="M4 5.5h16v11H10l-5 4v-4H4z"/><path d="M8 10h8M8 13h5"/></>;
+      break;
+    case "votes":
+      drawing=<><path d="M4 20V11h4v9M10 20V5h4v15M16 20V8h4v12"/><path d="M2 21h20"/></>;
+      break;
+    case "collaborations":
+      drawing=<><path d="M8 8 4 12l4 4M16 8l4 4-4 4M13 5l-2 14"/></>;
+      break;
+    case "bounties":
+      drawing=<><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></>;
+      break;
+    case "challenges":
+      drawing=<><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 12v5M8 21h8M10 17h4"/></>;
+      break;
+    case "news":
+      drawing=<><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></>;
+      break;
+    default:
+      drawing=<><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></>;
+  }
+  return <svg className={"vh-pulse-glyph is-"+type} viewBox="0 0 24 24" aria-hidden="true" {...common}>{drawing}</svg>;
+}
+
 function shufflePulseItems(items) {
   const output=[...items];
   for(let index=output.length-1;index>0;index--){
@@ -908,20 +943,28 @@ function MarketPulseTicker({navigate}) {
     const marketItem=item.type==="market";
     const marketChange=item.changePct===null||item.changePct===undefined?null:Number(item.changePct);
     const price=marketItem?formatPulsePrice(item.price,item.currency):null;
+    const shortCategory={
+      projects:"PROJECT",
+      discussions:"DISCUSSION",
+      votes:"VOTE",
+      connections:"CONNECTION",
+      collaborations:"COLLAB",
+      bounties:"BOUNTY",
+      challenges:"HACKATHON",
+      builders:"BUILDER",
+      news:"VIBR NEWS"
+    };
+    const category=marketItem?(item.market||"MARKET"):(shortCategory[item.type]||item.category||"UPDATE");
     const content=(
       <>
-        <span className={"vh-pulse-kind "+(marketItem?"is-market":"is-"+item.type)}>
-          {marketItem?(item.category||"MARKET"):item.category}
+        {marketItem
+          ? <span className="vh-pulse-kind is-market">{category}</span>
+          : <PulseGlyph type={item.type}/>}
+        {!marketItem&&<span className={"vh-pulse-category is-"+item.type}>{category}</span>}
+        <span className="vh-pulse-title" title={item.title||item.label||item.symbol}>
+          {item.title||item.label||item.symbol}
         </span>
-        <span className="vh-pulse-copy">
-          <strong>{item.title||item.label||item.symbol}</strong>
-          {marketItem?(
-            <small>{item.symbol||item.detail}</small>
-          ):(
-            <small>{item.detail||(item.createdAt&&new Date(item.createdAt).toLocaleDateString())}</small>
-          )}
-        </span>
-        {marketItem?(
+        {marketItem&&(
           <span className="vh-pulse-market-values">
             <b>{price}</b>
             <i className={marketChange>0?"is-up":marketChange<0?"is-down":""}>
@@ -929,7 +972,7 @@ function MarketPulseTicker({navigate}) {
             </i>
             {item.stale&&<em>STALE</em>}
           </span>
-        ):<span className="vh-pulse-arrow" aria-hidden="true">↗</span>}
+        )}
       </>
     );
     const key=(copy?"copy-":"")+item.id+"-"+index;
@@ -946,11 +989,11 @@ function MarketPulseTicker({navigate}) {
     <section className="vh-market-pulse vh-pulse-expanded" aria-label="VIBR live market and community ticker">
       <div className="vh-market-pulse-inner">
         <div className="vh-market-label">
-          <i aria-hidden="true"/>
-          <span className="vh-pulse-label-copy">
-            <strong>{hasMarkets?"LIVE MARKET":"VIBR LIVE PULSE"}</strong>
-            <small>{hasMarkets?"MARKETS + COMMUNITY":"COMMUNITY SIGNALS"}</small>
-          </span>
+          <svg className="vh-pulse-bolt" viewBox="0 0 20 24" aria-hidden="true">
+            <path d="M11.7 1.5 3.1 13h5.6l-.7 9.5L17 9.9h-5.8l.5-8.4Z" fill="currentColor"/>
+          </svg>
+          <strong className="vh-pulse-brand">VIBR LIVE PULSE</strong>
+          <span className="vh-pulse-updating"><i/>LIVE · UPDATING</span>
         </div>
         <div className="vh-market-window">
           {tickerContent?(
@@ -968,10 +1011,6 @@ function MarketPulseTicker({navigate}) {
               <i>VIBR COMMUNITY PULSE</i>
             </div>
           )}
-        </div>
-        <div className="vh-market-meta">
-          <span className="vh-market-delay">{orderedItems.length} SIGNALS</span>
-          <small>{randomize?"ROTATING MIX":"CURATED ORDER"}</small>
         </div>
       </div>
       {hasMarkets&&<div className="vh-market-attribution">African equity prices are 15-minute delayed · Market data provided by MyStocks Africa</div>}
