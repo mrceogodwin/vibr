@@ -398,9 +398,11 @@ DECLARE
   user_country TEXT;
   chapter_name TEXT;
 BEGIN
-  -- Insert profile row
+  -- Copy account and role-specific investor details into the public profile.
   INSERT INTO public.profiles (
-    id, email, full_name, role, country, username
+    id, email, full_name, role, country, username,
+    fund_name, investor_type, check_min, check_max, focus_sectors,
+    linkedin_url, website
   )
   VALUES (
     NEW.id,
@@ -409,10 +411,29 @@ BEGIN
     COALESCE(NEW.raw_user_meta_data->>'role', 'builder'),
     COALESCE(NEW.raw_user_meta_data->>'country', ''),
     LOWER(REPLACE(COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email,'@',1)),' ','_'))
-       || '_' || SUBSTRING(NEW.id::TEXT, 1, 4)
+       || '_' || SUBSTRING(NEW.id::TEXT, 1, 4),
+    NULLIF(NEW.raw_user_meta_data->>'fund_name',''),
+    NULLIF(NEW.raw_user_meta_data->>'investor_type',''),
+    CASE
+      WHEN REGEXP_REPLACE(COALESCE(NEW.raw_user_meta_data->>'check_min',''), '[^0-9]', '', 'g') ~ '^[0-9]{1,9}$'
+      THEN REGEXP_REPLACE(NEW.raw_user_meta_data->>'check_min', '[^0-9]', '', 'g')::INTEGER
+      ELSE NULL
+    END,
+    CASE
+      WHEN REGEXP_REPLACE(COALESCE(NEW.raw_user_meta_data->>'check_max',''), '[^0-9]', '', 'g') ~ '^[0-9]{1,9}$'
+      THEN REGEXP_REPLACE(NEW.raw_user_meta_data->>'check_max', '[^0-9]', '', 'g')::INTEGER
+      ELSE NULL
+    END,
+    CASE
+      WHEN jsonb_typeof(NEW.raw_user_meta_data->'focus_sectors') = 'array'
+      THEN ARRAY(SELECT jsonb_array_elements_text(NEW.raw_user_meta_data->'focus_sectors'))
+      ELSE ARRAY[]::TEXT[]
+    END,
+    NULLIF(NEW.raw_user_meta_data->>'linkedin_url',''),
+    NULLIF(NEW.raw_user_meta_data->>'website','')
   );
 
-  -- Auto-assign to country chapter
+  -- Auto-assign to country chapter.
   user_country := COALESCE(NEW.raw_user_meta_data->>'country', '');
   chapter_name := CASE
     WHEN user_country ILIKE '%nigeria%'      THEN 'Nigeria Hub'
