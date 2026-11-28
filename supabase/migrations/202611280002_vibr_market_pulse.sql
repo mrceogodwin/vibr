@@ -42,7 +42,11 @@ VALUES
     {"id":"jse-nedbank","label":"Nedbank","symbol":"NED.ZA","market":"JSE","enabled":true},
     {"id":"gse-gcb","label":"GCB Bank","symbol":"GCB.GH","market":"GSE","enabled":true},
     {"id":"brvm-sonatel","label":"Sonatel","symbol":"SNTS.CI","market":"BRVM","enabled":true},
-    {"id":"luse-zanaco","label":"Zanaco","symbol":"ZANACO.ZM","market":"LuSE","enabled":true}
+    {"id":"luse-zanaco","label":"Zanaco","symbol":"ZANACO.ZM","market":"LuSE","enabled":true},
+    {"id":"nse-kcb","label":"KCB Group","symbol":"KCB.KE","market":"NSE","enabled":true},
+    {"id":"nse-eabl","label":"East African Breweries","symbol":"EABL.KE","market":"NSE","enabled":true},
+    {"id":"nse-scbk","label":"Standard Chartered Kenya","symbol":"SCBK.KE","market":"NSE","enabled":true},
+    {"id":"nse-coop","label":"Co-operative Bank","symbol":"COOP.KE","market":"NSE","enabled":true}
   ]'::JSONB)
 ON CONFLICT (id) DO NOTHING;
 
