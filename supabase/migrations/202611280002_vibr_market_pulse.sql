@@ -45,3 +45,23 @@ VALUES
     {"id":"luse-zanaco","label":"Zanaco","symbol":"ZANACO.ZM","market":"LuSE","enabled":true}
   ]'::JSONB)
 ON CONFLICT (id) DO NOTHING;
+
+
+-- Mixed live application activity controls for the VIBR ticker.
+ALTER TABLE public.market_pulse_settings
+  ADD COLUMN IF NOT EXISTS ticker_categories TEXT[] NOT NULL DEFAULT ARRAY[
+    'markets','projects','discussions','votes','collaborations',
+    'bounties','challenges','builders','news'
+  ]::TEXT[],
+  ADD COLUMN IF NOT EXISTS ticker_max_items SMALLINT NOT NULL DEFAULT 32
+    CHECK (ticker_max_items BETWEEN 12 AND 50),
+  ADD COLUMN IF NOT EXISTS ticker_rotation_seconds SMALLINT NOT NULL DEFAULT 24
+    CHECK (ticker_rotation_seconds BETWEEN 10 AND 120),
+  ADD COLUMN IF NOT EXISTS ticker_randomize BOOLEAN NOT NULL DEFAULT TRUE;
+
+COMMENT ON COLUMN public.market_pulse_settings.ticker_categories IS
+  'Super Admin-selected live VIBR activity categories included in the homepage ticker.';
+COMMENT ON COLUMN public.market_pulse_settings.ticker_max_items IS
+  'Maximum number of mixed market and app activity entries returned to the homepage.';
+COMMENT ON COLUMN public.market_pulse_settings.ticker_rotation_seconds IS
+  'Seconds between randomized ticker item order rotations in the browser.';
