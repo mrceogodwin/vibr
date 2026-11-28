@@ -201,7 +201,7 @@ module.exports = async function handler(req, res) {
       discover: {
         projects: projectCount.count || 0,
         investors: investorCount.count || 0,
-        people: peopleCount.count || 0,
+        people: builderCount.count || 0,
         sectors: discoverSectors,
         countries: discoverCountries,
         recentPeople: discoverPeople,
