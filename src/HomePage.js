@@ -761,7 +761,6 @@ function MarketPulseTicker({navigate}) {
   if(market?.enabled===false)return null;
   const hasMarkets=orderedItems.some(item=>item.type==="market");
   const tickerContent=orderedItems.length>0;
-  const doubled=[...orderedItems,...orderedItems];
   const duration=Math.max(45,orderedItems.length*3.2);
   const tickerStyle={"--vh-market-duration":duration+"s"};
 
