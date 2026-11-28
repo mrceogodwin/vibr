@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   company_name  TEXT,
   company_type  TEXT,
   company_size  TEXT,
+  hiring_needs TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
   -- meta
   is_premium    BOOLEAN     NOT NULL DEFAULT FALSE,
   premium_tier  TEXT        DEFAULT 'free'
