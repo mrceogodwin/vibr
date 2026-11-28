@@ -62,7 +62,41 @@ const getComments=async(postId)=>{ const {data,error}=await supabase.from('comme
 const createComment=async({postId,authorId,content})=>{ const {data,error}=await supabase.from('comments').insert({post_id:postId,author_id:authorId,content}).select().single(); if(error)throw error; return data; };
 const getNotifications=async(userId)=>{ const {data,error}=await supabase.from('notifications').select('*').eq('user_id',userId).order('created_at',{ascending:false}).limit(50); if(error)throw error; return data; };
 const markNotificationsRead=async(userId)=>{ const {error}=await supabase.from('notifications').update({read:true}).eq('user_id',userId).eq('read',false); if(error)throw error; };
-const getLeaderboard=async(limit=20)=>{ const {data,error}=await supabase.from('profiles').select('id,username,full_name,country,vibe_points,rank').eq('role','builder').order('vibe_points',{ascending:false}).limit(limit); if(error)throw error; return data; };
+const getLeaderboard=async(limit=20)=>{ const {data,error}=await supabase.from('profiles').select('id,username,full_name,country,avatar_url,bio,stack,vibe_points,rank').eq('role','builder').order('vibe_points',{ascending:false}).limit(limit); if(error)throw error; return data; };
+const getHomepageStats=async()=>{
+  const [builders,projects,collabs,bounties,challenges,countryRows]=await Promise.all([
+    supabase.from('profiles').select('id',{count:'exact',head:true}).eq('role','builder'),
+    supabase.from('posts').select('id',{count:'exact',head:true}),
+    supabase.from('collabs').select('id',{count:'exact',head:true}).eq('status','open'),
+    supabase.from('bounties').select('id',{count:'exact',head:true}).eq('status','open'),
+    supabase.from('challenges').select('id',{count:'exact',head:true}).eq('status','open'),
+    supabase.from('profiles').select('country').limit(1000)
+  ]);
+  for(const result of [builders,projects,collabs,bounties,challenges,countryRows]){
+    if(result.error)throw result.error;
+  }
+  const countries=new Set((countryRows.data||[]).map(row=>String(row.country||'').trim()).filter(Boolean));
+  return {
+    builders:builders.count||0,
+    projects:projects.count||0,
+    collaborations:collabs.count||0,
+    opportunities:(bounties.count||0)+(challenges.count||0),
+    countries:countries.size
+  };
+};
+const getHomepageOpportunities=async()=>{
+  const [bounties,collabs,challenges]=await Promise.all([
+    supabase.from('bounties').select('id,title,description,amount,currency,deadline,tags,status,created_at').eq('status','open').order('created_at',{ascending:false}).limit(4),
+    supabase.from('collabs').select('id,project,description,roles,country,status,created_at').eq('status','open').order('created_at',{ascending:false}).limit(4),
+    supabase.from('challenges').select('id,title,description,prize,deadline,status,created_at').eq('status','upcoming').order('created_at',{ascending:false}).limit(4)
+  ]);
+  for(const result of [bounties,collabs,challenges])if(result.error)throw result.error;
+  return [
+    ...(bounties.data||[]).map(item=>({...item,displayTitle:item.title,kind:'Bounty',detail:item.amount?(item.currency||'USD')+' '+(Number(item.amount)/100).toLocaleString():'Paid opportunity',page:'bounties'})),
+    ...(challenges.data||[]).map(item=>({...item,displayTitle:item.title,kind:'Grant / Challenge',detail:item.prize?(item.currency||'USD')+' '+(Number(item.prize)/100).toLocaleString()+' prize':'Challenge',page:'hackathons'})),
+    ...(collabs.data||[]).map(item=>({...item,displayTitle:item.project,kind:'Collaboration',detail:(item.roles||[]).slice(0,2).join(' · ')||'Find a teammate',page:'collabs'}))
+  ].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,5);
+};
 const getBounties=async()=>{ const {data,error}=await supabase.from('bounties').select('*,company:profiles!bounties_company_id_fkey(username,avatar_url)').eq('status','open').order('created_at',{ascending:false}); if(error)throw error; return data; };
 const getConversations=async(userId)=>{ const {data,error}=await supabase.from('conversations').select('*,participant_a:profiles!conversations_participant_a_fkey(id,username,avatar_url),participant_b:profiles!conversations_participant_b_fkey(id,username,avatar_url),messages(content,created_at)').or(`participant_a.eq.${userId},participant_b.eq.${userId}`).order('updated_at',{ascending:false}); if(error)throw error; return data; };
 const getMessages=async(conversationId)=>{ const {data,error}=await supabase.from('messages').select('*,sender:profiles!messages_sender_id_fkey(username,avatar_url)').eq('conversation_id',conversationId).order('created_at',{ascending:true}); if(error)throw error; return data; };
@@ -6672,7 +6706,7 @@ export default function App(){
       <OfflineBanner/>
       <ToastContainer/>
       {/* ── Public */}
-      {page==="landing"              && <LandingPage navigate={navigate} getPosts={getPosts}/>}
+      {page==="landing"              && <LandingPage navigate={navigate} getPosts={getPosts} getHomepageStats={getHomepageStats} getHomepageOpportunities={getHomepageOpportunities} getLeaderboard={getLeaderboard}/>}
       {page==="account-signup"       && <AccountTypePage mode="signup" navigate={navigate}/>}
       {page==="account-login"        && <AccountTypePage mode="login"  navigate={navigate}/>}
       {/* ── Builder auth */}
