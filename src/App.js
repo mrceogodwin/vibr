@@ -1237,7 +1237,7 @@ function CompanySignupPage({navigate,onAuth}){
       try{
         const {data,error}=await supabase
           .from("profiles")
-          .select("id,company_name,company_type,company_size,country,website,avatar_url,created_at")
+          .select("id,company_name,company_type,country,avatar_url,created_at")
           .eq("role","company")
           .order("created_at",{ascending:false})
           .limit(24);
@@ -1631,7 +1631,7 @@ function InvestorSignupPage({navigate,onAuth}){
       try{
         const {data,error}=await supabase
           .from("profiles")
-          .select("id,full_name,fund_name,avatar_url,country,investor_type,check_min,check_max,website,created_at")
+          .select("id,full_name,fund_name,avatar_url,country,investor_type,created_at")
           .eq("role","investor")
           .order("created_at",{ascending:false})
           .limit(12);
