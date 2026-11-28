@@ -911,9 +911,18 @@ export default function LandingPage({ navigate }) {
                 alt="African professionals collaborating around a laptop."
                 fetchPriority="high"
               />
-              <div className="vh-photo-caption">
-                <span className="vh-caption-mark"><Icon name="users" size={19} /></span>
-                <span><strong>Made for people who build.</strong><small>Connect across ideas, skills and borders.</small></span>
+              <div className="vh-photo-caption vh-photo-join-card">
+                <div className="vh-photo-join-row">
+                  <span className="vh-caption-mark"><Icon name="users" size={19} /></span>
+                  <span><strong>Join builders across Africa</strong><small>Find your people. Make your next move.</small></span>
+                </div>
+                <ul>
+                  <li><i>✓</i> Showcase your project</li>
+                  <li><i>✓</i> Find collaborators</li>
+                  <li><i>✓</i> Access opportunities</li>
+                  <li><i>✓</i> Grow your network</li>
+                </ul>
+                <button type="button" onClick={() => go("account-signup")}>Join the Community <Icon name="arrow" size={14}/></button>
               </div>
             </div>
             <div className="vh-visual-note"><span>01</span><span>THE NEXT WAVE IS ALREADY BUILDING</span></div>
