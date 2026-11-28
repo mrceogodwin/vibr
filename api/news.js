@@ -227,14 +227,16 @@ async function syncNews(admin) {
 module.exports = async function handler(req, res) {
   const cronSecret = process.env.CRON_SECRET || "";
   const authHeader = req.headers.authorization || "";
-  const cronRequest = Boolean(cronSecret) && authHeader === "Bearer " + cronSecret;
+  const isCronPath = req.query?.cron === "1";
+  const cronRequest = isCronPath && Boolean(cronSecret) && authHeader === "Bearer " + cronSecret;
   res.setHeader("X-Content-Type-Options", "nosniff");
 
   try {
     const admin = getAdminClient();
 
-    if (req.method === "GET" && cronRequest) {
+    if (req.method === "GET" && isCronPath) {
       res.setHeader("Cache-Control", "no-store");
+      if (!cronRequest) return res.status(401).json({ error: "The scheduled news scan is not authorised. Configure CRON_SECRET in Vercel." });
       const result = await syncNews(admin);
       return res.status(200).json({ ok: true, ...result });
     }
