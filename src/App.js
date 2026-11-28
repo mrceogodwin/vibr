@@ -5249,7 +5249,7 @@ function AdminPage({navigate,session,profile,onSignOut}){
         revenue:0,
       });
     }).catch(()=>{});
-  },[]);
+  },[adminGate.authorized]);
   const [broadMsg,setBroadMsg]=useState("");
   const [broadSent,setBroadSent]=useState(false);
   const sendBroadcast=()=>{
