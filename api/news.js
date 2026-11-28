@@ -93,6 +93,11 @@ function categoryAndTags(title, summary, fallback) {
   else if (tags.includes("Science")) category = "Science";
   else if (tags.includes("Technology")) category = "Technology";
   if (!tags.length) tags.push(category);
+  if (/africa/i.test(category) && !tags.includes("Africa")) tags.push("Africa");
+  if (/business/i.test(category) && !tags.includes("Business")) tags.push("Business");
+  if (/technology/i.test(category) && !tags.includes("Technology")) tags.push("Technology");
+  if (/startup/i.test(category) && !tags.includes("Startups")) tags.push("Startups");
+  if (/ai/i.test(category) && !tags.includes("AI")) tags.push("AI");
   return { category, tags: tags.slice(0, 4) };
 }
 
@@ -116,6 +121,7 @@ function parseFeed(xml, source) {
       source_id: source.id,
       source_name: source.name,
       canonical_url: link,
+      origin_type: "external",
       title: title.slice(0, 280),
       summary: summary || null,
       category,
@@ -248,7 +254,7 @@ module.exports = async function handler(req, res) {
         const [settings, articlesResult] = await Promise.all([
           readSettings(admin),
           admin.from("news_articles")
-            .select("id,source_id,source_name,canonical_url,title,summary,category,tags,published_at,status,created_at")
+            .select("id,source_id,source_name,canonical_url,origin_type,title,summary,category,tags,published_at,status,created_at")
             .order("created_at", { ascending: false })
             .limit(40)
         ]);
@@ -264,7 +270,7 @@ module.exports = async function handler(req, res) {
       res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=300");
       const limit = Math.max(1, Math.min(12, Number(req.query?.limit) || 6));
       const { data, error } = await admin.from("news_articles")
-        .select("id,source_name,canonical_url,title,summary,category,tags,image_url,published_at")
+        .select("id,source_name,canonical_url,origin_type,title,summary,category,tags,image_url,published_at")
         .eq("status", "published")
         .order("published_at", { ascending: false })
         .limit(limit);
@@ -287,11 +293,39 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, ...result });
       }
 
+      if (action === "create-editorial") {
+        const title = String(req.body?.title || "").trim().slice(0, 280);
+        const summary = String(req.body?.summary || "").trim().slice(0, 1200);
+        const category = String(req.body?.category || "VIBR Update").trim().slice(0, 60);
+        if (title.length < 8 || summary.length < 30) {
+          return res.status(400).json({ error: "Add a headline (at least 8 characters) and an update summary (at least 30 characters)." });
+        }
+        const { data, error } = await admin.from("news_articles")
+          .insert({
+            source_id: "vibr-editorial",
+            source_name: "VIBR Newsroom",
+            canonical_url: null,
+            origin_type: "vibr",
+            title,
+            summary,
+            category,
+            tags: ["Africa", "Technology"],
+            status: "published",
+            published_at: new Date().toISOString(),
+            fetched_at: new Date().toISOString()
+          })
+          .select("id,title,summary,category,origin_type,published_at")
+          .single();
+        if (error) throw error;
+        return res.status(201).json({ article: data });
+      }
+
       if (action === "update-settings") {
         const autoPublish = req.body?.auto_publish === true;
-        const topics = Array.isArray(req.body?.topics)
+        const requestedTopics = Array.isArray(req.body?.topics)
           ? req.body.topics.filter(value => TOPICS.includes(value))
           : TOPICS;
+        const topics = requestedTopics.length ? requestedTopics : TOPICS;
         const { data, error } = await admin.from("news_settings")
           .update({ auto_publish: autoPublish, topics, updated_at: new Date().toISOString() })
           .eq("id", 1).select("*").single();
