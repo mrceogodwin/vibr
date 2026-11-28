@@ -1616,9 +1616,9 @@ function InvestorSignupPage({navigate,onAuth}){
   const [verifyStep,setVerifyStep]=useState(0);
   const [done,setDone]=useState(false);
   const [showPassword,setShowPassword]=useState(false);
-  const [companies,setCompanies]=useState([]);
-  const [companiesLoaded,setCompaniesLoaded]=useState(false);
-  const [companyIndex,setCompanyIndex]=useState(0);
+  const [investors,setInvestors]=useState([]);
+  const [investorsLoaded,setInvestorsLoaded]=useState(false);
+  const [investorIndex,setInvestorIndex]=useState(0);
   const [form,setForm]=useState({name:"",email:"",password:"",country:"",fundName:"",type:"",focus:[],stages:[],checkMin:"",checkMax:"",linkedIn:"",portfolio:"",docUploaded:false});
   const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
   const toggleFocus=v=>setForm(f=>({...f,focus:f.focus.includes(v)?f.focus.filter(x=>x!==v):[...f.focus,v]}));
@@ -1627,33 +1627,34 @@ function InvestorSignupPage({navigate,onAuth}){
 
   useEffect(()=>{
     let active=true;
-    const loadCompanies=async()=>{
+    const loadInvestors=async()=>{
       try{
         const {data,error}=await supabase
           .from("profiles")
-          .select("id,company_name,avatar_url,country,company_type,website,created_at")
-          .eq("role","company")
+          .select("id,full_name,fund_name,avatar_url,country,investor_type,check_min,check_max,website,created_at")
+          .eq("role","investor")
           .order("created_at",{ascending:false})
           .limit(12);
         if(error) throw error;
-        const rows=Array.isArray(data)?data.filter(row=>String(row.company_name||"").trim()):[];
-        if(active) setCompanies(rows);
+        const rows=Array.isArray(data)?data.filter(row=>String(row.fund_name||row.full_name||"").trim()):[];
+        if(active) setInvestors(rows);
       }catch(e){
-        if(active) setCompanies([]);
+        if(active) setInvestors([]);
       }finally{
-        if(active) setCompaniesLoaded(true);
+        if(active) setInvestorsLoaded(true);
       }
     };
-    loadCompanies();
+    loadInvestors();
     return ()=>{active=false;};
   },[]);
 
-  const visibleCompanies=companies.length
-    ? Array.from({length:Math.min(3,companies.length)},(_,i)=>companies[(companyIndex+i)%companies.length])
+  const visibleInvestors=investors.length
+    ? Array.from({length:Math.min(3,investors.length)},(_,i)=>investors[(investorIndex+i)%investors.length])
     : [];
-  const moveCompanies=(direction)=>{
-    if(companies.length>1) setCompanyIndex(index=>(index+direction+companies.length)%companies.length);
+  const moveInvestors=(direction)=>{
+    if(investors.length>1) setInvestorIndex(index=>(index+direction+investors.length)%investors.length);
   };
+
   const runVerification=async()=>{
     setVerifying(true);
     let i=0;
@@ -1670,7 +1671,7 @@ function InvestorSignupPage({navigate,onAuth}){
             meta:{
               fund_name:form.fundName,investor_type:form.type,
               check_min:form.checkMin,check_max:form.checkMax,
-              linkedin_url:form.linkedIn,focus_sectors:form.focus,
+              linkedin_url:form.linkedIn,website:form.portfolio,focus_sectors:form.focus,
               stages:form.stages
             }
           });
@@ -1692,17 +1693,18 @@ function InvestorSignupPage({navigate,onAuth}){
     </svg>
   );
 
-  const CompanyCard=({company,index})=>{
-    const initials=String(company.company_name||"").split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+  const InvestorCard=({investor,index})=>{
+    const displayName=String(investor.fund_name||investor.full_name||"VIBR Investor").trim();
+    const initials=displayName.split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
     return(
-      <div className={"vis-company-card"+(index===0?" is-featured":"")}>
-        <div className="vis-company-logo">
-          <span>{initials||"CO"}</span>
-          {company.avatar_url&&<img src={company.avatar_url} alt={company.company_name+" logo"} loading="lazy" onError={event=>{event.currentTarget.style.display="none";}}/>}
+      <div className={"vis-investor-card"+(index===0?" is-featured":"")}>
+        <div className="vis-investor-logo">
+          <span>{initials||"IN"}</span>
+          {investor.avatar_url&&<img src={investor.avatar_url} alt={displayName+" profile image"} loading="lazy" onError={event=>{event.currentTarget.style.display="none";}}/>}
         </div>
-        <span className="vis-company-type">{company.company_type||"VIBR COMPANY"}</span>
-        <strong className="vis-company-name" title={company.company_name}>{company.company_name}</strong>
-        <span className="vis-company-country">{company.country||"Africa"}</span>
+        <span className="vis-investor-type">{investor.investor_type||"VIBR INVESTOR"}</span>
+        <strong className="vis-investor-name" title={displayName}>{displayName}</strong>
+        <span className="vis-investor-country">{investor.country||"Africa"}</span>
       </div>
     );
   };
@@ -1728,28 +1730,28 @@ function InvestorSignupPage({navigate,onAuth}){
           <div className="vis-left-rule" aria-hidden="true"/>
           <p className="vis-left-copy">Discover ambitious teams, explore emerging markets and build meaningful relationships across Africa’s innovation economy.</p>
 
-          <section className="vis-proof-card" aria-labelledby="vis-companies-title">
+          <section className="vis-proof-card" aria-labelledby="vis-investors-title">
             <div className="vis-proof-head">
               <div>
-                <h2 id="vis-companies-title">Companies on VIBR</h2>
-                <p>Explore teams building across the continent.</p>
+                <h2 id="vis-investors-title">Investors on VIBR</h2>
+                <p>Meet funds and backers registered across the VIBR network.</p>
               </div>
               <div className="vis-carousel-controls">
-                <button type="button" onClick={()=>moveCompanies(-1)} disabled={companies.length<2} aria-label="Previous companies">‹</button>
-                <button type="button" onClick={()=>moveCompanies(1)} disabled={companies.length<2} aria-label="Next companies">›</button>
+                <button type="button" onClick={()=>moveInvestors(-1)} disabled={investors.length<2} aria-label="Previous investors">‹</button>
+                <button type="button" onClick={()=>moveInvestors(1)} disabled={investors.length<2} aria-label="Next investors">›</button>
               </div>
             </div>
 
-            <div className="vis-company-grid" aria-live="polite">
-              {visibleCompanies.map((company,index)=><CompanyCard key={company.id} company={company} index={index}/>)}
-              {!companiesLoaded&&<div className="vis-company-empty"><strong>Loading VIBR companies</strong><span>Finding registered organisations and their profiles.</span></div>}
-              {companiesLoaded&&companies.length===0&&<div className="vis-company-empty"><strong>VIBR company profiles are growing</strong><span>Company profiles will appear here as organisations register and complete their public profiles.</span></div>}
+            <div className="vis-investor-grid" aria-live="polite">
+              {visibleInvestors.map((investor,index)=><InvestorCard key={investor.id} investor={investor} index={index}/>)}
+              {!investorsLoaded&&<div className="vis-investor-empty"><strong>Loading VIBR investors</strong><span>Finding registered funds and investor profiles.</span></div>}
+              {investorsLoaded&&investors.length===0&&<div className="vis-investor-empty"><strong>VIBR investor profiles are growing</strong><span>Investor and fund profiles will appear here as backers register and complete their public profiles.</span></div>}
             </div>
 
-            {companies.length>1&&(
-              <div className="vis-carousel-dots" aria-label="Company carousel position">
-                {Array.from({length:Math.min(companies.length,5)},(_,i)=>(
-                  <button type="button" key={i} className={i===companyIndex%Math.min(companies.length,5)?"is-active":""} onClick={()=>setCompanyIndex(i)} aria-label={"Show company set "+(i+1)}/>
+            {investors.length>1&&(
+              <div className="vis-carousel-dots" aria-label="Investor carousel position">
+                {Array.from({length:Math.min(investors.length,5)},(_,i)=>(
+                  <button type="button" key={i} className={i===investorIndex%Math.min(investors.length,5)?"is-active":""} onClick={()=>setInvestorIndex(i)} aria-label={"Show investor set "+(i+1)}/>
                 ))}
               </div>
             )}
@@ -1759,7 +1761,7 @@ function InvestorSignupPage({navigate,onAuth}){
                 <path d="M18 3 29 7v9c0 8-5 13-11 17C12 29 7 24 7 16V7l11-4Z"/>
                 <path d="m12 18 4 4 8-9"/>
               </svg>
-              <span>Get a closer view of the companies and builders shaping Africa’s next generation.</span>
+              <span>Meet the investors backing Africa’s next generation of builders.</span>
             </div>
           </section>
         </section>
