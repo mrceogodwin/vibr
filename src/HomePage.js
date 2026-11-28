@@ -988,6 +988,7 @@ export default function LandingPage({ navigate }) {
   const [homepageStats, setHomepageStats] = useState(null);
   const [homepageOpportunities, setHomepageOpportunities] = useState([]);
   const [spotlightBuilders, setSpotlightBuilders] = useState([]);
+  const [discoverData, setDiscoverData] = useState(null);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
   const go = (page) => {
@@ -1054,6 +1055,7 @@ export default function LandingPage({ navigate }) {
         setHomepageStats(payload.stats || null);
         setHomepageOpportunities(Array.isArray(payload.opportunities) ? payload.opportunities : []);
         setSpotlightBuilders(Array.isArray(payload.builders) ? payload.builders : []);
+        setDiscoverData(payload.discover || null);
         setPosts(Array.isArray(payload.projects) ? payload.projects.map(toHomePost).filter(Boolean) : []);
       })
       .catch(() => {
@@ -1061,6 +1063,7 @@ export default function LandingPage({ navigate }) {
           setHomepageStats(null);
           setHomepageOpportunities([]);
           setSpotlightBuilders([]);
+          setDiscoverData(null);
           setPosts([]);
         }
       })
@@ -1229,18 +1232,8 @@ export default function LandingPage({ navigate }) {
 
         <NewsSection navigate={go} />
 
-        <section className="vh-section vh-container vh-discovery-section vh-compact-discovery" aria-labelledby="vh-discover-title">
-          <div className="vh-section-heading">
-            <div><p className="vh-section-kicker">FIND YOUR PLACE</p><h2 id="vh-discover-title">Explore the Ecosystem</h2><p>Discover builders, projects, startups and ideas across Africa.</p></div>
-            <button type="button" className="vh-section-link" onClick={() => go("feed")}>Explore all <Icon name="arrow" size={15} /></button>
-          </div>
-          <div className="vh-category-grid">
-            {ECOSYSTEM.map((item) => <CategoryCard key={item.title} item={item} onOpen={() => go(item.page)} />)}
-          </div>
-        </section>
-        <TrendsDashboard posts={posts} builders={spotlightBuilders}/>
+        <DiscoverDashboard data={discoverData} loading={loadingPosts} navigate={go}/>
         <InsightsSection navigate={go}/>
-
         <section className="vh-section vh-container vh-pillars-section" aria-labelledby="vh-pillars-title">
           <div className="vh-section-heading">
             <div><p className="vh-section-kicker">ONE NETWORK. SIX WAYS FORWARD.</p><h2 id="vh-pillars-title">Everything you need to turn ambition into momentum.</h2><p>VIBR brings the people, tools and opportunities around your next move into one connected place.</p></div>
