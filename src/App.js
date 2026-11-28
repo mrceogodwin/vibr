@@ -5210,11 +5210,32 @@ function AdminNewsPanel({session}){
 
 // ── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
 function AdminPage({navigate,session,profile,onSignOut}){
+  const [adminGate,setAdminGate]=useState({loading:true,authorized:false,userId:session?.user?.id||"",error:""});
   const [tab,setTab]=useState("overview");
   const [broadcasting,setBroadcasting]=useState(false);
   const [stats,setStats]=useState({users:0,posts:0,bounties:0,revenue:0});
 
   useEffect(()=>{
+    let active=true;
+    const token=session?.access_token||"";
+    if(!token){
+      setAdminGate({loading:false,authorized:false,userId:"",error:"Sign in to access the VIBR Control Room."});
+      return undefined;
+    }
+    fetch("/api/news?scope=verify",{headers:{Authorization:"Bearer "+token}})
+      .then(async response=>{
+        const payload=await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(payload.error||"This account is not authorised for Super Admin access.");
+        if(active) setAdminGate({loading:false,authorized:true,userId:payload.userId||session?.user?.id||"",error:""});
+      })
+      .catch(error=>{
+        if(active) setAdminGate({loading:false,authorized:false,userId:session?.user?.id||"",error:error.message||"Super Admin verification failed."});
+      });
+    return ()=>{active=false;};
+  },[session?.access_token,session?.user?.id]);
+
+  useEffect(()=>{
+    if(!adminGate.authorized)return;
     // Load real platform stats
     Promise.all([
       supabase.from("profiles").select("id",{count:"exact",head:true}),
@@ -5256,6 +5277,34 @@ function AdminPage({navigate,session,profile,onSignOut}){
     {type:"duplicate",content:"Posted same project 4 times",user:"test_user2",time:"3h ago"},
     {type:"report",content:"Inappropriate comment on post #3",user:"reported by: obioma_k",time:"5h ago"},
   ];
+  if(adminGate.loading) return (
+    <div style={{minHeight:"100vh",background:"#0A0A0A",color:"#F8F5EE",display:"grid",placeItems:"center",padding:24}}>
+      <div style={{maxWidth:440,textAlign:"center"}}>
+        <div style={{fontFamily:"var(--fd)",fontSize:32,letterSpacing:3,marginBottom:12}}>VIBR CONTROL ROOM</div>
+        <div style={{fontFamily:"var(--fm)",fontSize:9,color:"#9AA6BD",letterSpacing:1.5}}>VERIFYING SUPER ADMIN ACCESS…</div>
+      </div>
+    </div>
+  );
+
+  if(!adminGate.authorized) return (
+    <div style={{minHeight:"100vh",background:"#0A0A0A",color:"#F8F5EE",display:"grid",placeItems:"center",padding:24}}>
+      <div style={{maxWidth:500,width:"100%",padding:26,border:"1px solid #343B4C",background:"#121A2A"}}>
+        <div style={{fontFamily:"var(--fm)",fontSize:8,letterSpacing:2,color:"#E7BE66",marginBottom:12}}>RESTRICTED ACCESS</div>
+        <h1 style={{fontFamily:"var(--fd)",fontSize:31,letterSpacing:2,margin:"0 0 10px"}}>SUPER ADMIN ONLY</h1>
+        <p style={{fontSize:12,color:"#AAB5C7",lineHeight:1.7,margin:"0 0 14px"}}>{adminGate.error}</p>
+        {adminGate.userId&&(
+          <div style={{padding:12,background:"#0B111D",border:"1px solid #2E394D",marginBottom:14}}>
+            <div style={{fontFamily:"var(--fm)",fontSize:8,color:"#93A5C5",letterSpacing:1.2,marginBottom:7}}>YOUR SUPABASE AUTH USER ID</div>
+            <code style={{display:"block",overflowWrap:"anywhere",fontSize:10,color:"#F0D38A"}}>{adminGate.userId}</code>
+            <button type="button" onClick={()=>navigator.clipboard?.writeText(adminGate.userId)} style={{marginTop:9,padding:"6px 10px",border:"1px solid #46536A",background:"transparent",color:"#FFF",fontSize:9,cursor:"pointer"}}>Copy user ID</button>
+          </div>
+        )}
+        <p style={{fontSize:10,color:"#8C99AD",lineHeight:1.6,margin:"0 0 16px"}}>A deployment owner must add this exact UUID to Vercel's server-only <code>VIBR_SUPER_ADMIN_IDS</code> variable, or assign a trusted <code>app_metadata.vibr_role=super_admin</code> claim in Supabase Auth.</p>
+        <button type="button" onClick={()=>navigate("landing")} style={{padding:"9px 14px",border:"1px solid #4769B7",background:"#1457FF",color:"#FFF",fontWeight:700,cursor:"pointer"}}>Return to homepage</button>
+      </div>
+    </div>
+  );
+
   return (
     <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex"}}>
       {/* Admin-only sidebar — completely separate from builder AppShell */}
