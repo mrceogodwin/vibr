@@ -1022,14 +1022,12 @@ function AuthPage({mode="login",navigate,onAuth}){
     finally{setResending(false);}
   };
   const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
-
   const handleSubmit=async()=>{
     setErr(""); setLoading(true);
     try {
       if(isLogin){
-        if(!form.email||!form.password){setErr("Email and password required.");return;}
-        await signIn({email:form.email,password:form.password});
+        if(!form.email.trim()||!form.password){setErr("Enter your email address and password to continue.");return;}
+        await signIn({email:form.email.trim(),password:form.password});
         // onAuthStateChange in App Root handles navigation
       } else {
         if(!form.name||!form.email||!form.password){setErr("All fields required.");return;}
@@ -1203,46 +1201,154 @@ function AuthPage({mode="login",navigate,onAuth}){
   );
 
 
+  const EyeIcon=({visible})=>(
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {visible
+        ? <><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.6 4.2 9.5 7-.3 1-1.1 2.1-2.2 3.2M6.2 6.3C3.9 7.8 2.7 10 2.5 12c.6 2.1 3.9 7 9.5 7 1 0 2-.2 2.9-.5"/></>
+        : <><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}
+    </svg>
+  );
+
   return (
-    <div className="vibr-auth-grid" style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr"}}>
-      <div className="vibr-auth-panel" style={{background:"#0A0A0A",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:"48px 46px",position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:0,left:0,width:"100%",height:5,display:"flex"}}><div style={{flex:1,background:"var(--red)"}}/><div style={{flex:1,background:"var(--gold)"}}/><div style={{flex:1,background:"var(--green)"}}/></div>
-        <div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:4,display:"flex",alignItems:"center",cursor:"pointer"}} onClick={()=>navigate("landing")}><span style={{color:"var(--white)"}}>V</span><span style={{color:"var(--red)"}}>I</span><span style={{color:"var(--white)"}}>B</span><span style={{color:"var(--gold)"}}>R</span><span style={{width:5,height:5,background:"var(--gr2)",borderRadius:"50%",marginLeft:2,marginBottom:2,display:"inline-block"}}/></div>
-        <div>
-          <div style={{fontFamily:"var(--fd)",fontSize:56,lineHeight:.9,color:"var(--white)",marginBottom:18,letterSpacing:-1}}>THE HUB<br/><span style={{color:"var(--gold)"}}>AFRICAN</span><br/>BUILDERS<br/><span style={{color:"var(--red)"}}>DESERVE.</span></div>
-          <p style={{color:"#666",fontSize:13,lineHeight:1.8,maxWidth:300}}>Join 12,000+ African developers who got seen by investors, found co-founders, and shipped products — all from VIBR.</p>
+    <div className="vibr-login-page" style={{"--vl-accent":"#1457ff","--vl-soft":"#edf3ff"}}>
+      <header className="vl-header">
+        <button type="button" className="vl-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vl-wordmark">VIBR<i/></span>
+          <span className="vl-brand-divider" aria-hidden="true"/>
+          <span className="vl-brand-tagline">The African Builders Network</span>
+        </button>
+        <div className="vl-header-right">
+          <button type="button" className="vl-explore" onClick={()=>navigate("landing")}>Explore VIBR</button>
+          <span>New to the network?</span>
+          <button type="button" onClick={()=>{setIsLogin(false);setErr("");setResendSent(false);}}>Create a builder account</button>
         </div>
-        <div style={{display:"flex",flexDirection:"column",gap:11}}>
-          {[["🇳🇬","Tolu K.","Closed $50K seed after investor found him on VIBR"],["🇬🇭","Kofi O.","Found his co-founder in 3 days via Collab Board"],["🇰🇪","Nadia W.","Got hired by a YC startup after her project trended"]].map(([f,n,t])=><div key={n} style={{display:"flex",gap:9,alignItems:"flex-start"}}><div style={{fontSize:18}}>{f}</div><div><div style={{color:"var(--gold)",fontWeight:700,fontSize:12}}>{n}</div><div style={{color:"#555",fontSize:12,lineHeight:1.5}}>{t}</div></div></div>)}
-        </div>
-      </div>
-      <div style={{background:"var(--surface)",display:"flex",alignItems:"center",justifyContent:"center",padding:"48px 46px"}}>
-        <div style={{width:"100%",maxWidth:380}}>
-          <button onClick={()=>navigate("account-login")} style={{background:"transparent",border:"none",color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,cursor:"pointer",marginBottom:28,display:"flex",alignItems:"center",gap:6}} onMouseEnter={e=>e.target.style.color="var(--text)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>← All account types</button>
-          <div style={{marginBottom:28}}>
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:5}}><span style={{fontSize:20}}>🔥</span><div style={{fontFamily:"var(--fd)",fontSize:36,letterSpacing:2,lineHeight:1}}>{isLogin?"WELCOME BACK":"JOIN VIBR"}</div></div>
-            <div style={{color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2}}>{isLogin?"BUILDER LOGIN":"CREATE BUILDER ACCOUNT"}</div>
+      </header>
+
+      <main className="vl-main vl-builder-main">
+        <section className="vl-left vl-builder-left" aria-labelledby="vl-builder-hero">
+          <svg className="vl-map-mark" viewBox="0 0 260 280" aria-hidden="true">
+            <defs>
+              <pattern id="vl-builder-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+                <circle cx="3" cy="3" r="2" fill="#1457ff"/>
+              </pattern>
+            </defs>
+            <path fill="url(#vl-builder-dots)" d="M72 8 104 4 123 11 145 10 164 21 182 22 196 37 217 46 219 64 241 75 236 94 250 108 235 123 241 141 220 153 212 172 193 181 181 205 166 226 150 254 133 272 120 252 113 229 99 207 86 187 73 165 61 143 48 120 41 96 35 78 42 56 39 37 54 22Z"/>
+          </svg>
+          <span className="vl-kicker">VIBR BUILDER NETWORK <i className="vl-kicker-dot"/></span>
+          <h1 id="vl-builder-hero" className="vl-hero-title">Your next chapter starts <span>with your people.</span></h1>
+          <p className="vl-hero-copy">Sign in to return to your projects, conversations and opportunities. Keep building with a network of African creators, founders and skilled professionals.</p>
+          <div className="vl-blue-rule" aria-hidden="true"/>
+
+          <div className="vl-builder-benefits" aria-label="What you can do on VIBR">
+            <article>
+              <span className="vl-builder-benefit-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>
+                </svg>
+              </span>
+              <span><strong>Show your work</strong><small>Share projects and make your ideas discoverable.</small></span>
+            </article>
+            <article>
+              <span className="vl-builder-benefit-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3.5 4.8V20"/>
+                </svg>
+              </span>
+              <span><strong>Find your people</strong><small>Meet collaborators, co-founders and peers.</small></span>
+            </article>
+            <article>
+              <span className="vl-builder-benefit-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>
+                </svg>
+              </span>
+              <span><strong>Move forward</strong><small>Discover bounties, challenges and new opportunities.</small></span>
+            </article>
           </div>
-          <div style={{display:"flex",marginBottom:24,border:"2px solid var(--border)"}}>
-            {[["LOG IN",true],["SIGN UP",false]].map(([l,val])=><button key={l} onClick={()=>{setIsLogin(val);setErr("");}} style={{flex:1,padding:"9px",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,background:isLogin===val?"var(--red)":"transparent",color:isLogin===val?"#fff":"var(--muted)",border:"none",cursor:"pointer",transition:"all .2s"}}>{l}</button>)}
+
+          <div className="vl-builder-signin-footnote">
+            <span className="vl-builder-footnote-mark">V.</span>
+            <span>One network for the people building what comes next.</span>
           </div>
-          {err&&<div style={{background:"rgba(209,43,43,.1)",border:"1px solid var(--red)",padding:"9px 12px",fontFamily:"var(--fm)",fontSize:10,color:"var(--r2)",letterSpacing:.5,marginBottom:12,lineHeight:1.5}}>{err}</div>}
-          {needsConfirmation&&<button type="button" onClick={resendConfirmation} disabled={resending} style={{width:"100%",marginBottom:12,padding:"11px 12px",background:"transparent",border:"1px solid var(--gold)",color:"var(--gold)",fontFamily:"var(--fm)",fontSize:10,letterSpacing:1.5,cursor:resending?"wait":"pointer",opacity:resending?0.65:1}}>{resending?"SENDING...":"RESEND CONFIRMATION EMAIL"}</button>}
-          {resendSent&&<div role="status" style={{color:"var(--gr2)",fontFamily:"var(--fm)",fontSize:10,marginBottom:12}}>Confirmation email requested. Check inbox, spam and promotions.</div>}
-          <div style={{display:"flex",flexDirection:"column",gap:12}}>
-            {!isLogin&&<div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Full Name</div><input value={form.name} onChange={e=>upd("name",e.target.value)} placeholder="Your name" style={inp} onFocus={e=>e.target.style.borderColor="var(--red)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/></div>}
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Email</div><input value={form.email} onChange={e=>upd("email",e.target.value)} type="email" placeholder="you@email.com" aria-label="Email address" style={inp} onFocus={e=>e.target.style.borderColor="var(--red)"} onBlur={e=>e.target.style.borderColor="var(--border)"}  onKeyDown={e=>e.key==="Enter"&&handleSubmit()}/></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Password</div><input value={form.password} onChange={e=>upd("password",e.target.value)} type="password" placeholder="••••••••" aria-label="Password" style={inp} onFocus={e=>e.target.style.borderColor="var(--red)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&handleSubmit()}/></div>
-            {!isLogin&&<div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Country</div><select value={form.country} onChange={e=>upd("country",e.target.value)} style={{...inp,appearance:"none"}}><option value="">Select your country</option>{["Nigeria 🇳🇬","Kenya 🇰🇪","Ghana 🇬🇭","South Africa 🇿🇦","Ethiopia 🇪🇹","Senegal 🇸🇳","Rwanda 🇷🇼","Other"].map(c=><option key={c}>{c}</option>)}</select></div>}
-            <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-            <button onClick={handleSubmit} disabled={loading} style={{width:"100%",background:loading?"var(--s2)":"var(--red)",color:loading?"var(--muted)":"#fff",border:`2px solid ${loading?"var(--border)":"var(--red)"}`,padding:"12px",fontFamily:"var(--fd)",fontSize:18,letterSpacing:3,cursor:loading?"not-allowed":"pointer",marginTop:4,transition:"all .15s",display:"flex",alignItems:"center",justifyContent:"center",gap:10}} onMouseEnter={e=>{if(!loading){e.currentTarget.style.background="transparent";e.currentTarget.style.color="var(--red)";}}} onMouseLeave={e=>{if(!loading){e.currentTarget.style.background="var(--red)";e.currentTarget.style.color="#fff";}}}>
-              {loading?<><div style={{width:14,height:14,border:"2px solid var(--red)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite"}}/>{isLogin?" LOGGING IN...":" CREATING..."}</>:isLogin?"LOG IN →":"CREATE ACCOUNT →"}
+        </section>
+
+        <section className="vl-login-card vl-builder-login-card" aria-labelledby="vl-builder-login-title">
+          <span className="vl-login-kicker"><i/> Builder access</span>
+          <h2 id="vl-builder-login-title" className="vl-login-title">Welcome back.</h2>
+          <p className="vl-login-subtitle">Sign in to continue to your VIBR workspace.</p>
+
+          <form className="vl-login-fields" onSubmit={(event)=>{event.preventDefault();handleSubmit();}} noValidate>
+            {err&&<div className="vl-login-error" role="alert">{err}</div>}
+            {needsConfirmation&&(
+              <button type="button" className="vl-builder-resend" onClick={resendConfirmation} disabled={resending}>
+                {resending?"Sending confirmation email…":"Resend confirmation email"}
+              </button>
+            )}
+            {resendSent&&<div className="vl-builder-success" role="status">Confirmation email requested. Check your inbox and spam folder.</div>}
+
+            <div className="vl-field">
+              <label htmlFor="vl-builder-email">Email address</label>
+              <input
+                id="vl-builder-email"
+                className="vl-input"
+                type="email"
+                value={form.email}
+                onChange={event=>upd("email",event.target.value)}
+                placeholder="you@example.com"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck="false"
+                required
+              />
+            </div>
+
+            <div className="vl-field">
+              <label htmlFor="vl-builder-password">Password</label>
+              <div className="vl-input-wrap">
+                <input
+                  id="vl-builder-password"
+                  className="vl-input has-toggle"
+                  type={showPassword?"text":"password"}
+                  value={form.password}
+                  onChange={event=>upd("password",event.target.value)}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="vl-password-toggle"
+                  onClick={()=>setShowPassword(value=>!value)}
+                  aria-label={showPassword?"Hide password":"Show password"}
+                >
+                  <EyeIcon visible={showPassword}/>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" className="vl-login-button" disabled={loading}>
+              {loading?<><span className="vl-spinner"/> Signing in…</>:<>Sign in <span aria-hidden="true">→</span></>}
             </button>
-            <div style={{textAlign:"center",color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)"}}>{isLogin?"No account? ":"Already in? "}<span onClick={()=>{setIsLogin(!isLogin);setErr("");}} style={{color:"var(--gold)",cursor:"pointer",textDecoration:"underline"}}>{isLogin?"Sign up":"Log in"}</span></div>
-            {isLogin&&<div style={{textAlign:"center"}}><span onClick={()=>navigate("forgot-password")} style={{color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)",cursor:"pointer",textDecoration:"underline",transition:"color .2s"}} onMouseEnter={e=>e.target.style.color="var(--gold)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>Forgot password?</span></div>}
+          </form>
+
+          <div className="vl-login-links">
+            <div>New to VIBR? <button type="button" onClick={()=>{setIsLogin(false);setErr("");setResendSent(false);}}>Create a builder account</button></div>
+            <button type="button" className="vl-forgot" onClick={()=>navigate("forgot-password")}>Forgot password?</button>
           </div>
-        </div>
-      </div>
+          <div className="vl-login-note">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2.5 23 6v7.4c0 6.4-4 10.2-9 12.1-5-1.9-9-5.7-9-12.1V6l9-3.5Z"/>
+              <path d="m9.5 14 3 3 6-6"/>
+            </svg>
+            <span>Your account gives you access to your builder profile, projects and community workspace.</span>
+          </div>
+        </section>
+      </main>
+
+      <footer className="vl-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vl-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>
     </div>
   );
 }
