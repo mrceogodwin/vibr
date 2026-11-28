@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./HomePage.css";
+import "./HomeFlagship.css";
 
 const NAV = [
   ["Explore", "feed"],
@@ -394,7 +395,6 @@ export default function LandingPage({ navigate, getPosts }) {
   }, []);
 
   useEffect(() => {
-    let active = true;
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hints = [
       "Try “AI startups in Africa”",
@@ -424,7 +424,7 @@ export default function LandingPage({ navigate, getPosts }) {
       }
     };
     timer = window.setTimeout(typeHint, 1100);
-    return () => { active = false; window.clearTimeout(timer); };
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
