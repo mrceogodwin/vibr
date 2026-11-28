@@ -265,7 +265,7 @@ async function buildTickerItems(admin, settings) {
 
   const [posts, bounties, collabs, challenges, builders, comments, votes, follows, news] = await Promise.all([
     selected.has("projects") || selected.has("discussions") || selected.has("votes")
-      ? rowsOrThrow(admin.from("posts").select("id,title,created_at,author_id,profiles:author_id(username,full_name,country)").order("created_at",{ascending:false}).limit(14))
+      ? rowsOrThrow(admin.from("posts").select("id,title,created_at,author_id").order("created_at",{ascending:false}).limit(14))
       : Promise.resolve([]),
     selected.has("bounties")
       ? rowsOrThrow(admin.from("bounties").select("id,title,created_at,amount,status").eq("status","open").order("created_at",{ascending:false}).limit(8))
@@ -294,9 +294,14 @@ async function buildTickerItems(admin, settings) {
       : Promise.resolve([])
   ]);
 
+  const authorIds = [...new Set(posts.map(post => post.author_id).filter(Boolean))];
+  const authors = authorIds.length
+    ? await rowsOrThrow(admin.from("profiles").select("id,username,full_name,country").in("id",authorIds))
+    : [];
+  const authorById = new Map(authors.map(person => [String(person.id),person]));
   const postById = new Map(posts.map(post => [String(post.id), post]));
   posts.forEach(post => {
-    const author = shortName(post.profiles);
+    const author = shortName(authorById.get(String(post.author_id)));
     add("projects", makeActivity("projects",post.id,"BUILD",post.title || "A new project was shared", "Shared by " + author,post.created_at,"feed"));
   });
   comments.forEach(comment => {
