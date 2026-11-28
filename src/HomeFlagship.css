@@ -2624,3 +2624,196 @@
 @media (prefers-reduced-motion:reduce) {
   .vh-discover-tab,.vh-discover-card-action { transition:none; }
 }
+
+
+/* Approved final VIBR Live Pulse treatment: black bolt, adjacent status,
+   slim one-line signal rail, compact typography. */
+.vh-pulse-expanded .vh-market-pulse-inner {
+  width:min(1515px,calc(100% - 7.2vw));
+  min-height:42px;
+  grid-template-columns:238px minmax(0,1fr);
+  gap:8px;
+  padding:0;
+}
+.vh-pulse-expanded .vh-market-label {
+  min-width:0;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-start;
+  gap:8px;
+  white-space:nowrap;
+}
+.vh-pulse-bolt {
+  width:13px;
+  height:18px;
+  flex:0 0 auto;
+  display:block;
+  color:#101828;
+}
+.vh-pulse-brand {
+  flex:0 0 auto;
+  color:#17243B;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:1.05px;
+}
+.vh-pulse-updating {
+  min-height:21px;
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:5px;
+  padding:0 7px;
+  border:1px solid #C9EFDA;
+  border-radius:999px;
+  background:#EAFBF1;
+  color:#168454;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:6px;
+  font-weight:900;
+  letter-spacing:.35px;
+  line-height:1;
+}
+.vh-pulse-updating > i {
+  width:5px;
+  height:5px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:#20A66B;
+  box-shadow:0 0 0 2px rgba(32,166,107,.12);
+}
+.vh-pulse-expanded .vh-market-window {
+  min-height:42px;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+}
+.vh-pulse-expanded .vh-market-track {
+  min-height:30px;
+  align-items:center;
+}
+.vh-pulse-expanded .vh-market-group {
+  min-height:30px;
+  align-items:center;
+}
+.vh-pulse-item {
+  min-height:27px;
+  align-items:center;
+  gap:5px;
+  padding:1px 9px;
+  border-right:1px solid #E1E8F2;
+}
+.vh-pulse-glyph {
+  width:12px;
+  height:12px;
+  flex:0 0 auto;
+  color:#155BFF;
+}
+.vh-pulse-category {
+  flex:0 0 auto;
+  color:#71829C;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:5.5px;
+  font-weight:850;
+  letter-spacing:.35px;
+}
+.vh-pulse-category.is-projects,
+.vh-pulse-category.is-builders,
+.vh-pulse-category.is-connections { color:#16845B; }
+.vh-pulse-category.is-discussions,
+.vh-pulse-category.is-votes { color:#6D55B7; }
+.vh-pulse-category.is-collaborations,
+.vh-pulse-category.is-bounties { color:#A26C1E; }
+.vh-pulse-category.is-challenges,
+.vh-pulse-category.is-news { color:#155BFF; }
+.vh-pulse-title {
+  max-width:140px;
+  overflow:hidden;
+  color:#253650;
+  font-size:8px;
+  font-weight:650;
+  line-height:1;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.vh-pulse-item.is-clickable:hover .vh-pulse-title { color:#1457FF; }
+.vh-pulse-kind {
+  padding:2px 4px;
+  font-size:5px;
+}
+.vh-pulse-market-values { gap:4px; }
+.vh-pulse-market-values > b { font-size:7.5px; }
+.vh-pulse-market-values > i { font-size:6px; }
+.vh-pulse-market-values > em { font-size:5px; }
+.vh-pulse-expanded .vh-market-attribution {
+  width:min(1515px,calc(100% - 7.2vw));
+  margin:0 auto 3px;
+  font-size:6px;
+  line-height:7px;
+  text-align:right;
+}
+.vh-pulse-expanded .vh-market-empty {
+  min-height:27px;
+  justify-content:flex-start;
+  font-size:8px;
+}
+.vh-pulse-expanded .vh-market-empty > i { font-size:5px; }
+
+@media (max-width:960px) {
+  .vh-pulse-expanded .vh-market-pulse-inner {
+    width:calc(100% - 26px);
+    grid-template-columns:220px minmax(0,1fr);
+    gap:6px;
+  }
+  .vh-pulse-brand { font-size:7px; letter-spacing:.8px; }
+  .vh-pulse-updating { min-height:19px; font-size:5.5px; padding:0 6px; }
+  .vh-pulse-item { padding:1px 7px; gap:4px; }
+  .vh-pulse-title { max-width:120px; font-size:7.5px; }
+  .vh-pulse-expanded .vh-market-attribution { width:calc(100% - 26px); }
+}
+
+@media (max-width:600px) {
+  .vh-pulse-expanded .vh-market-pulse-inner {
+    width:calc(100% - 22px);
+    min-height:58px;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:23px 29px;
+    gap:0;
+    padding:2px 0 3px;
+  }
+  .vh-pulse-expanded .vh-market-label {
+    grid-column:1;
+    grid-row:1;
+    gap:7px;
+  }
+  .vh-pulse-bolt { width:11px; height:15px; }
+  .vh-pulse-brand { font-size:7px; letter-spacing:.8px; }
+  .vh-pulse-updating { min-height:17px; padding:0 6px; font-size:5px; }
+  .vh-pulse-expanded .vh-market-window {
+    grid-column:1;
+    grid-row:2;
+    min-height:29px;
+    width:100%;
+  }
+  .vh-pulse-expanded .vh-market-track,
+  .vh-pulse-expanded .vh-market-group { min-height:27px; }
+  .vh-pulse-item { min-height:25px; padding:1px 7px; gap:4px; }
+  .vh-pulse-glyph { width:10px; height:10px; }
+  .vh-pulse-category { font-size:5px; }
+  .vh-pulse-title { max-width:105px; font-size:7px; }
+  .vh-pulse-kind { font-size:4.5px; }
+  .vh-pulse-market-values > b { font-size:6.5px; }
+  .vh-pulse-market-values > i { font-size:5.5px; }
+  .vh-pulse-expanded .vh-market-attribution {
+    width:calc(100% - 22px);
+    margin-bottom:2px;
+    font-size:5px;
+    line-height:6px;
+  }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .vh-pulse-expanded .vh-market-track { animation:none; transform:none; }
+}
