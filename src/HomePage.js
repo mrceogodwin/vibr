@@ -695,12 +695,15 @@ function NewsSection({ navigate }) {
   );
 }
 
-export default function LandingPage({ navigate, getPosts }) {
+export default function LandingPage({ navigate, getPosts, getHomepageStats, getHomepageOpportunities, getLeaderboard }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchHint, setSearchHint] = useState("");
   const [typedHeadline, setTypedHeadline] = useState("");
   const [posts, setPosts] = useState([]);
+  const [homepageStats, setHomepageStats] = useState(null);
+  const [homepageOpportunities, setHomepageOpportunities] = useState([]);
+  const [spotlightBuilders, setSpotlightBuilders] = useState([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
   const go = (page) => {
@@ -709,31 +712,19 @@ export default function LandingPage({ navigate, getPosts }) {
   };
 
   useEffect(() => {
-    let active = true;
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
-      setTypedHeadline(HERO_LINES[0]);
+      setTypedHeadline(HERO_HEADLINE_END);
       return undefined;
     }
-    let lineIndex = 0;
     let characterIndex = 0;
     let timer;
-    const typeNext = () => {
-      const line = HERO_LINES[lineIndex];
+    const typeHeadline = () => {
       characterIndex += 1;
-      setTypedHeadline(line.slice(0, characterIndex));
-      if (characterIndex >= line.length) {
-        timer = window.setTimeout(() => {
-          lineIndex = (lineIndex + 1) % HERO_LINES.length;
-          characterIndex = 0;
-          setTypedHeadline("");
-          timer = window.setTimeout(typeNext, 260);
-        }, 1900);
-      } else {
-        timer = window.setTimeout(typeNext, 43);
-      }
+      setTypedHeadline(HERO_HEADLINE_END.slice(0, characterIndex));
+      if (characterIndex < HERO_HEADLINE_END.length) timer = window.setTimeout(typeHeadline, 78);
     };
-    timer = window.setTimeout(typeNext, 380);
+    timer = window.setTimeout(typeHeadline, 360);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -776,7 +767,7 @@ export default function LandingPage({ navigate, getPosts }) {
       setLoadingPosts(false);
       return undefined;
     }
-    getPosts({ limit: 9, offset: 0 })
+    getPosts({ limit: 30, offset: 0 })
       .then((rows) => {
         if (!active) return;
         const list = Array.isArray(rows) ? rows.map(toHomePost).filter(Boolean) : [];
@@ -790,6 +781,21 @@ export default function LandingPage({ navigate, getPosts }) {
       });
     return () => { active = false; };
   }, [getPosts]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([
+      typeof getHomepageStats === "function" ? getHomepageStats() : Promise.resolve(null),
+      typeof getHomepageOpportunities === "function" ? getHomepageOpportunities() : Promise.resolve([]),
+      typeof getLeaderboard === "function" ? getLeaderboard(30) : Promise.resolve([])
+    ]).then(results => {
+      if (!active) return;
+      if (results[0].status === "fulfilled") setHomepageStats(results[0].value);
+      if (results[1].status === "fulfilled") setHomepageOpportunities(results[1].value || []);
+      if (results[2].status === "fulfilled") setSpotlightBuilders(results[2].value || []);
+    });
+    return () => { active = false; };
+  }, [getHomepageStats, getHomepageOpportunities, getLeaderboard]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -873,8 +879,8 @@ export default function LandingPage({ navigate, getPosts }) {
           <div className="vh-hero-copy">
             <HeroGlobe />
             <p className="vh-eyebrow"><span>AFRICA BUILDS HERE</span><i /> <span>BUILD</span><i /> <span>CONNECT</span><i /> <span>GROW</span></p>
-            <h1 id="vh-headline">A home for African builders who <em>{typedHeadline}<i aria-hidden="true" /></em></h1>
-            <p className="vh-hero-lede">Your network for building in Africa and beyond. Showcase projects, meet ambitious people, discover paid opportunities, learn together and turn ideas into things that matter.</p>
+            <h1 id="vh-headline">Africa’s next big thing<br/>starts on <em className="vh-headline-word"><span className="vh-headline-typed">{typedHeadline}</span><span className="vh-headline-reserve" aria-hidden="true">VIBR.</span><i aria-hidden="true" /></em></h1>
+            <p className="vh-hero-lede">A community for African builders, creators, startups and investors. Discover people, projects, opportunities and build what matters.</p>
 
             <form className="vh-search-form" onSubmit={submitSearch} role="search">
               <Icon name="search" size={19} />
@@ -923,12 +929,34 @@ export default function LandingPage({ navigate, getPosts }) {
           </div>
         </section>
 
-        <section className="vh-value-strip vh-container" aria-label="What you can do on VIBR">
-          <div><span><Icon name="layers" size={21} /></span><strong>Show your work</strong><small>Share projects and ideas</small></div>
-          <div><span><Icon name="users" size={21} /></span><strong>Find your people</strong><small>Meet builders and peers</small></div>
-          <div><span><Icon name="briefcase" size={21} /></span><strong>Find opportunities</strong><small>Discover work and challenges</small></div>
-          <div><span><Icon name="message" size={21} /></span><strong>Grow together</strong><small>Learn and exchange ideas</small></div>
+        <MetricStrip stats={homepageStats}/>
+
+        <LatestDashboard
+          posts={filteredPosts}
+          opportunities={homepageOpportunities}
+          onPost={postId=>go("post-"+postId)}
+          navigate={go}
+        />
+        {search.trim() && (
+          <div className="vh-search-feedback vh-container">
+            Showing matching homepage projects for <strong>“{search.trim()}”</strong>.
+            <button type="button" onClick={() => setSearch("")}>Clear search</button>
+          </div>
+        )}
+
+        <NewsSection navigate={go} />
+
+        <section className="vh-section vh-container vh-discovery-section vh-compact-discovery" aria-labelledby="vh-discover-title">
+          <div className="vh-section-heading">
+            <div><p className="vh-section-kicker">FIND YOUR PLACE</p><h2 id="vh-discover-title">Explore the Ecosystem</h2><p>Discover builders, projects, startups and ideas across Africa.</p></div>
+            <button type="button" className="vh-section-link" onClick={() => go("feed")}>Explore all <Icon name="arrow" size={15} /></button>
+          </div>
+          <div className="vh-category-grid">
+            {ECOSYSTEM.map((item) => <CategoryCard key={item.title} item={item} onOpen={() => go(item.page)} />)}
+          </div>
         </section>
+        <TrendsDashboard posts={posts} builders={spotlightBuilders}/>
+        <InsightsSection navigate={go}/>
 
         <section className="vh-section vh-container vh-pillars-section" aria-labelledby="vh-pillars-title">
           <div className="vh-section-heading">
@@ -937,68 +965,6 @@ export default function LandingPage({ navigate, getPosts }) {
           </div>
           <div className="vh-pillar-grid">
             {PILLARS.map((item) => <PillarCard key={item.number} item={item} onOpen={() => go(item.page)} />)}
-          </div>
-        </section>
-
-        <section className="vh-section vh-container" aria-labelledby="vh-latest-title">
-          <div className="vh-section-heading">
-            <div><p className="vh-section-kicker">WHAT’S HAPPENING</p><h2 id="vh-latest-title">Latest on VIBR</h2><p>New projects, conversations and ways to get involved.</p></div>
-            <button type="button" className="vh-section-link" onClick={() => go("feed")}>View the community <Icon name="arrow" size={15} /></button>
-          </div>
-
-          <div className="vh-activity-grid">
-            <section className="vh-panel vh-live-feed-panel" aria-labelledby="vh-live-feed-title">
-              <div className="vh-live-heading">
-                <div className="vh-live-heading-title">
-                  <i className="vh-live-dot" aria-hidden="true" />
-                  <h3 id="vh-live-feed-title">LIVE FEED</h3>
-                  <span className="vh-live-heading-mark" aria-hidden="true" />
-                </div>
-                <button type="button" className="vh-live-view-all" onClick={() => go("feed")}>Explore feed <Icon name="arrow" size={14} /></button>
-              </div>
-              {loadingPosts ? (
-                <div className="vh-live-grid is-loading" aria-label="Loading community feed">
-                  {[0, 1, 2].map((item) => <div className="vh-live-skeleton" key={item}><i /><i /><i /></div>)}
-                </div>
-              ) : liveFeedPosts.length ? (
-                <div className="vh-live-grid">
-                  {liveFeedPosts.map((post) => <LiveFeedCard key={post.id} post={post} onOpen={() => go("feed")} />)}
-                </div>
-              ) : (
-                <div className="vh-live-empty">
-                  <EmptyState title="The next build could be yours." copy="Share a project or idea and be part of the VIBR community feed." action="Share a project" onAction={() => go("account-signup")} />
-                </div>
-              )}
-            </section>
-
-            <section className="vh-panel vh-opportunities-card" aria-labelledby="vh-opportunities-title">
-              <div className="vh-panel-heading"><div><span className="vh-panel-label">03 / NEXT MOVE</span><h3 id="vh-opportunities-title">Opportunities</h3></div><button type="button" onClick={() => go("bounties")}>Explore all <Icon name="arrow" size={14} /></button></div>
-              <div className="vh-panel-content vh-panel-opportunities">
-                <OpportunityPanel
-                  onBounties={() => go("bounties")}
-                  onHackathons={() => go("hackathons")}
-                  onCollabs={() => go("collabs")}
-                />
-              </div>
-            </section>
-          </div>
-          {search.trim() && (
-            <div className="vh-search-feedback">
-              Showing matches from the latest homepage activity for <strong>“{search.trim()}”</strong>.
-              <button type="button" onClick={() => setSearch("")}>Clear search</button>
-            </div>
-          )}
-        </section>
-
-        <NewsSection navigate={go} />
-
-        <section className="vh-section vh-container vh-discovery-section" aria-labelledby="vh-discover-title">
-          <div className="vh-section-heading">
-            <div><p className="vh-section-kicker">FIND YOUR PLACE</p><h2 id="vh-discover-title">Explore the ecosystem</h2><p>Everything you need to build, connect and move forward.</p></div>
-            <button type="button" className="vh-section-link" onClick={() => go("feed")}>Explore VIBR <Icon name="arrow" size={15} /></button>
-          </div>
-          <div className="vh-category-grid">
-            {ECOSYSTEM.map((item) => <CategoryCard key={item.title} item={item} onOpen={() => go(item.page)} />)}
           </div>
         </section>
 
