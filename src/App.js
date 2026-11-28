@@ -5119,6 +5119,275 @@ function CompaniesPage({navigate,returnTo,userRole}){
   );
 }
 
+
+const MARKET_PULSE_PRESETS = [
+  {label:"Dangote Cement",symbol:"DANGCEM.NG",market:"NGX"},
+  {label:"MTN Nigeria",symbol:"MTNN.NG",market:"NGX"},
+  {label:"GTCO",symbol:"GTCO.NG",market:"NGX"},
+  {label:"Zenith Bank",symbol:"ZENITH.NG",market:"NGX"},
+  {label:"Access Holdings",symbol:"ACCESS.NG",market:"NGX"},
+  {label:"BUA Foods",symbol:"BUAFOODS.NG",market:"NGX"},
+  {label:"Airtel Africa",symbol:"AIRTELAFRI.NG",market:"NGX"},
+  {label:"Safaricom",symbol:"SCOM.KE",market:"NSE"},
+  {label:"Equity Group",symbol:"EQTY.KE",market:"NSE"},
+  {label:"Absa Bank Kenya",symbol:"ABSA.KE",market:"NSE"},
+  {label:"MTN Group",symbol:"MTN.ZA",market:"JSE"},
+  {label:"Naspers",symbol:"NPN.ZA",market:"JSE"},
+  {label:"Absa Group",symbol:"ABG.ZA",market:"JSE"},
+  {label:"Nedbank",symbol:"NED.ZA",market:"JSE"},
+  {label:"GCB Bank",symbol:"GCB.GH",market:"GSE"},
+  {label:"Sonatel",symbol:"SNTS.CI",market:"BRVM"},
+  {label:"Zanaco",symbol:"ZANACO.ZM",market:"LuSE"}
+];
+
+function AdminMarketPulsePanel({session}){
+  const token=session?.access_token||"";
+  const [data,setData]=useState(null);
+  const [settings,setSettings]=useState(null);
+  const [loading,setLoading]=useState(true);
+  const [busy,setBusy]=useState("");
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const [preset,setPreset]=useState("");
+
+  const request=useCallback(async(path,options={})=>{
+    const response=await fetch(path,{
+      ...options,
+      headers:{
+        "Content-Type":"application/json",
+        Authorization:"Bearer "+token,
+        ...(options.headers||{})
+      }
+    });
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload.error||"Market Pulse request failed.");
+    return payload;
+  },[token]);
+
+  const refresh=useCallback(async()=>{
+    if(!token){setLoading(false);setError("Sign in with your Super Admin account.");return;}
+    setLoading(true);
+    try{
+      const result=await request("/api/market-pulse?scope=admin");
+      setData(result);
+      setSettings(result.settings);
+      setError("");
+    }catch(err){setError(err.message||"Could not load Market Pulse settings.");}
+    finally{setLoading(false);}
+  },[request,token]);
+
+  useEffect(()=>{refresh();},[refresh]);
+
+  const updateItem=(id,key,value)=>{
+    setSettings(current=>({
+      ...current,
+      items:(current?.items||[]).map(item=>item.id===id?{...item,[key]:value}:item)
+    }));
+  };
+
+  const addPreset=()=>{
+    const item=MARKET_PULSE_PRESETS.find(value=>value.symbol===preset);
+    if(!item)return;
+    if((settings?.items||[]).some(value=>value.symbol===item.symbol)){
+      setNotice(item.symbol+" is already in the watchlist.");
+      setPreset("");
+      return;
+    }
+    setSettings(current=>({
+      ...current,
+      items:[...(current?.items||[]),{...item,id:"pulse-"+item.symbol.toLowerCase().replace(/[^a-z0-9]+/g,"-"),enabled:true}]
+    }));
+    setPreset("");
+    setNotice(item.label+" added. Save changes to publish it.");
+  };
+
+  const addCustom=()=>{
+    setSettings(current=>({
+      ...current,
+      items:[...(current?.items||[]),{id:"custom-"+Date.now(),label:"",symbol:"",market:"NGX",enabled:true}]
+    }));
+  };
+
+  const removeItem=id=>{
+    setSettings(current=>({...current,items:(current?.items||[]).filter(item=>item.id!==id)}));
+  };
+
+  const moveItem=(index,direction)=>{
+    setSettings(current=>{
+      const items=[...(current?.items||[])];
+      const target=index+direction;
+      if(target<0||target>=items.length)return current;
+      [items[index],items[target]]=[items[target],items[index]];
+      return {...current,items};
+    });
+  };
+
+  const save=async()=>{
+    if(!settings)return;
+    setBusy("save");setError("");setNotice("");
+    try{
+      const result=await request("/api/market-pulse",{method:"POST",body:JSON.stringify({action:"save-settings",settings})});
+      setSettings(result.settings);
+      setData(current=>({...current,settings:result.settings}));
+      setNotice("Market Pulse saved. The homepage will use this watchlist automatically.");
+    }catch(err){setError(err.message||"Could not save Market Pulse settings.");}
+    finally{setBusy("");}
+  };
+
+  const refreshNow=async()=>{
+    setBusy("refresh");setError("");setNotice("");
+    try{
+      const result=await request("/api/market-pulse",{method:"POST",body:JSON.stringify({action:"refresh-now"})});
+      setSettings(result.settings);
+      setData(current=>({...current,settings:result.settings}));
+      setNotice("Quote refresh completed · "+result.quoteCount+" instruments returned"+
+        (result.notFound?.length?" · "+result.notFound.length+" symbols need checking":"")+".");
+    }catch(err){setError(err.message||"Quote refresh failed.");}
+    finally{setBusy("");}
+  };
+
+  const activeCount=(settings?.items||[]).filter(item=>item.enabled).length;
+  const quotes=settings?.quotes||[];
+  const providerConfigured=!!data?.provider?.configured;
+
+  return (
+    <section className="vmp-wrap">
+      <div className="vmp-heading">
+        <div>
+          <span className="vmp-kicker">VIBR LIVE MARKET EXPERIENCE</span>
+          <h2>Market <em>Pulse</em></h2>
+          <p>Choose which African markets and listed companies appear in the moving ticker beneath the public navigation.</p>
+        </div>
+        <div className="vmp-head-actions">
+          <button type="button" className="vmp-secondary" disabled={!!busy||loading||!providerConfigured} onClick={refreshNow}>
+            {busy==="refresh"?"FETCHING QUOTES…":"REFRESH QUOTES ↻"}
+          </button>
+          <button type="button" className="vmp-primary" disabled={!!busy||loading||!settings} onClick={save}>
+            {busy==="save"?"SAVING…":"SAVE MARKET PULSE"}
+          </button>
+        </div>
+      </div>
+
+      {error&&<div className="vmp-alert"><strong>Market Pulse needs attention</strong><span>{error}</span></div>}
+      {notice&&<div className="vmp-notice">{notice}</div>}
+
+      {loading&&!settings?(
+        <div className="vmp-loading">Loading market settings…</div>
+      ):settings?(
+        <>
+          <div className="vmp-stats">
+            <div><span>WATCHLIST ITEMS</span><strong>{(settings.items||[]).length}</strong><small>Up to 50 instruments</small></div>
+            <div><span>VISIBLE IN TICKER</span><strong>{activeCount}</strong><small>Super Admin selected</small></div>
+            <div><span>QUOTES IN CACHE</span><strong>{quotes.length}</strong><small>{settings.cachedAt?"Last fetch "+new Date(settings.cachedAt).toLocaleString():"Not fetched yet"}</small></div>
+          </div>
+
+          <div className="vmp-connection">
+            <div className="vmp-connection-main">
+              <span className={"vmp-connection-dot "+(providerConfigured?"is-connected":"")}/>
+              <div>
+                <strong>{providerConfigured?"MyStocks Africa is connected":"Market data key not connected"}</strong>
+                <p>{providerConfigured
+                  ?"Quotes are fetched server-side and cached at the provider’s 15-minute refresh cadence."
+                  :"Add the server-only MYSTOCKS_DATA_KEY in Vercel Project Settings → Environment Variables. Never put this key in frontend code."}</p>
+              </div>
+            </div>
+            <div className="vmp-delay-badge">15-MINUTE DELAYED</div>
+          </div>
+
+          <div className="vmp-settings-grid">
+            <div className="vmp-card">
+              <span className="vmp-kicker">DISPLAY SETTINGS</span>
+              <label className="vmp-field">
+                <span>Ticker title</span>
+                <input value={settings.title||""} maxLength={40} onChange={event=>setSettings(current=>({...current,title:event.target.value}))}/>
+              </label>
+              <label className="vmp-field">
+                <span>Supporting label</span>
+                <input value={settings.subtitle||""} maxLength={90} onChange={event=>setSettings(current=>({...current,subtitle:event.target.value}))}/>
+              </label>
+              <label className="vmp-enable-row">
+                <span><strong>Show ticker on homepage</strong><small>Turn Market Pulse on or off for all visitors.</small></span>
+                <input type="checkbox" checked={!!settings.enabled} onChange={event=>setSettings(current=>({...current,enabled:event.target.checked}))}/>
+              </label>
+              <div className="vmp-readonly-info">
+                <strong>Automatic refresh</strong>
+                <span>Every 15 minutes when new provider observations are available. This is the feed’s supported refresh cadence.</span>
+              </div>
+            </div>
+            <div className="vmp-card vmp-provider-card">
+              <span className="vmp-kicker">DATA PROVIDER</span>
+              <strong className="vmp-provider-name">MyStocks Africa Partner API</strong>
+              <p>Exchange-supplied African equity prices across NGX, JSE, NSE, GSE, BRVM, LuSE and other supported markets.</p>
+              <div className="vmp-provider-facts">
+                <div><span>Coverage</span><b>12 African exchanges</b></div>
+                <div><span>Quote delay</span><b>15 minutes</b></div>
+                <div><span>Batch capacity</span><b>50 symbols / request</b></div>
+              </div>
+              <a href="https://partners.mystocks.africa/partners/docs/market-data-quotes" target="_blank" rel="noreferrer">Provider API documentation ↗</a>
+              <a href="https://partners.mystocks.africa/partners/docs/data-licensing" target="_blank" rel="noreferrer">Data display and attribution rules ↗</a>
+            </div>
+          </div>
+
+          <div className="vmp-list-header">
+            <div><span className="vmp-kicker">TICKER CONTENT</span><strong>Choose what visitors see</strong><p>Set the label and exchange-qualified symbol. Drag-free ordering is controlled with the arrows.</p></div>
+            <span className="vmp-count">{(settings.items||[]).length} / 50</span>
+          </div>
+
+          <div className="vmp-add-row">
+            <select value={preset} onChange={event=>setPreset(event.target.value)}>
+              <option value="">Add a suggested African stock…</option>
+              {MARKET_PULSE_PRESETS.filter(item=>!(settings.items||[]).some(row=>row.symbol===item.symbol)).map(item=>(
+                <option key={item.symbol} value={item.symbol}>{item.label} · {item.symbol}</option>
+              ))}
+            </select>
+            <button type="button" onClick={addPreset} disabled={!preset||!!busy}>ADD SELECTED</button>
+            <button type="button" className="vmp-ghost" onClick={addCustom} disabled={(settings.items||[]).length>=50||!!busy}>+ CUSTOM SYMBOL</button>
+          </div>
+
+          <div className="vmp-items">
+            {(settings.items||[]).map((item,index)=>(
+              <div className={"vmp-item "+(item.enabled?"":"is-disabled")} key={item.id}>
+                <div className="vmp-item-order">
+                  <button type="button" onClick={()=>moveItem(index,-1)} disabled={index===0||!!busy} aria-label="Move item up">↑</button>
+                  <button type="button" onClick={()=>moveItem(index,1)} disabled={index===(settings.items||[]).length-1||!!busy} aria-label="Move item down">↓</button>
+                </div>
+                <label><span>DISPLAY NAME</span><input value={item.label} maxLength={70} onChange={event=>updateItem(item.id,"label",event.target.value)} placeholder="e.g. Dangote Cement"/></label>
+                <label><span>MARKET SYMBOL</span><input value={item.symbol} maxLength={32} onChange={event=>updateItem(item.id,"symbol",event.target.value.toUpperCase())} placeholder="e.g. DANGCEM.NG"/></label>
+                <label className="vmp-market-field"><span>EXCHANGE</span><input value={item.market||""} maxLength={12} onChange={event=>updateItem(item.id,"market",event.target.value.toUpperCase())} placeholder="NGX"/></label>
+                <label className="vmp-item-toggle"><input type="checkbox" checked={item.enabled!==false} onChange={event=>updateItem(item.id,"enabled",event.target.checked)}/><span>Visible</span></label>
+                <button type="button" className="vmp-remove" onClick={()=>removeItem(item.id)} disabled={!!busy} aria-label={"Remove "+item.label}>×</button>
+              </div>
+            ))}
+            {!(settings.items||[]).length&&<div className="vmp-empty">Your ticker is empty. Add at least one instrument to get started.</div>}
+          </div>
+
+          <div className="vmp-cache-footer">
+            <span>Quote snapshots are fetched on the server and cached. The MyStocks data key is never sent to the browser.</span>
+            <span>{providerConfigured?"Provider configured":"Waiting for provider key"}</span>
+          </div>
+
+          <div className="vmp-preview-card">
+            <div><span className="vmp-kicker">LATEST FETCH</span><strong>Quote preview</strong></div>
+            {quotes.length?(
+              <div className="vmp-preview-quotes">
+                {quotes.slice(0,12).map(quote=>(
+                  <div key={quote.symbol}>
+                    <span><b>{quote.label}</b><small>{quote.symbol}</small></span>
+                    <strong>{quote.currency||""} {Number(quote.price).toLocaleString(undefined,{maximumFractionDigits:4})}</strong>
+                    <i className={quote.changePct>0?"is-up":quote.changePct<0?"is-down":""}>{quote.changePct===null?"—":(quote.changePct>0?"+":"")+quote.changePct.toFixed(2)+"%"}</i>
+                  </div>
+                ))}
+              </div>
+            ):<p className="vmp-preview-empty">{providerConfigured?"No quotes cached yet. Run Refresh Quotes to fetch the configured watchlist.":"Connect the MyStocks data key, then use Refresh Quotes to populate the ticker."}</p>}
+            {(settings.notFoundSymbols||[]).length>0&&<p className="vmp-not-found">Symbols not resolved by provider: {settings.notFoundSymbols.join(", ")}</p>}
+          </div>
+        </>
+      ):null}
+      <div className="vmp-attribution">Market data provided by MyStocks Africa · African equity prices are 15-minute delayed. Never use stale prices as real-time market values.</div>
+    </section>
+  );
+}
+
 function AdminNewsPanel({session}){
   const token=session?.access_token||"";
   const userId=session?.user?.id||"";
@@ -5454,7 +5723,7 @@ function AdminPage({navigate,session,profile,onSignOut}){
           <div style={{display:"flex",alignItems:"center",gap:5,marginTop:6,padding:"3px 7px",background:"rgba(209,43,43,.15)",border:"1px solid rgba(209,43,43,.4)",width:"fit-content"}}><span style={{width:5,height:5,background:"var(--red)",borderRadius:"50%",display:"inline-block",animation:"pulse 2s infinite"}}/><span style={{fontFamily:"var(--fm)",fontSize:7,color:"var(--r2)",letterSpacing:2}}>ADMIN</span></div>
         </div>
         <nav style={{flex:1,padding:"8px 0"}}>
-          {["overview","members","content","news","revenue","admins"].map(t=>{const a=tab===t;return <div key={t} onClick={()=>setTab(t)} style={{padding:"11px 16px",cursor:"pointer",transition:"all .15s",background:a?"rgba(209,43,43,.12)":"transparent",borderLeft:a?"3px solid var(--red)":"3px solid transparent",color:a?"var(--white)":"#555",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,textTransform:"uppercase",display:"flex",alignItems:"center",gap:8}} onMouseEnter={e=>{if(!a){e.currentTarget.style.background="#111";e.currentTarget.style.color="var(--white)";}}} onMouseLeave={e=>{if(!a){e.currentTarget.style.background="transparent";e.currentTarget.style.color="#555";}}}>{({overview:"⚡",members:"👥",content:"📋",news:"🗞️",revenue:"💰",admins:"🛡️"})[t]} {t}</div>;})}</nav>
+          {["overview","members","content","news","market","revenue","admins"].map(t=>{const a=tab===t;return <div key={t} onClick={()=>setTab(t)} style={{padding:"11px 16px",cursor:"pointer",transition:"all .15s",background:a?"rgba(209,43,43,.12)":"transparent",borderLeft:a?"3px solid var(--red)":"3px solid transparent",color:a?"var(--white)":"#555",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,textTransform:"uppercase",display:"flex",alignItems:"center",gap:8}} onMouseEnter={e=>{if(!a){e.currentTarget.style.background="#111";e.currentTarget.style.color="var(--white)";}}} onMouseLeave={e=>{if(!a){e.currentTarget.style.background="transparent";e.currentTarget.style.color="#555";}}}>{({overview:"⚡",members:"👥",content:"📋",news:"🗞️",market:"📈",revenue:"💰",admins:"🛡️"})[t]} {t}</div>;})}</nav>
         <div style={{padding:"12px",borderTop:"1px solid #1A1A1A"}}>
           <button onClick={()=>navigate("landing")} style={{width:"100%",padding:"8px",background:"transparent",border:"1px solid #2A2A2A",color:"#444",fontFamily:"var(--fm)",fontSize:8,letterSpacing:2,cursor:"pointer",textTransform:"uppercase",transition:"all .2s"}} onMouseEnter={e=>{e.target.style.borderColor="#555";e.target.style.color="#888";}} onMouseLeave={e=>{e.target.style.borderColor="#2A2A2A";e.target.style.color="#444";}}>← Exit Admin</button>
         </div>
@@ -5579,6 +5848,11 @@ function AdminPage({navigate,session,profile,onSignOut}){
         {tab==="news"&&(
           <div className="fu">
             <AdminNewsPanel session={session}/>
+          </div>
+        )}
+        {tab==="market"&&(
+          <div className="fu">
+            <AdminMarketPulsePanel session={session}/>
           </div>
         )}
         {tab==="admins"&&(
