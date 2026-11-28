@@ -14,12 +14,12 @@ const NAV = [
 const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS"];
 
 const HERO_LINES = [
-  "show what you’re building.",
-  "meet your next collaborator.",
-  "find paid work and opportunities.",
-  "learn alongside ambitious peers.",
-  "join hackathons and build sprints.",
-  "turn ideas into real-world impact.",
+  "build things that matter.",
+  "find the people who move ideas forward.",
+  "turn skills into real opportunities.",
+  "connect across borders.",
+  "learn, share and grow together.",
+  "put African innovation on the map.",
 ];
 
 const PILLARS = [
@@ -565,8 +565,7 @@ export default function LandingPage({ navigate, getPosts }) {
           <div className="vh-hero-copy">
             <HeroGlobe />
             <p className="vh-eyebrow"><span>AFRICA BUILDS HERE</span><i /> <span>BUILD</span><i /> <span>CONNECT</span><i /> <span>GROW</span></p>
-            <h1 id="vh-headline">A home for the people building <em>what’s next.</em></h1>
-            <p className="vh-hero-type-line"><span className="vh-hero-type-prefix">VIBR is where you</span> <strong>{typedHeadline}<i aria-hidden="true" /></strong></p>
+            <h1 id="vh-headline">A home for African builders who <em>{typedHeadline}<i aria-hidden="true" /></em></h1>
             <p className="vh-hero-lede">Your network for building in Africa and beyond. Showcase projects, meet ambitious people, discover paid opportunities, learn together and turn ideas into things that matter.</p>
 
             <form className="vh-search-form" onSubmit={submitSearch} role="search">
