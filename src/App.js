@@ -3,6 +3,7 @@ import * as tus from "tus-js-client";
 import LandingPage from "./HomePage";
 import "./BuilderSignup.css";
 import "./AccountType.css";
+import "./InvestorSignup.css";
 
 // ── SUPABASE CLIENT ──────────────────────────────────────────────────────────
 // Install: npm install @supabase/supabase-js
@@ -1370,126 +1371,338 @@ function InvestorSignupPage({navigate,onAuth}){
   const [verifying,setVerifying]=useState(false);
   const [verifyStep,setVerifyStep]=useState(0);
   const [done,setDone]=useState(false);
+  const [showPassword,setShowPassword]=useState(false);
+  const [companies,setCompanies]=useState([]);
+  const [companiesLoaded,setCompaniesLoaded]=useState(false);
+  const [companyIndex,setCompanyIndex]=useState(0);
   const [form,setForm]=useState({name:"",email:"",password:"",country:"",fundName:"",type:"",focus:[],stages:[],checkMin:"",checkMax:"",linkedIn:"",portfolio:"",docUploaded:false});
   const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
   const toggleFocus=v=>setForm(f=>({...f,focus:f.focus.includes(v)?f.focus.filter(x=>x!==v):[...f.focus,v]}));
   const toggleStage=v=>setForm(f=>({...f,stages:f.stages.includes(v)?f.stages.filter(x=>x!==v):[...f.stages,v]}));
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
+  const steps=["Your details","Investor profile","Focus & thesis","Verification"];
+
+  useEffect(()=>{
+    let active=true;
+    const loadCompanies=async()=>{
+      try{
+        const {data,error}=await supabase
+          .from("profiles")
+          .select("id,company_name,avatar_url,country,company_type,website,created_at")
+          .eq("role","company")
+          .order("created_at",{ascending:false})
+          .limit(12);
+        if(error) throw error;
+        const rows=Array.isArray(data)?data.filter(row=>String(row.company_name||"").trim()):[];
+        if(active) setCompanies(rows);
+      }catch(e){
+        if(active) setCompanies([]);
+      }finally{
+        if(active) setCompaniesLoaded(true);
+      }
+    };
+    loadCompanies();
+    return ()=>{active=false;};
+  },[]);
+
+  const visibleCompanies=companies.length
+    ? Array.from({length:Math.min(3,companies.length)},(_,i)=>companies[(companyIndex+i)%companies.length])
+    : [];
+  const moveCompanies=(direction)=>{
+    if(companies.length>1) setCompanyIndex(index=>(index+direction+companies.length)%companies.length);
+  };
   const runVerification=async()=>{
     setVerifying(true);
-    // Run animated checks first, then create real account
     let i=0;
     const iv=setInterval(async()=>{
       i++;
       setVerifyStep(i);
       if(i>=6){
         clearInterval(iv);
-        try {
+        try{
           await signUp({
-            email:form.email, password:form.password,
-            name:form.name, country:form.country,
+            email:form.email,password:form.password,
+            name:form.name,country:form.country,
             role:"investor",
-            meta:{ fund_name:form.fundName, investor_type:form.type,
-                   check_min:form.checkMin, check_max:form.checkMax,
-                   linkedin_url:form.linkedIn, focus_sectors:form.focus,
-                   stages:form.stages }
+            meta:{
+              fund_name:form.fundName,investor_type:form.type,
+              check_min:form.checkMin,check_max:form.checkMax,
+              linkedin_url:form.linkedIn,focus_sectors:form.focus,
+              stages:form.stages
+            }
           });
-        } catch(e) { console.error("Investor signup error:", e.message); }
-        finally { setVerifying(false); setDone(true); }
+        }catch(e){console.error("Investor signup error:",e.message);}
+        finally{setVerifying(false);setDone(true);}
       }
-    }, 900);
+    },900);
   };
-  const steps=["Your Details","Investor Profile","Focus & Thesis","Verification"];
-  if(done) return (
-    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 20px",textAlign:"center"}}>
-      <div style={{fontSize:60,marginBottom:20,animation:"fadeUp .5s ease both"}}>✅</div>
-      <div className="fu1" style={{fontFamily:"var(--fd)",fontSize:44,letterSpacing:2,lineHeight:1,marginBottom:12}}>VERIFICATION<br/><span style={{color:"var(--gold)"}}>APPROVED</span></div>
-      <p className="fu2" style={{color:"var(--muted)",fontSize:14,lineHeight:1.8,maxWidth:420,marginBottom:10}}>Your investor account is verified. You now have full access to VIBR's deal flow, talent pipeline, and builder network across Africa.</p>
-      <div className="fu3" style={{background:"rgba(240,165,0,.06)",border:"2px solid rgba(240,165,0,.2)",padding:"14px 24px",marginBottom:24,maxWidth:380,width:"100%"}}>
-        <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--gold)",letterSpacing:2,marginBottom:8}}>WHAT'S UNLOCKED</div>
-        {["Deal flow feed — trending projects by niche","Talent pipeline — top builders by rank","Direct messaging with any builder","Post bounties & job listings","Hackathon co-sponsorship","Private investor community"].map(f=><div key={f} style={{fontSize:12,color:"#aaa",padding:"3px 0",display:"flex",gap:8}}><span style={{color:"var(--gold)"}}>✓</span>{f}</div>)}
-      </div>
-      <button onClick={()=>navigate("investor-dashboard")} style={{background:"var(--gold)",color:"#000",border:"2px solid var(--gold)",padding:"13px 36px",fontFamily:"var(--fd)",fontSize:19,letterSpacing:3,cursor:"pointer",transition:"all .15s"}} onMouseEnter={e=>{e.target.style.background="transparent";e.target.style.color="var(--gold)";}} onMouseLeave={e=>{e.target.style.background="var(--gold)";e.target.style.color="#000";}}>ENTER INVESTOR DASHBOARD →</button>
-    </div>
+
+  const AfricaDots=()=>(
+    <svg className="vis-left-map" viewBox="0 0 260 280" aria-hidden="true">
+      <defs>
+        <pattern id="vis-africa-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="2" fill="#1457ff"/>
+        </pattern>
+      </defs>
+      <path fill="url(#vis-africa-dots)" d="M72 8 104 4 123 11 145 10 164 21 182 22 196 37 217 46 219 64 241 75 236 94 250 108 235 123 241 141 220 153 212 172 193 181 181 205 166 226 150 254 133 272 120 252 113 229 99 207 86 187 73 165 61 143 48 120 41 96 35 78 42 56 39 37 54 22Z"/>
+      <path fill="none" stroke="#1457ff" strokeWidth="1" strokeDasharray="2 7" d="M72 8 104 4 123 11 145 10 164 21 182 22 196 37 217 46 219 64 241 75 236 94 250 108 235 123 241 141 220 153 212 172 193 181 181 205 166 226 150 254 133 272 120 252 113 229 99 207 86 187 73 165 61 143 48 120 41 96 35 78 42 56 39 37 54 22Z"/>
+    </svg>
   );
-  if(verifying) return (
-    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 20px",textAlign:"center"}}>
-      <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-      <div style={{width:68,height:68,border:"3px solid var(--gold)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite",margin:"0 auto 24px"}}/>
-      <div style={{fontFamily:"var(--fd)",fontSize:32,letterSpacing:2,color:"var(--gold)",marginBottom:6}}>AI VERIFICATION</div>
-      <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:3,marginBottom:28}}>POWERED BY VIBR VERIFY ENGINE</div>
-      <div style={{display:"flex",flexDirection:"column",gap:8,maxWidth:340,width:"100%"}}>
-        {["Verifying identity...","Checking LinkedIn profile...","Validating fund credentials...","Running accreditation check...","AI risk assessment...","Finalising review..."].map((s,i)=>(
-          <div key={s} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 14px",background:verifyStep>i?"rgba(240,165,0,.08)":"var(--surface)",border:`1px solid ${verifyStep>i?"rgba(240,165,0,.3)":verifyStep===i?"var(--gold)":"var(--border)"}`,transition:"all .4s"}}>
-            <div style={{width:18,height:18,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>
-              {verifyStep>i?<span style={{color:"var(--gold)",fontSize:13}}>✓</span>:verifyStep===i?<div style={{width:12,height:12,border:"2px solid var(--gold)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite"}}/>:<div style={{width:8,height:8,borderRadius:"50%",background:"var(--muted2)"}}/>}
+
+  const CompanyCard=({company,index})=>{
+    const initials=String(company.company_name||"").split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
+    return(
+      <div className={"vis-company-card"+(index===0?" is-featured":"")}>
+        <div className="vis-company-logo">
+          <span>{initials||"CO"}</span>
+          {company.avatar_url&&<img src={company.avatar_url} alt={company.company_name+" logo"} loading="lazy" onError={event=>{event.currentTarget.style.display="none";}}/>}
+        </div>
+        <span className="vis-company-type">{company.company_type||"VIBR COMPANY"}</span>
+        <strong className="vis-company-name" title={company.company_name}>{company.company_name}</strong>
+        <span className="vis-company-country">{company.country||"Africa"}</span>
+      </div>
+    );
+  };
+
+  const InvestorShell=({children,subtitle})=>(
+    <div className="vibr-investor-signup">
+      <header className="vis-header">
+        <button type="button" className="vis-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vis-wordmark">VIBR<i/></span>
+          <span className="vis-brand-divider" aria-hidden="true"/>
+          <span className="vis-brand-tagline">The African Builders Network</span>
+        </button>
+        <div className="vis-header-right">
+          <span>Already an investor?</span>
+          <button type="button" onClick={()=>navigate("investor-login")}>Sign in</button>
+        </div>
+      </header>
+      <main className="vis-main">
+        <section className="vis-left" aria-labelledby="vis-left-title">
+          <AfricaDots/>
+          <span className="vis-left-kicker">THE VIBR INVESTOR NETWORK</span>
+          <h1 id="vis-left-title">Back the builders shaping Africa’s <span>next chapter.</span></h1>
+          <div className="vis-left-rule" aria-hidden="true"/>
+          <p className="vis-left-copy">Discover ambitious teams, explore emerging markets and build meaningful relationships across Africa’s innovation economy.</p>
+
+          <section className="vis-proof-card" aria-labelledby="vis-companies-title">
+            <div className="vis-proof-head">
+              <div>
+                <h2 id="vis-companies-title">Companies on VIBR</h2>
+                <p>Explore teams building across the continent.</p>
+              </div>
+              <div className="vis-carousel-controls">
+                <button type="button" onClick={()=>moveCompanies(-1)} disabled={companies.length<2} aria-label="Previous companies">‹</button>
+                <button type="button" onClick={()=>moveCompanies(1)} disabled={companies.length<2} aria-label="Next companies">›</button>
+              </div>
             </div>
-            <span style={{fontFamily:"var(--fm)",fontSize:10,color:verifyStep>i?"var(--gold)":verifyStep===i?"var(--text)":"var(--muted)",letterSpacing:1,transition:"color .3s"}}>{s}</span>
+
+            <div className="vis-company-grid" aria-live="polite">
+              {visibleCompanies.map((company,index)=><CompanyCard key={company.id} company={company} index={index}/>)}
+              {!companiesLoaded&&<div className="vis-company-empty"><strong>Loading VIBR companies</strong><span>Finding registered organisations and their profiles.</span></div>}
+              {companiesLoaded&&companies.length===0&&<div className="vis-company-empty"><strong>VIBR company profiles are growing</strong><span>Company profiles will appear here as organisations register and complete their public profiles.</span></div>}
+            </div>
+
+            {companies.length>1&&(
+              <div className="vis-carousel-dots" aria-label="Company carousel position">
+                {Array.from({length:Math.min(companies.length,5)},(_,i)=>(
+                  <button type="button" key={i} className={i===companyIndex%Math.min(companies.length,5)?"is-active":""} onClick={()=>setCompanyIndex(i)} aria-label={"Show company set "+(i+1)}/>
+                ))}
+              </div>
+            )}
+
+            <div className="vis-proof-note">
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 3 29 7v9c0 8-5 13-11 17C12 29 7 24 7 16V7l11-4Z"/>
+                <path d="m12 18 4 4 8-9"/>
+              </svg>
+              <span>Get a closer view of the companies and builders shaping Africa’s next generation.</span>
+            </div>
+          </section>
+        </section>
+
+        <section className="vis-form-card" aria-labelledby="vis-form-title">
+          <div className="vis-progress" aria-label="Registration progress">
+            {steps.map((label,i)=>(
+              <div key={label} className={"vis-progress-item"+(i+1<=step?" is-active":"")}>
+                <div className="vis-progress-line"/>
+                <div className="vis-progress-label">{String(i+1).padStart(2,"0")} {label}</div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+
+          {children}
+          {subtitle!==false&&(
+            <div className="vis-form-bottom">
+              Already have an account?
+              <button type="button" onClick={()=>navigate("investor-login")}>Sign in</button>
+            </div>
+          )}
+        </section>
+      </main>
+      <footer className="vis-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vis-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>
     </div>
   );
-  return (
-    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 20px"}}>
-      <div style={{width:"100%",maxWidth:560}}>
-        <div style={{textAlign:"center",marginBottom:32}} className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:3,lineHeight:1,marginBottom:5}}>INVESTOR <span style={{color:"var(--gold)"}}>SIGNUP</span></div>
-          <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:2}}>AFRICA'S BEST BUILDERS ARE WAITING</div>
+
+  if(done) return(
+    <InvestorShell subtitle={false}>
+      <div className="vis-state-screen" style={{minHeight:"auto",padding:"22px 5px"}}>
+        <div style={{fontSize:48,color:"#16865d"}}>✓</div>
+        <h1>Verification approved</h1>
+        <p>Your investor account has been submitted. Your VIBR investor experience is ready to continue.</p>
+        <div className="vis-success-list">
+          <strong>YOUR INVESTOR NETWORK</strong>
+          {["Explore builder and company profiles","Discover projects by sector and stage","Connect with founders and teams","Review opportunities across Africa"].map(item=><span key={item}>✓ {item}</span>)}
         </div>
-        <div style={{display:"flex",gap:0,marginBottom:32}}>
-          {steps.map((s,i)=><div key={s} style={{flex:1,paddingRight:i<3?9:0}}><div style={{height:3,background:i+1<=step?"var(--gold)":"var(--s2)",marginBottom:5,transition:"background .3s"}}/><div style={{fontFamily:"var(--fm)",fontSize:8,letterSpacing:2,color:i+1<=step?"var(--gold)":"var(--muted)",textTransform:"uppercase"}}>{String(i+1).padStart(2,"0")} {s}</div></div>)}
-        </div>
-        {step===1&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:32,letterSpacing:2,marginBottom:4}}>YOUR <span style={{color:"var(--gold)"}}>DETAILS</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>Create your VIBR investor account.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            {[["Full Name","Your full legal name","text","name"],["Email Address","you@fund.com","email","email"],["Password","Minimum 8 characters","password","password"]].map(([l,ph,type,key])=><div key={key}><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>{l}</div><input value={form[key]} onChange={e=>upd(key,e.target.value)} type={type} placeholder={ph} style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>)}
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Country / Region</div><select value={form.country} onChange={e=>upd("country",e.target.value)} style={{...inp,appearance:"none"}} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}><option value="">Select your base country</option>{["Nigeria 🇳🇬","Kenya 🇰🇪","Ghana 🇬🇭","South Africa 🇿🇦","United States 🇺🇸","United Kingdom 🇬🇧","France 🇫🇷","Germany 🇩🇪","Singapore 🇸🇬","UAE 🇦🇪","Other"].map(c=><option key={c}>{c}</option>)}</select></div>
-          </div>
-        </div>}
-        {step===2&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:32,letterSpacing:2,marginBottom:4}}>INVESTOR <span style={{color:"var(--gold)"}}>PROFILE</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>Tell us about your fund or investing activity.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Fund / Organisation Name</div><input value={form.fundName} onChange={e=>upd("fundName",e.target.value)} placeholder="e.g. Ventures Platform, Your Name (Angel)" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Investor Type</div><select value={form.type} onChange={e=>upd("type",e.target.value)} style={{...inp,appearance:"none"}} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}><option value="">Select type</option>{INV_TYPES.map(t=><option key={t}>{t}</option>)}</select></div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>{[["Min Check ($)","e.g. 10000","checkMin"],["Max Check ($)","e.g. 500000","checkMax"]].map(([l,ph,key])=><div key={key}><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>{l}</div><input value={form[key]} onChange={e=>upd(key,e.target.value)} placeholder={ph} style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>)}</div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:8,textTransform:"uppercase"}}>Investment Stages</div><div style={{display:"flex",flexWrap:"wrap",gap:7}}>{INV_STAGES.map(s=><button key={s} onClick={()=>toggleStage(s)} style={{padding:"6px 13px",fontFamily:"var(--fm)",fontSize:9,letterSpacing:1,background:form.stages.includes(s)?"var(--gold)":"var(--s2)",color:form.stages.includes(s)?"#000":"var(--muted)",border:`2px solid ${form.stages.includes(s)?"var(--gold)":"var(--border)"}`,cursor:"pointer",transition:"all .15s"}}>{s}</button>)}</div></div>
-          </div>
-        </div>}
-        {step===3&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:32,letterSpacing:2,marginBottom:4}}>FOCUS & <span style={{color:"var(--gold)"}}>THESIS</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>What sectors do you invest in? This surfaces the right deals for you.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:16}}>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:9,textTransform:"uppercase"}}>Sector Focus</div><div style={{display:"flex",flexWrap:"wrap",gap:7}}>{INV_FOCUS.map(f=><button key={f} onClick={()=>toggleFocus(f)} style={{padding:"6px 13px",fontFamily:"var(--fm)",fontSize:9,letterSpacing:1,background:form.focus.includes(f)?"var(--gold)":"var(--s2)",color:form.focus.includes(f)?"#000":"var(--muted)",border:`2px solid ${form.focus.includes(f)?"var(--gold)":"var(--border)"}`,cursor:"pointer",transition:"all .15s"}}>{f}</button>)}</div></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>LinkedIn Profile URL</div><input value={form.linkedIn} onChange={e=>upd("linkedIn",e.target.value)} placeholder="https://linkedin.com/in/yourprofile" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Fund Website (optional)</div><input value={form.portfolio} onChange={e=>upd("portfolio",e.target.value)} placeholder="https://yourfund.com" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"}/>  </div>
-          </div>
-        </div>}
-        {step===4&&<div className="fu">
-          <div style={{fontFamily:"var(--fd)",fontSize:32,letterSpacing:2,marginBottom:4}}>VERIFY <span style={{color:"var(--gold)"}}>IDENTITY</span></div>
-          <p style={{color:"var(--muted)",fontSize:13,marginBottom:22,lineHeight:1.6}}>Upload proof of accreditation or fund status. Our AI engine reviews in under 2 minutes.</p>
-          <div style={{background:"rgba(240,165,0,.04)",border:"2px solid rgba(240,165,0,.15)",padding:18,marginBottom:18}}>
-            <div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--gold)",marginBottom:10}}>HOW VIBR VERIFY WORKS</div>
-            {[["🤖","AI-powered — no manual review for clean submissions"],["⚡","Under 2 minutes for most applicants"],["🔒","All documents encrypted and deleted after verification"]].map(([icon,text])=><div key={text} style={{display:"flex",gap:10,marginBottom:8,fontSize:12,color:"#aaa",alignItems:"center"}}><span>{icon}</span>{text}</div>)}
-          </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:16}}>
-            {[["📄","Accreditation certificate"],["🏦","Fund registration doc"],["📋","Term sheet from prior deal"],["🪪","Govt ID + LinkedIn"]].map(([icon,label])=><div key={label} style={{display:"flex",gap:8,alignItems:"center",padding:"9px 11px",background:"var(--s2)",border:"1px solid var(--border)",fontSize:12,color:"#aaa"}}><span style={{fontSize:15}}>{icon}</span>{label}</div>)}
-          </div>
-          <div onClick={()=>upd("docUploaded",true)} style={{border:`2px dashed ${form.docUploaded?"var(--gold)":"var(--border)"}`,padding:"28px",textAlign:"center",cursor:"pointer",background:form.docUploaded?"rgba(240,165,0,.05)":"transparent",transition:"all .2s"}} onMouseEnter={e=>{if(!form.docUploaded){e.currentTarget.style.borderColor="var(--gold)";}}} onMouseLeave={e=>{if(!form.docUploaded){e.currentTarget.style.borderColor="var(--border)";}}}>{form.docUploaded?<div><div style={{fontSize:28,marginBottom:6}}>✅</div><div style={{fontFamily:"var(--fd)",fontSize:17,color:"var(--gold)",letterSpacing:2,marginBottom:3}}>DOCUMENT UPLOADED</div><div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:1}}>Ready for AI verification</div></div>:<div><div style={{fontSize:28,marginBottom:6}}>📎</div><div style={{fontFamily:"var(--fd)",fontSize:17,letterSpacing:2,marginBottom:3}}>CLICK TO UPLOAD</div><div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:1}}>PDF, JPG, PNG — max 10MB</div></div>}</div>
-        </div>}
-        <div style={{display:"flex",justifyContent:"space-between",marginTop:24}}>
-          <button onClick={step>1?()=>setStep(s=>s-1):()=>navigate("account-signup")} style={{background:"transparent",border:"2px solid var(--border)",color:"var(--muted)",padding:"9px 20px",fontFamily:"var(--fd)",fontSize:15,letterSpacing:3,cursor:"pointer",transition:"all .15s"}} onMouseEnter={e=>{e.target.style.borderColor="var(--text)";e.target.style.color="var(--text)";}} onMouseLeave={e=>{e.target.style.borderColor="var(--border)";e.target.style.color="var(--muted)";}}>← BACK</button>
-          <button onClick={step<4?()=>setStep(s=>s+1):runVerification} disabled={step===4&&!form.docUploaded} style={{background:step===4&&form.docUploaded?"var(--gold)":step===4?"var(--s2)":"var(--gold)",color:step===4&&!form.docUploaded?"var(--muted)":"#000",border:`2px solid ${step===4&&!form.docUploaded?"var(--border)":"var(--gold)"}`,padding:"9px 26px",fontFamily:"var(--fd)",fontSize:15,letterSpacing:3,cursor:step===4&&!form.docUploaded?"not-allowed":"pointer",transition:"all .15s"}}>{step===4?"RUN AI VERIFICATION →":"NEXT →"}</button>
-        </div>
-        <div style={{textAlign:"center",marginTop:18,fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:1}}>Already verified? <span onClick={()=>navigate("investor-login")} style={{color:"var(--gold)",cursor:"pointer",textDecoration:"underline"}}>Log in</span></div>
+        <button type="button" className="vis-state-button" onClick={()=>navigate("investor-dashboard")}>Enter investor dashboard →</button>
       </div>
-    </div>
+    </InvestorShell>
+  );
+
+  if(verifying) return(
+    <InvestorShell subtitle={false}>
+      <div className="vis-state-screen" style={{minHeight:"auto",padding:"35px 8px"}}>
+        <div className="vis-spinner"/>
+        <h1>Investor verification</h1>
+        <p>Reviewing your registration details and investor profile.</p>
+        <div className="vis-verify-steps">
+          {["Verifying identity details","Checking professional profile","Reviewing fund credentials","Checking investment preferences","Preparing verification record","Finalising investor registration"].map((label,i)=>(
+            <div key={label} className={verifyStep>i?"is-done":verifyStep===i?"is-current":""}>
+              <span>{verifyStep>i?"✓":verifyStep===i?"◌":"○"}</span>{label}
+            </div>
+          ))}
+        </div>
+      </div>
+    </InvestorShell>
+  );
+
+  return(
+    <InvestorShell>
+      <div className="vis-form-heading">
+        <h2 id="vis-form-title">
+          {step===1?"Create your investor account":step===2?"Build your investor profile":step===3?"Define your investment focus":"Verify your identity"}
+        </h2>
+        <p>
+          {step===1?"Start with your details. You can complete your investment profile next.":step===2?"Tell us about your fund or investing activity.":step===3?"Choose the sectors and stages that fit your investment thesis.":"Share supporting details for your investor verification."}
+        </p>
+      </div>
+
+      {step===1&&(
+        <div className="vis-fields">
+          <div className="vis-field">
+            <label htmlFor="vis-full-name">Full name</label>
+            <input id="vis-full-name" className="vis-input" value={form.name} onChange={event=>upd("name",event.target.value)} type="text" placeholder="Your full legal name" autoComplete="name"/>
+          </div>
+          <div className="vis-field">
+            <label htmlFor="vis-email">Work email</label>
+            <input id="vis-email" className="vis-input" value={form.email} onChange={event=>upd("email",event.target.value)} type="email" placeholder="you@fund.com" autoComplete="email"/>
+          </div>
+          <div className="vis-field">
+            <label htmlFor="vis-password">Password</label>
+            <div className="vis-input-wrap">
+              <input id="vis-password" className="vis-input has-toggle" value={form.password} onChange={event=>upd("password",event.target.value)} type={showPassword?"text":"password"} placeholder="Create a secure password" autoComplete="new-password"/>
+              <button className="vis-password-toggle" type="button" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?"Hide password":"Show password"}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {showPassword?<><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.6 4.2 9.5 7-.3 1-1.1 2.1-2.2 3.2M6.2 6.3C3.9 7.8 2.7 10 2.5 12c.6 2.1 3.9 7 9.5 7 1 0 2-.2 2.9-.5"/></>:<><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}
+                </svg>
+              </button>
+            </div>
+            <span className="vis-field-hint">Use at least 8 characters.</span>
+          </div>
+          <div className="vis-field">
+            <label htmlFor="vis-country">Country / region</label>
+            <div className="vis-input-wrap vis-select-wrap">
+              <select id="vis-country" className="vis-select" value={form.country} onChange={event=>upd("country",event.target.value)}>
+                <option value="">Select your base country</option>
+                {["Nigeria 🇳🇬","Kenya 🇰🇪","Ghana 🇬🇭","South Africa 🇿🇦","United States 🇺🇸","United Kingdom 🇬🇧","France 🇫🇷","Germany 🇩🇪","Singapore 🇸🇬","UAE 🇦🇪","Other"].map(country=><option key={country} value={country}>{country}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step===2&&(
+        <div className="vis-fields">
+          <div className="vis-field">
+            <label htmlFor="vis-fund-name">Fund / organisation name</label>
+            <input id="vis-fund-name" className="vis-input" value={form.fundName} onChange={event=>upd("fundName",event.target.value)} placeholder="Fund name or your name (angel investor)"/>
+          </div>
+          <div className="vis-field">
+            <label htmlFor="vis-investor-type">Investor type</label>
+            <div className="vis-input-wrap vis-select-wrap">
+              <select id="vis-investor-type" className="vis-select" value={form.type} onChange={event=>upd("type",event.target.value)}>
+                <option value="">Select investor type</option>
+                {INV_TYPES.map(type=><option key={type} value={type}>{type}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="vis-two-col">
+            <div className="vis-field">
+              <label htmlFor="vis-check-min">Minimum check (USD)</label>
+              <input id="vis-check-min" className="vis-input" value={form.checkMin} onChange={event=>upd("checkMin",event.target.value)} placeholder="e.g. 10,000" inputMode="numeric"/>
+            </div>
+            <div className="vis-field">
+              <label htmlFor="vis-check-max">Maximum check (USD)</label>
+              <input id="vis-check-max" className="vis-input" value={form.checkMax} onChange={event=>upd("checkMax",event.target.value)} placeholder="e.g. 500,000" inputMode="numeric"/>
+            </div>
+          </div>
+          <div className="vis-field">
+            <label>Investment stages</label>
+            <div className="vis-choice-group">
+              {INV_STAGES.map(stage=><button key={stage} type="button" className={"vis-choice"+(form.stages.includes(stage)?" is-selected":"")} onClick={()=>toggleStage(stage)} aria-pressed={form.stages.includes(stage)}>{stage}</button>)}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step===3&&(
+        <div className="vis-fields">
+          <div className="vis-field">
+            <label>Sector focus</label>
+            <div className="vis-choice-group">
+              {INV_FOCUS.map(focus=><button key={focus} type="button" className={"vis-choice"+(form.focus.includes(focus)?" is-selected":"")} onClick={()=>toggleFocus(focus)} aria-pressed={form.focus.includes(focus)}>{focus}</button>)}
+            </div>
+          </div>
+          <div className="vis-field">
+            <label htmlFor="vis-linkedin">LinkedIn profile URL</label>
+            <input id="vis-linkedin" className="vis-input" value={form.linkedIn} onChange={event=>upd("linkedIn",event.target.value)} placeholder="https://linkedin.com/in/yourprofile" inputMode="url"/>
+          </div>
+          <div className="vis-field">
+            <label htmlFor="vis-portfolio">Fund website (optional)</label>
+            <input id="vis-portfolio" className="vis-input" value={form.portfolio} onChange={event=>upd("portfolio",event.target.value)} placeholder="https://yourfund.com" inputMode="url"/>
+          </div>
+        </div>
+      )}
+
+      {step===4&&(
+        <div className="vis-fields">
+          <div className="vis-verify-box">
+            <strong>Investor verification</strong>
+            <p>Provide a supporting document for your fund, investor status or professional identity. Your registration will follow the existing VIBR verification process.</p>
+          </div>
+          <div className="vis-doc-grid">
+            {["Accreditation certificate","Fund registration document","Prior investment record","Government ID + LinkedIn"].map(label=><div className="vis-doc-item" key={label}>{label}</div>)}
+          </div>
+          <button type="button" className="vis-upload-button" onClick={()=>upd("docUploaded",true)}>
+            <strong>{form.docUploaded?"Document marked as added":"Add verification document"}</strong>
+            <small>PDF, JPG or PNG · Maximum 10 MB</small>
+          </button>
+        </div>
+      )}
+
+      <div className="vis-form-actions">
+        <button type="button" className="vis-back" onClick={step>1?()=>setStep(current=>current-1):()=>navigate("account-signup")}>← Back</button>
+        <button type="button" className="vis-next" disabled={step===4&&!form.docUploaded} onClick={step<4?()=>setStep(current=>current+1):runVerification}>
+          {step===1?"Continue to investor profile":step===2?"Continue to focus & thesis":step===3?"Continue to verification":"Run verification"}
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </InvestorShell>
   );
 }
 
-// ── INVESTOR LOGIN ─────────────────────────────────────────────────────────────
 function InvestorLoginPage({navigate,onAuth}){
   const [loading,setLoading]=useState(false);
   const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
