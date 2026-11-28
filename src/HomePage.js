@@ -555,9 +555,7 @@ function DiscoverDashboard({ data, loading, navigate }) {
           <div className="vh-discover-map">
             <div className="vh-discover-map-orbit"/>
             <AfricaDots/>
-            <span className="vh-map-country-tag tag-ng">NG</span>
-            <span className="vh-map-country-tag tag-ke">KE</span>
-            <span className="vh-map-country-tag tag-za">ZA</span>
+            {countries.some(country=>/nigeria/i.test(country.name))&&<span className="vh-map-country-tag tag-ng">NG</span>}
           </div>
           <p className="vh-discover-card-insight">
             {loading?"Loading project and location data…":startupCount
