@@ -712,7 +712,7 @@ body:has(.vh) {
 
 .vh-activity-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
   gap: 16px;
   align-items: stretch;
 }
@@ -776,6 +776,265 @@ body:has(.vh) {
 .vh-panel-heading > button:hover {
   color: var(--vh-blue-dark);
 }
+
+
+/* Flagship light live feed */
+
+.vh-live-feed-panel {
+  display: flex;
+  min-height: 293px;
+  flex-direction: column;
+  background: #FFFFFF;
+}
+
+.vh-live-heading {
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 17px;
+  border-bottom: 1px solid #DCE4F0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBFCFF 100%);
+}
+
+.vh-live-heading-title {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.vh-live-heading-title h3 {
+  margin: 0;
+  color: #142033;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.vh-live-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #E5484D;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, .11);
+  animation: vh-live-pulse 1.8s ease-in-out infinite;
+}
+
+.vh-live-heading-mark {
+  width: 6px;
+  height: 11px;
+  display: inline-block;
+  border-radius: 1px;
+  background: #1457FF;
+  opacity: .85;
+}
+
+.vh-live-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #1457FF;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.vh-live-view-all:hover {
+  color: #1046D2;
+}
+
+.vh-live-grid {
+  min-height: 243px;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  background: linear-gradient(112deg, #FFFFFF 0%, #FCFDFF 100%);
+}
+
+.vh-live-item {
+  min-width: 0;
+  min-height: 243px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+  padding: 18px 17px 16px;
+  border: 0;
+  border-right: 1px solid #DCE4F0;
+  border-radius: 0;
+  background: transparent;
+  color: #142033;
+  text-align: left;
+  transition: background .18s ease;
+}
+
+.vh-live-item:last-child {
+  border-right: 0;
+}
+
+.vh-live-item:hover {
+  background: #F7FAFF;
+}
+
+.vh-live-identity {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.vh-live-identity > strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #17243A;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vh-profile-thumb.is-feed {
+  width: 36px;
+  height: 36px;
+  border-radius: 2px;
+}
+
+.vh-profile-initials.is-feed {
+  background: #EAF1FF;
+  color: #1457FF;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.vh-live-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #C68108;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.vh-live-score i {
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.vh-live-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #17243A;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.vh-live-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 1px;
+}
+
+.vh-live-tags i {
+  display: inline-flex;
+  align-items: center;
+  min-height: 21px;
+  padding: 0 7px;
+  border: 1px solid #188B69;
+  background: #F5FCF9;
+  color: #087A58;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 750;
+  letter-spacing: .4px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.vh-live-tags i:nth-child(2) {
+  border-color: #D9A02B;
+  background: #FFFBF1;
+  color: #9A6700;
+}
+
+.vh-live-empty {
+  min-height: 243px;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+}
+
+.vh-live-empty .vh-empty-state {
+  max-width: 350px;
+}
+
+.vh-live-grid.is-loading {
+  gap: 0;
+}
+
+.vh-live-skeleton {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 17px;
+  border-right: 1px solid #DCE4F0;
+}
+
+.vh-live-skeleton:last-child {
+  border-right: 0;
+}
+
+.vh-live-skeleton i {
+  height: 10px;
+  display: block;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #F1F4F9 25%, #E7EDF6 38%, #F1F4F9 62%);
+  background-size: 400% 100%;
+  animation: vh-shimmer 1.4s ease infinite;
+}
+
+.vh-live-skeleton i:first-child {
+  width: 62%;
+  height: 34px;
+  margin-bottom: 4px;
+}
+
+.vh-live-skeleton i:nth-child(2) {
+  width: 92%;
+  height: 29px;
+}
+
+.vh-live-skeleton i:nth-child(3) {
+  width: 45%;
+  height: 20px;
+  margin-top: auto;
+}
+
+@keyframes vh-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(229, 72, 77, .10); opacity: 1; }
+  50% { box-shadow: 0 0 0 6px rgba(229, 72, 77, .04); opacity: .75; }
+}
+
 
 .vh-panel-content {
   min-height: 222px;
@@ -1516,11 +1775,11 @@ body:has(.vh) {
   }
 
   .vh-activity-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .vh-opportunities-card {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 
   .vh-panel-opportunities {
@@ -1689,6 +1948,32 @@ body:has(.vh) {
 
   .vh-opportunities-card {
     grid-column: auto;
+  }
+
+  .vh-live-grid {
+    min-height: 218px;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #CAD6EA transparent;
+  }
+
+  .vh-live-item {
+    min-height: 218px;
+    flex: 0 0 min(82vw, 320px);
+    scroll-snap-align: start;
+    border-right: 1px solid #DCE4F0;
+  }
+
+  .vh-live-skeleton {
+    min-height: 218px;
+    flex: 0 0 min(82vw, 320px);
+  }
+
+  .vh-live-empty {
+    min-height: 218px;
   }
 
   .vh-opportunity-panel {
