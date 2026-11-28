@@ -289,6 +289,7 @@ function formatNewsDate(value) {
 
 function NewsSection({ navigate }) {
   const [articles, setArticles] = useState([]);
+  const [selectedArticle, setSelectedArticle] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -324,7 +325,18 @@ function NewsSection({ navigate }) {
         </div>
       ) : articles.length ? (
         <div className="vh-news-grid">
-          <a className="vh-news-feature" href={articles[0].canonical_url} target="_blank" rel="noreferrer">
+          <a
+            className="vh-news-feature"
+            href={articles[0].canonical_url || "#"}
+            target={articles[0].origin_type === "vibr" ? undefined : "_blank"}
+            rel={articles[0].origin_type === "vibr" ? undefined : "noreferrer"}
+            onClick={event => {
+              if (articles[0].origin_type === "vibr") {
+                event.preventDefault();
+                setSelectedArticle(articles[0]);
+              }
+            }}
+          >
             <span className="vh-news-feature-meta"><i>{articles[0].category || "VIBR NEWS"}</i><b>{formatNewsDate(articles[0].published_at)}</b></span>
             <span className="vh-news-feature-title">{articles[0].title}</span>
             <span className="vh-news-feature-summary">{articles[0].summary || "Read the latest development and what it could mean for builders across the ecosystem."}</span>
@@ -332,7 +344,19 @@ function NewsSection({ navigate }) {
           </a>
           <div className="vh-news-side">
             {articles.slice(1, 6).map((article) => (
-              <a className="vh-news-item" href={article.canonical_url} target="_blank" rel="noreferrer" key={article.id || article.canonical_url}>
+              <a
+                className="vh-news-item"
+                href={article.canonical_url || "#"}
+                target={article.origin_type === "vibr" ? undefined : "_blank"}
+                rel={article.origin_type === "vibr" ? undefined : "noreferrer"}
+                key={article.id || article.canonical_url}
+                onClick={event => {
+                  if (article.origin_type === "vibr") {
+                    event.preventDefault();
+                    setSelectedArticle(article);
+                  }
+                }}
+              >
                 <span className="vh-news-item-meta"><i>{article.category || "NEWS"}</i><small>{formatNewsDate(article.published_at)}</small></span>
                 <strong>{article.title}</strong>
                 <span>{article.source_name || "Source"} <Icon name="arrow" size={13} /></span>
@@ -348,6 +372,17 @@ function NewsSection({ navigate }) {
         </div>
       )}
       <div className="vh-news-footer"><span>HEADLINES LINK TO THEIR ORIGINAL PUBLISHERS</span><span>AI · TECHNOLOGY · BUSINESS · AFRICA</span></div>
+      {selectedArticle && (
+        <div className="vh-news-modal-backdrop" role="presentation" onClick={() => setSelectedArticle(null)}>
+          <article className="vh-news-modal" role="dialog" aria-modal="true" aria-labelledby="vh-news-modal-title" onClick={event => event.stopPropagation()}>
+            <span className="vh-news-modal-kicker">VIBR NEWSROOM · PLATFORM UPDATE</span>
+            <button type="button" className="vh-news-modal-close" onClick={() => setSelectedArticle(null)} aria-label="Close article">×</button>
+            <h3 id="vh-news-modal-title">{selectedArticle.title}</h3>
+            <p>{selectedArticle.summary}</p>
+            <span className="vh-news-modal-date">{formatNewsDate(selectedArticle.published_at)}</span>
+          </article>
+        </div>
+      )}
     </section>
   );
 }
