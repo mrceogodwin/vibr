@@ -49,7 +49,7 @@ Enable **Automatic publishing** only after reviewing the quality and relevance o
 
 ## 4. Scheduled scans
 
-The Vercel configuration schedules `/api/news?cron=1` at **06:00 UTC daily (07:00 West Africa Time)**. Vercel sends the `CRON_SECRET` as a Bearer token. The API rejects scheduled requests that do not provide the secret.
+The Vercel configuration schedules `/api/news` at **06:00 UTC daily (07:00 West Africa Time)**. Vercel sends the `CRON_SECRET` as a Bearer token. The API rejects scheduled requests that do not provide the secret.
 
 Vercel Hobby supports daily cron schedules; the schedule runs only after a Production deployment includes this configuration. Preview deployments can still run a scan manually from the Admin News tab.
 
