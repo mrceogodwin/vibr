@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   company_name  TEXT,
   company_type  TEXT,
   company_size  TEXT,
+  hiring_needs TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
   -- meta
   is_premium    BOOLEAN     NOT NULL DEFAULT FALSE,
   premium_tier  TEXT        DEFAULT 'free'
@@ -391,49 +392,67 @@ CREATE TABLE IF NOT EXISTS investor_bookmarks (
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- 1. Auto-create profile after signup
-CREATE OR REPLACE FUNCTION handle_new_user()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER AS $$
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
 DECLARE
-  chapter_id  UUID;
+  chapter_id UUID;
   user_country TEXT;
   chapter_name TEXT;
+  selected_role TEXT;
 BEGIN
-  -- Copy account and role-specific investor details into the public profile.
+  selected_role := CASE
+    WHEN NEW.raw_user_meta_data->>'role' IN ('builder', 'investor', 'company')
+      THEN NEW.raw_user_meta_data->>'role'
+    ELSE 'builder'
+  END;
+
   INSERT INTO public.profiles (
-    id, email, full_name, role, country, username,
+    id, email, full_name, role, country, username, bio, website, linkedin_url,
     fund_name, investor_type, check_min, check_max, focus_sectors,
-    linkedin_url, website
+    company_name, company_type, company_size, hiring_needs
   )
   VALUES (
     NEW.id,
     NEW.email,
     COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email,'@',1)),
-    COALESCE(NEW.raw_user_meta_data->>'role', 'builder'),
+    selected_role,
     COALESCE(NEW.raw_user_meta_data->>'country', ''),
     LOWER(REPLACE(COALESCE(NEW.raw_user_meta_data->>'full_name', split_part(NEW.email,'@',1)),' ','_'))
-       || '_' || SUBSTRING(NEW.id::TEXT, 1, 4),
+      || '_' || SUBSTRING(NEW.id::TEXT, 1, 4),
+    NULLIF(NEW.raw_user_meta_data->>'bio',''),
+    NULLIF(NEW.raw_user_meta_data->>'website',''),
+    NULLIF(NEW.raw_user_meta_data->>'linkedin_url',''),
     NULLIF(NEW.raw_user_meta_data->>'fund_name',''),
     NULLIF(NEW.raw_user_meta_data->>'investor_type',''),
     CASE
-      WHEN REGEXP_REPLACE(COALESCE(NEW.raw_user_meta_data->>'check_min',''), '[^0-9]', '', 'g') ~ '^[0-9]{1,9}$'
-      THEN REGEXP_REPLACE(NEW.raw_user_meta_data->>'check_min', '[^0-9]', '', 'g')::INTEGER
+      WHEN pg_catalog.regexp_replace(COALESCE(NEW.raw_user_meta_data->>'check_min',''), '[^0-9]', '', 'g') ~ '^[0-9]{1,9}$'
+      THEN pg_catalog.regexp_replace(NEW.raw_user_meta_data->>'check_min', '[^0-9]', '', 'g')::INTEGER
       ELSE NULL
     END,
     CASE
-      WHEN REGEXP_REPLACE(COALESCE(NEW.raw_user_meta_data->>'check_max',''), '[^0-9]', '', 'g') ~ '^[0-9]{1,9}$'
-      THEN REGEXP_REPLACE(NEW.raw_user_meta_data->>'check_max', '[^0-9]', '', 'g')::INTEGER
+      WHEN pg_catalog.regexp_replace(COALESCE(NEW.raw_user_meta_data->>'check_max',''), '[^0-9]', '', 'g') ~ '^[0-9]{1,9}$'
+      THEN pg_catalog.regexp_replace(NEW.raw_user_meta_data->>'check_max', '[^0-9]', '', 'g')::INTEGER
       ELSE NULL
     END,
     CASE
-      WHEN jsonb_typeof(NEW.raw_user_meta_data->'focus_sectors') = 'array'
-      THEN ARRAY(SELECT jsonb_array_elements_text(NEW.raw_user_meta_data->'focus_sectors'))
+      WHEN pg_catalog.jsonb_typeof(NEW.raw_user_meta_data->'focus_sectors') = 'array'
+      THEN ARRAY(SELECT pg_catalog.jsonb_array_elements_text(NEW.raw_user_meta_data->'focus_sectors'))
       ELSE ARRAY[]::TEXT[]
     END,
-    NULLIF(NEW.raw_user_meta_data->>'linkedin_url',''),
-    NULLIF(NEW.raw_user_meta_data->>'website','')
+    NULLIF(NEW.raw_user_meta_data->>'company_name',''),
+    NULLIF(NEW.raw_user_meta_data->>'company_type',''),
+    NULLIF(NEW.raw_user_meta_data->>'company_size',''),
+    CASE
+      WHEN pg_catalog.jsonb_typeof(NEW.raw_user_meta_data->'needs') = 'array'
+      THEN ARRAY(SELECT pg_catalog.jsonb_array_elements_text(NEW.raw_user_meta_data->'needs'))
+      ELSE ARRAY[]::TEXT[]
+    END
   );
 
-  -- Auto-assign to country chapter.
   user_country := COALESCE(NEW.raw_user_meta_data->>'country', '');
   chapter_name := CASE
     WHEN user_country ILIKE '%nigeria%'      THEN 'Nigeria Hub'
@@ -458,7 +477,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$$;
+$function$;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
@@ -579,9 +598,27 @@ ALTER TABLE follows                 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE investor_bookmarks      ENABLE ROW LEVEL SECURITY;
 
 -- ── PROFILES ──────────────────────────────────────────────────────────────────
-CREATE POLICY "Profiles are public"        ON profiles FOR SELECT USING (TRUE);
-CREATE POLICY "Users manage own profile"   ON profiles FOR UPDATE USING (auth.uid() = id);
-CREATE POLICY "Trigger inserts profile"    ON profiles FOR INSERT WITH CHECK (TRUE);
+CREATE POLICY "Public investor and company showcase"
+  ON profiles FOR SELECT TO anon
+  USING (role IN ('investor', 'company'));
+CREATE POLICY "Authenticated users read profiles"
+  ON profiles FOR SELECT TO authenticated
+  USING (TRUE);
+CREATE POLICY "Users manage own profile"
+  ON profiles FOR UPDATE TO authenticated
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
+CREATE POLICY "Trigger inserts profile"
+  ON profiles FOR INSERT TO authenticated
+  WITH CHECK (auth.uid() = id);
+
+REVOKE ALL PRIVILEGES ON TABLE profiles FROM anon;
+GRANT SELECT (
+  id, full_name, avatar_url, country, role, fund_name, investor_type,
+  company_name, company_type, created_at
+) ON TABLE profiles TO anon;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.handle_new_user() TO supabase_auth_admin;
 
 -- ── PROJECT SERIES ───────────────────────────────────────────────────────────
 CREATE POLICY "Project series are public"    ON project_series FOR SELECT USING (TRUE);
