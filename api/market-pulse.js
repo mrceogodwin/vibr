@@ -196,6 +196,10 @@ function publicSettings(settings, providerConfigured) {
     subtitle: settings.subtitle || "AFRICAN MARKETS",
     refreshIntervalSeconds: Math.max(DEFAULT_REFRESH_SECONDS, Number(settings.refresh_interval_seconds) || DEFAULT_REFRESH_SECONDS),
     items: normalizeItems(settings.items),
+    tickerCategories: Array.isArray(settings.ticker_categories) ? settings.ticker_categories : ["markets","projects","discussions","votes","connections","collaborations","bounties","challenges","builders","news"],
+    tickerMaxItems: Math.max(12, Math.min(50, Number(settings.ticker_max_items) || 32)),
+    tickerRotationSeconds: Math.max(10, Math.min(120, Number(settings.ticker_rotation_seconds) || 24)),
+    tickerRandomize: settings.ticker_randomize !== false,
     provider: "MyStocks Africa",
     providerConfigured,
     quotes: Array.isArray(settings.cached_quotes) ? settings.cached_quotes : [],
@@ -206,6 +210,126 @@ function publicSettings(settings, providerConfigured) {
     attribution: "Market data provided by MyStocks Africa",
     delayMinutes: 15
   };
+}
+
+async function rowsOrThrow(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+
+function shortName(profile) {
+  const full = String(profile?.full_name || profile?.username || "A VIBR builder").trim();
+  const parts = full.split(/\s+/);
+  return parts.length > 1 ? parts[0] + " " + parts[1].charAt(0) + "." : parts[0];
+}
+
+function makeActivity(category, id, label, title, detail, createdAt, page) {
+  return {
+    id: String(category) + ":" + String(id),
+    type: category,
+    category: String(label || category).toUpperCase(),
+    title: String(title || "").slice(0, 110),
+    detail: String(detail || "").slice(0, 95),
+    createdAt: createdAt || null,
+    page: page || null
+  };
+}
+
+async function buildTickerItems(admin, settings) {
+  const selected = new Set(Array.isArray(settings.ticker_categories)
+    ? settings.ticker_categories
+    : ["markets","projects","discussions","votes","connections","collaborations","bounties","challenges","builders","news"]);
+  const result = [];
+  const add = (category, item) => { if (selected.has(category)) result.push(item); };
+
+  if (selected.has("markets")) {
+    (Array.isArray(settings.cached_quotes) ? settings.cached_quotes : []).forEach(quote => {
+      result.push({
+        id: "market:" + quote.symbol,
+        type: "market",
+        category: quote.market || "MARKET",
+        label: quote.label || quote.symbol,
+        title: quote.label || quote.symbol,
+        symbol: quote.symbol,
+        price: quote.price,
+        currency: quote.currency || "",
+        changePct: quote.changePct,
+        stale: !!quote.stale,
+        asOf: quote.asOf || null,
+        delayMinutes: Number(quote.delayMinutes || 15),
+        detail: quote.market || "African equities"
+      });
+    });
+  }
+
+  const [posts, bounties, collabs, challenges, builders, comments, votes, follows, news] = await Promise.all([
+    selected.has("projects") || selected.has("discussions") || selected.has("votes")
+      ? rowsOrThrow(admin.from("posts").select("id,title,created_at,author_id,profiles:author_id(username,full_name,country)").order("created_at",{ascending:false}).limit(14))
+      : Promise.resolve([]),
+    selected.has("bounties")
+      ? rowsOrThrow(admin.from("bounties").select("id,title,created_at,amount,status").eq("status","open").order("created_at",{ascending:false}).limit(8))
+      : Promise.resolve([]),
+    selected.has("collaborations")
+      ? rowsOrThrow(admin.from("collabs").select("id,project,created_at,status,roles").eq("status","open").order("created_at",{ascending:false}).limit(8))
+      : Promise.resolve([]),
+    selected.has("challenges")
+      ? rowsOrThrow(admin.from("challenges").select("id,title,created_at,status,deadline,prize").in("status",["upcoming","live"]).order("created_at",{ascending:false}).limit(8))
+      : Promise.resolve([]),
+    selected.has("builders")
+      ? rowsOrThrow(admin.from("profiles").select("id,username,full_name,country,created_at,role").eq("role","builder").order("created_at",{ascending:false}).limit(8))
+      : Promise.resolve([]),
+    selected.has("discussions")
+      ? rowsOrThrow(admin.from("comments").select("id,post_id,created_at").order("created_at",{ascending:false}).limit(12))
+      : Promise.resolve([]),
+    selected.has("votes")
+      ? rowsOrThrow(admin.from("votes").select("id,post_id,created_at").order("created_at",{ascending:false}).limit(12))
+      : Promise.resolve([]),
+    selected.has("connections")
+      ? rowsOrThrow(admin.from("follows").select("id,created_at").order("created_at",{ascending:false}).limit(8))
+      : Promise.resolve([]),
+    selected.has("news")
+      ? admin.from("news_articles").select("id,title,category,published_at,source_name").eq("status","published").order("published_at",{ascending:false}).limit(8)
+          .then(({data,error}) => error ? [] : (data || []))
+      : Promise.resolve([])
+  ]);
+
+  const postById = new Map(posts.map(post => [String(post.id), post]));
+  posts.forEach(post => {
+    const author = shortName(post.profiles);
+    add("projects", makeActivity("projects",post.id,"BUILD",post.title || "A new project was shared", "Shared by " + author,post.created_at,"feed"));
+  });
+  comments.forEach(comment => {
+    const post = postById.get(String(comment.post_id));
+    if (post) add("discussions", makeActivity("discussions",comment.id,"DISCUSSION","New reply on " + post.title,"A conversation is active in the community",comment.created_at,"community"));
+  });
+  votes.forEach(vote => {
+    const post = postById.get(String(vote.post_id));
+    if (post) add("votes", makeActivity("votes",vote.id,"PROJECT ACTIVITY","A builder supported " + post.title,"New project interaction on VIBR",vote.created_at,"feed"));
+  });
+  follows.forEach(follow => {
+    add("connections",makeActivity("connections",follow.id,"NETWORK","A new builder connection was made","The VIBR network is growing",follow.created_at,"leaderboard"));
+  });
+  bounties.forEach(item => {
+    add("bounties",makeActivity("bounties",item.id,"OPPORTUNITY",item.title,"New paid opportunity · Applications open",item.created_at,"bounties"));
+  });
+  collabs.forEach(item => {
+    add("collaborations",makeActivity("collaborations",item.id,"COLLAB",item.project || "A new collaboration","Looking for teammates · "+(item.roles||[]).slice(0,2).join(" / "),item.created_at,"collabs"));
+  });
+  challenges.forEach(item => {
+    add("challenges",makeActivity("challenges",item.id,"CHALLENGE",item.title,"Build, compete and submit before the deadline",item.created_at,"hackathons"));
+  });
+  builders.forEach(person => {
+    const location = String(person.country || "").trim();
+    add("builders",makeActivity("builders",person.id,"NEW BUILDER",shortName(person)+" joined VIBR",location || "A new builder in the network",person.created_at,"leaderboard"));
+  });
+  news.forEach(article => {
+    add("news",makeActivity("news",article.id,"VIBR NEWS",article.title,article.category || article.source_name || "From the VIBR newsroom",article.published_at,"news"));
+  });
+
+  return result
+    .sort((a,b) => new Date(b.asOf || b.createdAt || 0).getTime() - new Date(a.asOf || a.createdAt || 0).getTime())
+    .slice(0,Math.max(12,Math.min(50,Number(settings.ticker_max_items)||32)));
 }
 
 module.exports = async function handler(req, res) {
@@ -259,7 +383,9 @@ module.exports = async function handler(req, res) {
           settings.last_sync_error = String(error.message || error).slice(0, 240);
         }
       }
-      return res.status(200).json(publicSettings(settings, !!providerKey()));
+      const publicData = publicSettings(settings, !!providerKey());
+      const tickerItems = settings.enabled ? await buildTickerItems(admin, settings) : [];
+      return res.status(200).json({ ...publicData, tickerItems });
     }
 
     if (req.method === "POST") {
@@ -280,6 +406,12 @@ module.exports = async function handler(req, res) {
           subtitle,
           refresh_interval_seconds: refreshInterval,
           items,
+          ticker_categories: Array.isArray(input.tickerCategories)
+            ? input.tickerCategories.filter(value => ["markets","projects","discussions","votes","connections","collaborations","bounties","challenges","builders","news"].includes(value))
+            : ["markets","projects","discussions","votes","connections","collaborations","bounties","challenges","builders","news"],
+          ticker_max_items: Math.max(12,Math.min(50,Number(input.tickerMaxItems)||32)),
+          ticker_rotation_seconds: Math.max(10,Math.min(120,Number(input.tickerRotationSeconds)||24)),
+          ticker_randomize: input.tickerRandomize !== false,
           updated_at: new Date().toISOString()
         }).eq("id", 1).select("*").single();
         if (error) throw error;
