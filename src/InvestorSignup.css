@@ -234,13 +234,13 @@
   color: var(--vis-blue);
 }
 .vis-carousel-controls button:disabled { opacity: .35; cursor: default; }
-.vis-company-grid {
+.vis-investor-grid {
   min-height: 154px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0,1fr));
   gap: 9px;
 }
-.vis-company-card {
+.vis-investor-card {
   min-width: 0;
   min-height: 151px;
   display: flex;
@@ -255,16 +255,16 @@
   box-shadow: 0 2px 8px rgba(23,48,90,.025);
   transition: border-color .17s ease, box-shadow .17s ease, transform .17s ease;
 }
-.vis-company-card.is-featured {
+.vis-investor-card.is-featured {
   border-color: #6c98ff;
   box-shadow: 0 5px 17px rgba(20,87,255,.09);
 }
-.vis-company-card:hover {
+.vis-investor-card:hover {
   border-color: #a9c2fb;
   box-shadow: 0 7px 17px rgba(20,87,255,.08);
   transform: translateY(-2px);
 }
-.vis-company-logo {
+.vis-investor-logo {
   width: 65px;
   height: 61px;
   display: grid;
@@ -278,7 +278,7 @@
   font-weight: 900;
   letter-spacing: -.7px;
 }
-.vis-company-logo img {
+.vis-investor-logo img {
   width: 100%;
   height: 100%;
   display: block;
@@ -286,7 +286,7 @@
   padding: 7px;
   background: #fff;
 }
-.vis-company-type {
+.vis-investor-type {
   max-width: 100%;
   overflow: hidden;
   display: inline-block;
@@ -301,7 +301,7 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-.vis-company-name {
+.vis-investor-name {
   width: 100%;
   margin-top: 7px;
   overflow: hidden;
@@ -311,7 +311,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.vis-company-country {
+.vis-investor-country {
   max-width: 100%;
   margin-top: 3px;
   overflow: hidden;
@@ -320,7 +320,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.vis-company-empty {
+.vis-investor-empty {
   grid-column: 1 / -1;
   min-height: 150px;
   display: flex;
@@ -333,8 +333,8 @@
   background: #fbfcff;
   text-align: center;
 }
-.vis-company-empty strong { color: #263755; font-size: 12px; font-weight: 850; }
-.vis-company-empty span {
+.vis-investor-empty strong { color: #263755; font-size: 12px; font-weight: 850; }
+.vis-investor-empty span {
   max-width: 380px;
   margin-top: 5px;
   color: #77839a;
@@ -696,8 +696,8 @@
   .vis-main { grid-template-columns: minmax(310px,.82fr) minmax(500px,1.18fr); gap: 28px; width: calc(100% - 46px); }
   .vis-left h1 { font-size: clamp(37px,4.4vw,50px); }
   .vis-left-map { width: 145px; height: 165px; }
-  .vis-company-card { min-height: 140px; }
-  .vis-company-logo { width: 55px; height: 52px; }
+  .vis-investor-card { min-height: 140px; }
+  .vis-investor-logo { width: 55px; height: 52px; }
   .vis-form-card { padding: 25px 27px; }
 }
 @media (max-width: 860px) {
@@ -707,8 +707,8 @@
   .vis-left-copy { max-width: 560px; }
   .vis-left-map { width: 135px; height: 150px; right: 8px; top: 0; }
   .vis-proof-card { margin-top: 19px; }
-  .vis-company-grid { min-height: 132px; }
-  .vis-company-card { min-height: 130px; }
+  .vis-investor-grid { min-height: 132px; }
+  .vis-investor-card { min-height: 130px; }
   .vis-form-card { padding: 26px 28px; }
 }
 @media (max-width: 540px) {
@@ -730,12 +730,12 @@
   .vis-proof-head h2 { font-size: 17px; }
   .vis-proof-head p { font-size: 9px; }
   .vis-carousel-controls button { width: 29px; height: 29px; font-size: 15px; }
-  .vis-company-grid { min-height: 112px; gap: 6px; }
-  .vis-company-card { min-height: 110px; padding: 8px 4px; border-radius: 10px; }
-  .vis-company-logo { width: 42px; height: 40px; margin-bottom: 6px; border-radius: 9px; font-size: 16px; }
-  .vis-company-type { padding: 3px 6px; font-size: 6.5px; }
-  .vis-company-name { margin-top: 5px; font-size: 8px; }
-  .vis-company-country { font-size: 7px; }
+  .vis-investor-grid { min-height: 112px; gap: 6px; }
+  .vis-investor-card { min-height: 110px; padding: 8px 4px; border-radius: 10px; }
+  .vis-investor-logo { width: 42px; height: 40px; margin-bottom: 6px; border-radius: 9px; font-size: 16px; }
+  .vis-investor-type { padding: 3px 6px; font-size: 6.5px; }
+  .vis-investor-name { margin-top: 5px; font-size: 8px; }
+  .vis-investor-country { font-size: 7px; }
   .vis-proof-note { gap: 8px; margin-top: 8px; padding-top: 9px; font-size: 8px; }
   .vis-proof-note svg { width: 24px; height: 24px; }
   .vis-form-card { padding: 18px 15px; border-radius: 15px; }
@@ -768,8 +768,8 @@
   .vis-brand-tagline { max-width: 100px; }
   .vis-progress { gap: 4px; }
   .vis-progress-label { font-size: 5.5px; }
-  .vis-company-grid { gap: 4px; }
-  .vis-company-logo { width: 36px; height: 34px; }
+  .vis-investor-grid { gap: 4px; }
+  .vis-investor-logo { width: 36px; height: 34px; }
   .vis-form-card { padding: 16px 12px; }
   .vis-footer { align-items: flex-start; flex-direction: column; justify-content: center; gap: 4px; padding: 9px 15px; }
 }
