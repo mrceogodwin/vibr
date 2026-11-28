@@ -359,3 +359,70 @@
   .vna-article { align-items:flex-start; flex-direction:column; }
   .vna-article-actions { align-self:flex-end; }
 }
+
+
+/* Platform-originated VIBR News */
+.vh-news-feature:has(.vh-news-feature-title),
+.vh-news-item { cursor:pointer; }
+.vh-news-modal-backdrop {
+  position:fixed; inset:0; z-index:200;
+  display:grid; place-items:center; padding:20px;
+  background:rgba(5,12,25,.74); backdrop-filter:blur(7px);
+}
+.vh-news-modal {
+  width:min(620px,100%); position:relative; padding:clamp(24px,5vw,42px);
+  border:1px solid rgba(168,194,244,.3); border-radius:19px;
+  background:linear-gradient(145deg,#182B4D,#101C32);
+  color:#FFF; box-shadow:0 28px 90px rgba(0,0,0,.35);
+}
+.vh-news-modal-kicker {
+  display:block; margin-bottom:20px; color:#9CB9FF;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:8px; font-weight:800; letter-spacing:1.7px;
+}
+.vh-news-modal h3 {
+  max-width:520px; margin:0; color:#FFF;
+  font-size:clamp(23px,4vw,34px); font-weight:850;
+  line-height:1.14; letter-spacing:-.05em;
+}
+.vh-news-modal p {
+  margin:16px 0 0; color:#C5D2E8; font-size:13px; line-height:1.8;
+  white-space:pre-line;
+}
+.vh-news-modal-date {
+  display:block; margin-top:22px; color:#93A9CF;
+  font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:8px;
+}
+.vh-news-modal-close {
+  position:absolute; top:13px; right:14px; width:34px; height:34px;
+  border:1px solid rgba(255,255,255,.2); border-radius:50%;
+  background:rgba(255,255,255,.06); color:#FFF; font-size:23px;
+  line-height:1; cursor:pointer;
+}
+
+/* VIBR News Engine editorial composer */
+.vna-compose {
+  display:flex; flex-direction:column; gap:10px; padding:17px;
+  border:1px solid rgba(20,87,255,.32);
+  background:linear-gradient(135deg,rgba(20,87,255,.09),rgba(240,165,0,.045));
+}
+.vna-compose > div strong { display:block; color:var(--white); font-size:13px; font-weight:800; }
+.vna-compose > div p { margin:5px 0 2px; color:var(--muted); font-size:10px; line-height:1.6; }
+.vna-compose input,.vna-compose textarea {
+  width:100%; min-width:0; padding:11px 12px;
+  border:1px solid var(--border); border-radius:0;
+  background:var(--s2); color:var(--text); outline:none;
+  font-family:var(--fb); font-size:11px;
+}
+.vna-compose textarea { resize:vertical; line-height:1.6; }
+.vna-compose input:focus,.vna-compose textarea:focus { border-color:var(--gold); }
+.vna-compose button {
+  align-self:flex-start; min-height:35px; padding:0 14px;
+  border:1px solid var(--gold); background:var(--gold); color:#141414;
+  font-family:var(--fm); font-size:8px; font-weight:800; letter-spacing:1px; cursor:pointer;
+}
+.vna-compose button:disabled { opacity:.45; cursor:not-allowed; }
+.vna-original-label { display:inline-block; margin-top:7px; color:#E6C16E; font-family:var(--fm); font-size:7px; letter-spacing:.8px; }
+@media (max-width:760px) {
+  .vna-compose button { width:100%; }
+}
