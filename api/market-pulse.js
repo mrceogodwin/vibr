@@ -373,7 +373,7 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === "GET") {
-      res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
       let settings = await readSettings(admin);
       if (settings.enabled && normalizeItems(settings.items).some(item => item.enabled) && !isFresh(settings) && providerKey()) {
         try {
