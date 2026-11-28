@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS public.news_articles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   source_id TEXT NOT NULL,
   source_name TEXT NOT NULL,
-  canonical_url TEXT NOT NULL UNIQUE,
+  canonical_url TEXT UNIQUE,
+  origin_type TEXT NOT NULL DEFAULT 'external'
+    CHECK (origin_type IN ('external', 'vibr')),
   title TEXT NOT NULL,
   summary TEXT,
   category TEXT NOT NULL DEFAULT 'Technology',
