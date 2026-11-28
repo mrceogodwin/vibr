@@ -12,6 +12,24 @@ const NAV = [
 
 const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS"];
 
+const HERO_LINES = [
+  "Build what Africa needs.",
+  "Find the people who move ideas forward.",
+  "Turn your skills into real opportunities.",
+  "Meet your next collaborator.",
+  "Learn faster. Build better. Grow together.",
+  "Put African innovation on the map.",
+];
+
+const PILLARS = [
+  { number: "01", title: "Show what you’re building", copy: "Launch a project page, share progress and make your work discoverable.", detail: "PROJECTS & IDEAS", page: "feed", icon: "layers", tone: "ink" },
+  { number: "02", title: "Find your people", copy: "Meet builders, designers, founders and specialists who understand the mission.", detail: "PEOPLE & NETWORK", page: "leaderboard", icon: "users", tone: "blue" },
+  { number: "03", title: "Build together", copy: "Find co-founders, teammates and collaborators for your next serious idea.", detail: "COLLABORATIONS", page: "collabs", icon: "handshake", tone: "mint" },
+  { number: "04", title: "Find work that matters", copy: "Discover bounties, paid challenges and opportunities to put your skills to work.", detail: "BOUNTIES & WORK", page: "bounties", icon: "briefcase", tone: "sand" },
+  { number: "05", title: "Learn in public", copy: "Exchange knowledge, join focused spaces and grow alongside your peers.", detail: "COMMUNITY & LEARNING", page: "community", icon: "message", tone: "lavender" },
+  { number: "06", title: "Move ideas forward", copy: "Take part in hackathons, build sprints and programmes that create momentum.", detail: "HACKATHONS & SPRINTS", page: "hackathons", icon: "rocket", tone: "night" },
+];
+
 const ECOSYSTEM = [
   { title: "People", copy: "Meet builders and find your next collaborator.", page: "leaderboard", icon: "users" },
   { title: "Projects", copy: "Explore what African builders are creating.", page: "feed", icon: "layers" },
@@ -61,6 +79,48 @@ function Brand({ onClick }) {
     <button type="button" className="vh-brand-mark" onClick={onClick} aria-label="VIBR home">
       <span>VIBR</span><i aria-hidden="true" />
     </button>
+  );
+}
+
+function HeroGlobe() {
+  return (
+    <svg className="vh-hero-globe" viewBox="0 0 520 520" aria-hidden="true">
+      <defs>
+        <radialGradient id="vh-globe-fill" cx="34%" cy="28%" r="76%">
+          <stop offset="0%" stopColor="#B9D4FF" stopOpacity=".92" />
+          <stop offset="46%" stopColor="#4B7BE8" stopOpacity=".65" />
+          <stop offset="100%" stopColor="#172C63" stopOpacity=".94" />
+        </radialGradient>
+        <linearGradient id="vh-globe-edge" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#FFFFFF" stopOpacity=".85" />
+          <stop offset="1" stopColor="#2F63D9" stopOpacity=".08" />
+        </linearGradient>
+        <clipPath id="vh-globe-clip"><circle cx="260" cy="260" r="190" /></clipPath>
+        <filter id="vh-globe-glow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="18" />
+        </filter>
+      </defs>
+      <circle cx="260" cy="260" r="205" fill="#467BFF" opacity=".16" filter="url(#vh-globe-glow)" />
+      <ellipse cx="260" cy="260" rx="239" ry="88" fill="none" stroke="#6D91EC" strokeWidth="1.5" strokeOpacity=".42" transform="rotate(-25 260 260)" />
+      <circle cx="260" cy="260" r="190" fill="url(#vh-globe-fill)" stroke="url(#vh-globe-edge)" strokeWidth="2" />
+      <g clipPath="url(#vh-globe-clip)" fill="none" stroke="#D9E6FF" strokeOpacity=".28" strokeWidth="1.4">
+        <ellipse cx="260" cy="260" rx="78" ry="190" />
+        <ellipse cx="260" cy="260" rx="145" ry="190" />
+        <ellipse cx="260" cy="260" rx="190" ry="65" />
+        <ellipse cx="260" cy="260" rx="190" ry="128" />
+        <path d="M65 260h390M260 65v390" />
+      </g>
+      <g clipPath="url(#vh-globe-clip)" fill="#C4D5FB" fillOpacity=".62">
+        <path d="m157 137 25-13 25 7 13 20 29 6 8 19-18 11-6 25-20 12-2 25-18 16-24-18-4-22-25-13-10-27 9-25z" />
+        <path d="m270 190 31-17 33 8 13 25-9 25-24 8-12 28-22 4-11-24-24-10-9-22z" />
+        <path d="m314 286 31-10 24 18 6 30-17 19-4 31-19 24-14-22-17-13 1-31-20-21z" />
+        <path d="m176 290 18 12 6 28-14 24-10 38-16-18 2-35-14-22z" />
+        <path d="m94 234 15-10 15 8-6 15-18 3zM357 141l22-8 17 13-7 18-22-1z" />
+      </g>
+      <ellipse cx="260" cy="260" rx="239" ry="88" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeOpacity=".35" transform="rotate(-25 260 260)" />
+      <circle cx="449" cy="162" r="5" fill="#FFFFFF" />
+      <circle cx="79" cy="337" r="4" fill="#A9C4FF" />
+    </svg>
   );
 }
 
@@ -208,9 +268,94 @@ function CategoryCard({ item, onOpen }) {
   );
 }
 
+function PillarCard({ item, onOpen }) {
+  return (
+    <button type="button" className={"vh-pillar-card tone-" + item.tone} onClick={onOpen}>
+      <span className="vh-pillar-top"><span>{item.number}</span><Icon name={item.icon} size={21} /></span>
+      <span className="vh-pillar-title">{item.title}</span>
+      <span className="vh-pillar-copy">{item.copy}</span>
+      <span className="vh-pillar-bottom"><i>{item.detail}</i><Icon name="arrow" size={15} /></span>
+    </button>
+  );
+}
+
+function formatNewsDate(value) {
+  if (!value) return "Latest";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Latest";
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+function NewsSection({ navigate }) {
+  const [articles, setArticles] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/news?limit=6")
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("News is not available yet")))
+      .then((payload) => {
+        if (active) setArticles(Array.isArray(payload.articles) ? payload.articles : []);
+      })
+      .catch(() => {
+        if (active) setArticles([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <section className="vh-section vh-container vh-news-section" aria-labelledby="vh-news-title">
+      <div className="vh-section-heading">
+        <div>
+          <p className="vh-section-kicker">THE VIBR BRIEFING</p>
+          <h2 id="vh-news-title">The ideas, shifts and breakthroughs shaping what’s next.</h2>
+          <p>Curated global technology, AI, business and African ecosystem stories for people building the future.</p>
+        </div>
+        <span className="vh-news-live-label"><i /> GLOBAL SIGNAL</span>
+      </div>
+      {loading ? (
+        <div className="vh-news-grid is-loading">
+          <div className="vh-news-feature-skeleton" />
+          <div className="vh-news-side-skeleton"><i /><i /><i /></div>
+        </div>
+      ) : articles.length ? (
+        <div className="vh-news-grid">
+          <a className="vh-news-feature" href={articles[0].canonical_url} target="_blank" rel="noreferrer">
+            <span className="vh-news-feature-meta"><i>{articles[0].category || "VIBR NEWS"}</i><b>{formatNewsDate(articles[0].published_at)}</b></span>
+            <span className="vh-news-feature-title">{articles[0].title}</span>
+            <span className="vh-news-feature-summary">{articles[0].summary || "Read the latest development and what it could mean for builders across the ecosystem."}</span>
+            <span className="vh-news-feature-source">{articles[0].source_name || "Source"} <span>·</span> Read original <Icon name="arrow" size={15} /></span>
+          </a>
+          <div className="vh-news-side">
+            {articles.slice(1, 6).map((article) => (
+              <a className="vh-news-item" href={article.canonical_url} target="_blank" rel="noreferrer" key={article.id || article.canonical_url}>
+                <span className="vh-news-item-meta"><i>{article.category || "NEWS"}</i><small>{formatNewsDate(article.published_at)}</small></span>
+                <strong>{article.title}</strong>
+                <span>{article.source_name || "Source"} <Icon name="arrow" size={13} /></span>
+              </a>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="vh-news-empty">
+          <div className="vh-news-empty-mark"><Icon name="globe" size={24} /></div>
+          <div><strong>Global signals, selected for builders.</strong><p>The VIBR News Engine will bring trusted technology, AI, business and African innovation headlines into this space.</p></div>
+          <button type="button" onClick={() => navigate("account-signup")}>Join VIBR <Icon name="arrow" size={14} /></button>
+        </div>
+      )}
+      <div className="vh-news-footer"><span>HEADLINES LINK TO THEIR ORIGINAL PUBLISHERS</span><span>AI · TECHNOLOGY · BUSINESS · AFRICA</span></div>
+    </section>
+  );
+}
+
 export default function LandingPage({ navigate, getPosts }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [searchHint, setSearchHint] = useState("");
+  const [typedHeadline, setTypedHeadline] = useState("");
   const [posts, setPosts] = useState([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
@@ -218,6 +363,69 @@ export default function LandingPage({ navigate, getPosts }) {
     setMenuOpen(false);
     navigate(page);
   };
+
+  useEffect(() => {
+    let active = true;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      setTypedHeadline(HERO_LINES[0]);
+      return undefined;
+    }
+    let lineIndex = 0;
+    let characterIndex = 0;
+    let timer;
+    const typeNext = () => {
+      const line = HERO_LINES[lineIndex];
+      characterIndex += 1;
+      setTypedHeadline(line.slice(0, characterIndex));
+      if (characterIndex >= line.length) {
+        timer = window.setTimeout(() => {
+          lineIndex = (lineIndex + 1) % HERO_LINES.length;
+          characterIndex = 0;
+          setTypedHeadline("");
+          timer = window.setTimeout(typeNext, 260);
+        }, 1900);
+      } else {
+        timer = window.setTimeout(typeNext, 43);
+      }
+    };
+    timer = window.setTimeout(typeNext, 380);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hints = [
+      "Try “AI startups in Africa”",
+      "Search people, projects or skills",
+      "Find fintech builders in Lagos",
+    ];
+    if (reducedMotion) {
+      setSearchHint("Search people, projects or skills...");
+      return undefined;
+    }
+    let hintIndex = 0;
+    let characterIndex = 0;
+    let timer;
+    const typeHint = () => {
+      const hint = hints[hintIndex];
+      characterIndex += 1;
+      setSearchHint(hint.slice(0, characterIndex));
+      if (characterIndex >= hint.length) {
+        timer = window.setTimeout(() => {
+          hintIndex = (hintIndex + 1) % hints.length;
+          characterIndex = 0;
+          setSearchHint("");
+          timer = window.setTimeout(typeHint, 240);
+        }, 1500);
+      } else {
+        timer = window.setTimeout(typeHint, 62);
+      }
+    };
+    timer = window.setTimeout(typeHint, 1100);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -320,9 +528,11 @@ export default function LandingPage({ navigate, getPosts }) {
       <main id="main-content">
         <section className="vh-hero vh-container" aria-labelledby="vh-headline">
           <div className="vh-hero-copy">
-            <p className="vh-eyebrow"><span>BUILD</span><i /> <span>COLLABORATE</span><i /> <span>GROW</span></p>
-            <h1 id="vh-headline">Africa’s next big thing starts on <em>VIBR.</em></h1>
-            <p className="vh-hero-lede">A home for Africa’s builders, creators and founders. Share what you’re making, meet people who can help, and find your next opportunity.</p>
+            <HeroGlobe />
+            <p className="vh-eyebrow"><span>AFRICA BUILDS HERE</span><i /> <span>BUILD</span><i /> <span>CONNECT</span><i /> <span>GROW</span></p>
+            <h1 id="vh-headline">A home for the people building <em>what’s next.</em></h1>
+            <p className="vh-hero-type-line"><span className="vh-hero-type-prefix">VIBR is where you</span> <strong>{typedHeadline}<i aria-hidden="true" /></strong></p>
+            <p className="vh-hero-lede">Your network for building in Africa and beyond. Showcase projects, meet ambitious people, discover paid opportunities, learn together and turn ideas into things that matter.</p>
 
             <form className="vh-search-form" onSubmit={submitSearch} role="search">
               <Icon name="search" size={19} />
@@ -331,7 +541,7 @@ export default function LandingPage({ navigate, getPosts }) {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Filter recent projects and conversations..."
+                placeholder={searchHint || "Search people, projects, skills and ideas..."}
                 aria-label="Filter recent projects and conversations"
               />
               <button type="submit">Search <Icon name="arrow" size={15} /></button>
@@ -376,6 +586,16 @@ export default function LandingPage({ navigate, getPosts }) {
           <div><span><Icon name="users" size={21} /></span><strong>Find your people</strong><small>Meet builders and peers</small></div>
           <div><span><Icon name="briefcase" size={21} /></span><strong>Find opportunities</strong><small>Discover work and challenges</small></div>
           <div><span><Icon name="message" size={21} /></span><strong>Grow together</strong><small>Learn and exchange ideas</small></div>
+        </section>
+
+        <section className="vh-section vh-container vh-pillars-section" aria-labelledby="vh-pillars-title">
+          <div className="vh-section-heading">
+            <div><p className="vh-section-kicker">ONE NETWORK. SIX WAYS FORWARD.</p><h2 id="vh-pillars-title">Everything you need to turn ambition into momentum.</h2><p>VIBR brings the people, tools and opportunities around your next move into one connected place.</p></div>
+            <button type="button" className="vh-section-link" onClick={() => go("account-signup")}>Find your place <Icon name="arrow" size={15} /></button>
+          </div>
+          <div className="vh-pillar-grid">
+            {PILLARS.map((item) => <PillarCard key={item.number} item={item} onOpen={() => go(item.page)} />)}
+          </div>
         </section>
 
         <section className="vh-section vh-container" aria-labelledby="vh-latest-title">
@@ -428,6 +648,8 @@ export default function LandingPage({ navigate, getPosts }) {
           )}
         </section>
 
+        <NewsSection navigate={go} />
+
         <section className="vh-section vh-container vh-discovery-section" aria-labelledby="vh-discover-title">
           <div className="vh-section-heading">
             <div><p className="vh-section-kicker">FIND YOUR PLACE</p><h2 id="vh-discover-title">Explore the ecosystem</h2><p>Everything you need to build, connect and move forward.</p></div>
@@ -435,6 +657,31 @@ export default function LandingPage({ navigate, getPosts }) {
           </div>
           <div className="vh-category-grid">
             {ECOSYSTEM.map((item) => <CategoryCard key={item.title} item={item} onOpen={() => go(item.page)} />)}
+          </div>
+        </section>
+
+        <section className="vh-section vh-container vh-how-section" aria-labelledby="vh-how-title">
+          <div className="vh-how-intro">
+            <p className="vh-section-kicker">SIMPLE BY DESIGN</p>
+            <h2 id="vh-how-title">From first idea to real-world impact.</h2>
+            <p>Start where you are. VIBR helps you make the next connection, find the next opportunity and keep moving.</p>
+          </div>
+          <div className="vh-how-steps">
+            <article><span>01</span><Icon name="users" size={22} /><strong>Create your presence</strong><p>Set up your profile and show the community what you do, what you’re building and where you want to go.</p></article>
+            <article><span>02</span><Icon name="layers" size={22} /><strong>Put your work out there</strong><p>Share projects, join conversations and make your skills and ideas easier to discover.</p></article>
+            <article><span>03</span><Icon name="rocket" size={22} /><strong>Make things happen</strong><p>Find collaborators, opportunities, knowledge and the momentum to ship your next move.</p></article>
+          </div>
+        </section>
+
+        <section className="vh-section vh-container vh-audience-section" aria-label="Who VIBR is for">
+          <div className="vh-audience-card">
+            <span>FOR BUILDERS</span><strong>Make your work visible.</strong><p>Share projects, find your people and unlock new opportunities.</p><button type="button" onClick={() => go("account-signup")}>Join as a builder <Icon name="arrow" size={14} /></button>
+          </div>
+          <div className="vh-audience-card">
+            <span>FOR COMPANIES</span><strong>Meet the people who can build it.</strong><p>Discover talent, post challenges and connect with ambitious teams.</p><button type="button" onClick={() => go("company-signup")}>For companies <Icon name="arrow" size={14} /></button>
+          </div>
+          <div className="vh-audience-card">
+            <span>FOR INVESTORS</span><strong>Find the next wave early.</strong><p>Explore founders, promising projects and opportunities across the ecosystem.</p><button type="button" onClick={() => go("investor-signup")}>For investors <Icon name="arrow" size={14} /></button>
           </div>
         </section>
 
