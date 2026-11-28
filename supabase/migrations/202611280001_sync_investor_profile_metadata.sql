@@ -136,7 +136,7 @@ SET
     ELSE NULL
   END),
   focus_sectors = CASE
-    WHEN pg_catalog.coalesce(pg_catalog.array_length(p.focus_sectors, 1), 0) = 0
+    WHEN COALESCE(pg_catalog.array_length(p.focus_sectors, 1), 0) = 0
       AND pg_catalog.jsonb_typeof(u.raw_user_meta_data->'focus_sectors') = 'array'
     THEN ARRAY(SELECT pg_catalog.jsonb_array_elements_text(u.raw_user_meta_data->'focus_sectors'))
     ELSE p.focus_sectors
@@ -145,7 +145,7 @@ SET
   company_type = COALESCE(NULLIF(p.company_type, ''), NULLIF(u.raw_user_meta_data->>'company_type', '')),
   company_size = COALESCE(NULLIF(p.company_size, ''), NULLIF(u.raw_user_meta_data->>'company_size', '')),
   hiring_needs = CASE
-    WHEN pg_catalog.coalesce(pg_catalog.array_length(p.hiring_needs, 1), 0) = 0
+    WHEN COALESCE(pg_catalog.array_length(p.hiring_needs, 1), 0) = 0
       AND pg_catalog.jsonb_typeof(u.raw_user_meta_data->'needs') = 'array'
     THEN ARRAY(SELECT pg_catalog.jsonb_array_elements_text(u.raw_user_meta_data->'needs'))
     ELSE p.hiring_needs
