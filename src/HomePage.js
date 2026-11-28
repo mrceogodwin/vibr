@@ -365,7 +365,11 @@ function OpportunityRow({ item, onOpen }) {
   );
 }
 
-function LatestDashboard({ posts, opportunities, onPost, navigate }) {
+function DashboardLoadingRows() {
+  return <div className="vh-dashboard-loading" aria-label="Loading VIBR activity"><i/><i/><i/></div>;
+}
+
+function LatestDashboard({ posts, opportunities, onPost, navigate, loading }) {
   const projects = posts.slice(0,3);
   const discussions = posts.filter(post=>post.comments>0).slice(0,3);
   return (
@@ -382,7 +386,7 @@ function LatestDashboard({ posts, opportunities, onPost, navigate }) {
         <section className="vh-dashboard-panel" aria-label="Recent projects">
           <div className="vh-dashboard-panel-heading"><h3>Recent Projects</h3><button type="button" onClick={()=>navigate("feed")}>View all <Icon name="arrow" size={13}/></button></div>
           <div className="vh-dashboard-list">
-            {projects.length ? projects.map((post,index)=>(
+            {loading ? <DashboardLoadingRows/> : projects.length ? projects.map((post,index)=>(
               <DashboardProjectRow key={post.id} post={post} index={index} onOpen={()=>onPost(post.id)}/>
             )) : (
               <div className="vh-dashboard-empty">
@@ -398,7 +402,7 @@ function LatestDashboard({ posts, opportunities, onPost, navigate }) {
         <section className="vh-dashboard-panel" aria-label="Community discussions">
           <div className="vh-dashboard-panel-heading"><h3>Community Discussions</h3><button type="button" onClick={()=>navigate("community")}>View all <Icon name="arrow" size={13}/></button></div>
           <div className="vh-dashboard-list">
-            {discussions.length ? discussions.map(post=>(
+            {loading ? <DashboardLoadingRows/> : discussions.length ? discussions.map(post=>(
               <DiscussionRow key={post.id} post={post} onOpen={()=>onPost(post.id)}/>
             )) : (
               <div className="vh-dashboard-empty">
@@ -414,7 +418,7 @@ function LatestDashboard({ posts, opportunities, onPost, navigate }) {
         <section className="vh-dashboard-panel" aria-label="New opportunities">
           <div className="vh-dashboard-panel-heading"><h3>New Opportunities</h3><button type="button" onClick={()=>navigate("bounties")}>View all <Icon name="arrow" size={13}/></button></div>
           <div className="vh-dashboard-list">
-            {opportunities.length ? opportunities.slice(0,3).map(item=>(
+            {loading ? <DashboardLoadingRows/> : opportunities.length ? opportunities.slice(0,3).map(item=>(
               <OpportunityRow key={item.id} item={item} onOpen={()=>navigate(item.page)}/>
             )) : (
               <div className="vh-dashboard-empty">
@@ -923,6 +927,7 @@ export default function LandingPage({ navigate }) {
           opportunities={homepageOpportunities}
           onPost={postId=>go("post-"+postId)}
           navigate={go}
+          loading={loadingPosts}
         />
         {search.trim() && (
           <div className="vh-search-feedback vh-container">
