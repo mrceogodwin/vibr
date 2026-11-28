@@ -5120,6 +5120,19 @@ function CompaniesPage({navigate,returnTo,userRole}){
 }
 
 
+const MARKET_PULSE_CATEGORIES = [
+  {id:"markets",label:"Market prices",note:"Configured African stocks and indices"},
+  {id:"projects",label:"New projects",note:"Recently published builder projects"},
+  {id:"discussions",label:"Discussions",note:"New public replies on projects"},
+  {id:"votes",label:"Project support",note:"Real votes and project engagement"},
+  {id:"connections",label:"Network connections",note:"New builder follows"},
+  {id:"collaborations",label:"Collaborations",note:"Open teammate and co-founder calls"},
+  {id:"bounties",label:"Paid opportunities",note:"Open bounties"},
+  {id:"challenges",label:"Challenges",note:"Upcoming and live challenges"},
+  {id:"builders",label:"New builders",note:"New public builder profiles"},
+  {id:"news",label:"VIBR Newsroom",note:"Published platform and ecosystem updates"}
+];
+
 const MARKET_PULSE_PRESETS = [
   {label:"Dangote Cement",symbol:"DANGCEM.NG",market:"NGX"},
   {label:"MTN Nigeria",symbol:"MTNN.NG",market:"NGX"},
@@ -5311,7 +5324,49 @@ function AdminMarketPulsePanel({session}){
               </label>
               <div className="vmp-readonly-info">
                 <strong>Automatic refresh</strong>
-                <span>Every 15 minutes when new provider observations are available. This is the feed’s supported refresh cadence.</span>
+                <span>Market prices follow the provider’s 15-minute delayed observation and refresh target. App activity is refreshed from current VIBR content.</span>
+              </div>
+              <div className="vmp-category-settings">
+                <div className="vmp-category-heading">
+                  <strong>Mix in VIBR activity</strong>
+                  <small>Choose what appears beside market prices.</small>
+                </div>
+                <div className="vmp-category-options">
+                  {MARKET_PULSE_CATEGORIES.map(category=>(
+                    <label key={category.id} className={(settings.tickerCategories||[]).includes(category.id)?"is-selected":""}>
+                      <input
+                        type="checkbox"
+                        checked={(settings.tickerCategories||[]).includes(category.id)}
+                        onChange={event=>setSettings(current=>{
+                          const currentCategories=current.tickerCategories||[];
+                          const nextCategories=event.target.checked
+                            ? [...currentCategories,category.id]
+                            : currentCategories.filter(value=>value!==category.id);
+                          return {...current,tickerCategories:nextCategories};
+                        })}
+                      />
+                      <span><b>{category.label}</b><small>{category.note}</small></span>
+                    </label>
+                  ))}
+                </div>
+                <div className="vmp-rotation-controls">
+                  <label>
+                    <span>ITEMS IN ROTATION</span>
+                    <select value={settings.tickerMaxItems||32} onChange={event=>setSettings(current=>({...current,tickerMaxItems:Number(event.target.value)}))}>
+                      {[20,24,32,40,48,50].map(count=><option key={count} value={count}>{count} items</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    <span>REORDER EVERY</span>
+                    <select value={settings.tickerRotationSeconds||24} onChange={event=>setSettings(current=>({...current,tickerRotationSeconds:Number(event.target.value)}))}>
+                      {[15,20,24,30,45,60].map(seconds=><option key={seconds} value={seconds}>{seconds} seconds</option>)}
+                    </select>
+                  </label>
+                </div>
+                <label className="vmp-randomize-row">
+                  <span><b>Randomise the mix</b><small>Rotate real market and app activity in a different order.</small></span>
+                  <input type="checkbox" checked={settings.tickerRandomize!==false} onChange={event=>setSettings(current=>({...current,tickerRandomize:event.target.checked}))}/>
+                </label>
               </div>
             </div>
             <div className="vmp-card vmp-provider-card">
