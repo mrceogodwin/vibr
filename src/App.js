@@ -4987,6 +4987,8 @@ function AdminNewsPanel({session}){
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
+  const [editorialTitle,setEditorialTitle]=useState("");
+  const [editorialSummary,setEditorialSummary]=useState("");
 
   const request=useCallback(async(path,options={})=>{
     const response=await fetch(path,{
@@ -5028,6 +5030,23 @@ function AdminNewsPanel({session}){
         (result.sourceErrors?.length?" · "+result.sourceErrors.length+" sources could not be reached":"")
       );
       await refresh();
+    }catch(err){setError(err.message);}
+    finally{setBusy("");}
+  };
+
+  const publishEditorial=async()=>{
+    setBusy("editorial");setError("");setNotice("");
+    try{
+      await request("/api/news",{method:"POST",body:JSON.stringify({
+        action:"create-editorial",
+        title:editorialTitle,
+        summary:editorialSummary,
+        category:"VIBR Update"
+      })});
+      setEditorialTitle("");
+      setEditorialSummary("");
+      await refresh();
+      setNotice("VIBR newsroom update published on the public homepage.");
     }catch(err){setError(err.message);}
     finally{setBusy("");}
   };
@@ -5143,6 +5162,15 @@ function AdminNewsPanel({session}){
             </div>
           </div>
 
+          <div className="vna-compose">
+            <div><span className="vna-kicker">VIBR NEWSROOM</span><strong>Publish a platform update</strong><p>Share product launches, community milestones, major builder breakthroughs and official VIBR announcements.</p></div>
+            <input value={editorialTitle} onChange={event=>setEditorialTitle(event.target.value)} maxLength={280} placeholder="Headline — e.g. VIBR launches a new builder programme"/>
+            <textarea value={editorialSummary} onChange={event=>setEditorialSummary(event.target.value)} maxLength={1200} rows={3} placeholder="Explain what happened, why it matters to the community and what members should know."/>
+            <button type="button" disabled={!!busy||editorialTitle.trim().length<8||editorialSummary.trim().length<30} onClick={publishEditorial}>
+              {busy==="editorial"?"PUBLISHING…":"PUBLISH VIBR UPDATE →"}
+            </button>
+          </div>
+
           <div className="vna-queue-heading">
             <div><span className="vna-kicker">EDITORIAL DESK</span><strong>Latest stories</strong></div>
             <button type="button" onClick={refresh} disabled={!!busy}>Refresh list ↻</button>
@@ -5157,7 +5185,9 @@ function AdminNewsPanel({session}){
                   </div>
                   <strong>{article.title}</strong>
                   {article.summary&&<p>{article.summary}</p>}
-                  <a href={article.canonical_url} target="_blank" rel="noreferrer">Open original story ↗</a>
+                  {article.origin_type==="vibr"
+                    ? <span className="vna-original-label">VIBR NEWSROOM · ORIGINAL UPDATE</span>
+                    : <a href={article.canonical_url} target="_blank" rel="noreferrer">Open original story ↗</a>}
                 </div>
                 <div className="vna-article-actions">
                   {article.status!=="published"&&<button type="button" disabled={!!busy} onClick={()=>setArticleStatus(article.id,"published")}>Publish</button>}
