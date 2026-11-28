@@ -5,6 +5,7 @@ import "./BuilderSignup.css";
 import "./AccountType.css";
 import "./InvestorSignup.css";
 import "./CompanySignup.css";
+import "./LoginShowcase.css";
 
 // ── SUPABASE CLIENT ──────────────────────────────────────────────────────────
 // Install: npm install @supabase/supabase-js
@@ -1564,48 +1565,167 @@ function CompanyLoginPage({navigate,onAuth}){
   const [err,setErr]=useState("");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
+  const [showPassword,setShowPassword]=useState(false);
+  const [projects,setProjects]=useState([]);
+  const [projectsLoaded,setProjectsLoaded]=useState(false);
+
+  useEffect(()=>{
+    let active=true;
+    const loadProjects=async()=>{
+      try{
+        const {data,error}=await supabase
+          .from("posts")
+          .select("id,title,description,tags,open_source,open_collab,has_bounty,vote_count,created_at")
+          .order("created_at",{ascending:false})
+          .limit(4);
+        if(error) throw error;
+        const rows=Array.isArray(data)?data.filter(item=>String(item.title||"").trim()):[];
+        if(active) setProjects(rows);
+      }catch(e){
+        if(active) setProjects([]);
+      }finally{
+        if(active) setProjectsLoaded(true);
+      }
+    };
+    loadProjects();
+    return ()=>{active=false;};
+  },[]);
+
   const login=async()=>{
-    setErr(""); setLoading(true);
-    try {
-      await signIn({email,password});
+    setErr("");
+    if(!email.trim()||!password){setErr("Enter your work email and password to continue.");return;}
+    setLoading(true);
+    try{
+      await signIn({email:email.trim(),password});
       if(onAuth) onAuth();
-    } catch(e){ setErr(e.message||"Login failed."); }
-    finally { setLoading(false); }
+    }catch(e){setErr(e.message||"Login failed. Check your details and try again.");}
+    finally{setLoading(false);}
   };
-  return (
-    <div className="vibr-auth-grid" style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr"}}>
-      <div className="vibr-auth-panel" style={{background:"#0A0A0A",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:"48px 46px",position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:"linear-gradient(90deg,transparent,var(--gr2),transparent)"}}/>
-        <div style={{cursor:"pointer"}} onClick={()=>navigate("landing")}><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:4,display:"flex",alignItems:"center"}}><span style={{color:"var(--white)"}}>V</span><span style={{color:"var(--red)"}}>I</span><span style={{color:"var(--white)"}}>B</span><span style={{color:"var(--gold)"}}>R</span><span style={{width:5,height:5,background:"var(--gr2)",borderRadius:"50%",marginLeft:2,marginBottom:2,display:"inline-block"}}/></div></div>
-        <div>
-          <div style={{fontFamily:"var(--fd)",fontSize:52,lineHeight:.9,color:"var(--white)",marginBottom:18,letterSpacing:-1}}>AFRICA'S<br/><span style={{color:"var(--gr2)"}}>BUILDER</span><br/>TALENT<br/>IS HERE.</div>
-          <p style={{color:"#666",fontSize:13,lineHeight:1.8,maxWidth:300,marginBottom:20}}>12,000+ vetted African builders ready to be hired. Post bounties, scout engineers, and build your team from one platform.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:9}}>{[["Paystack","Hired 23 engineers from VIBR in 2025"],["Flutterwave","Completed 14 bounties via VIBR builders"],["Andela","890 placements discovered through VIBR"]].map(([n,t])=><div key={n} style={{display:"flex",gap:9,alignItems:"flex-start"}}><span style={{color:"var(--gr2)",fontSize:11,marginTop:2}}>✦</span><div><div style={{color:"var(--gr2)",fontWeight:700,fontSize:12}}>{n}</div><div style={{color:"#555",fontSize:12,lineHeight:1.5}}>{t}</div></div></div>)}</div>
-        </div>
-        <div style={{fontFamily:"var(--fm)",fontSize:8,color:"var(--muted2)",letterSpacing:2}}>COMPANY ACCESS · POST BOUNTIES · HIRE BUILDERS</div>
-      </div>
-      <div style={{background:"var(--surface)",display:"flex",alignItems:"center",justifyContent:"center",padding:"48px 46px"}}>
-        <div style={{width:"100%",maxWidth:370}}>
-          <button onClick={()=>navigate("account-login")} style={{background:"transparent",border:"none",color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,cursor:"pointer",marginBottom:28,display:"flex",alignItems:"center",gap:6}} onMouseEnter={e=>e.target.style.color="var(--text)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>← All account types</button>
-          <div style={{marginBottom:26}}>
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}><span style={{fontSize:20}}>🏢</span><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:2,lineHeight:1,color:"var(--gr2)"}}>COMPANY<br/>LOGIN</div></div>
-            <div style={{color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,marginTop:4}}>ACCESS YOUR COMPANY DASHBOARD</div>
-          </div>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            {err&&<div style={{background:"rgba(209,43,43,.1)",border:"1px solid var(--red)",padding:"9px 12px",fontFamily:"var(--fm)",fontSize:10,color:"var(--r2)",letterSpacing:.5,marginBottom:4,lineHeight:1.5}}>{err}</div>}
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Work Email</div><input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="you@company.com" style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Password</div><input value={password} onChange={e=>setPassword(e.target.value)} type="password" placeholder="••••••••" aria-label="Password" style={inp} onFocus={e=>e.target.style.borderColor="var(--gr2)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-            <button onClick={login} disabled={loading} style={{width:"100%",background:loading?"var(--s2)":"var(--gr2)",color:loading?"var(--muted)":"#fff",border:`2px solid ${loading?"var(--border)":"var(--gr2)"}`,padding:"12px",fontFamily:"var(--fd)",fontSize:17,letterSpacing:3,cursor:loading?"not-allowed":"pointer",transition:"all .3s",display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginTop:4}}>{loading?<><div style={{width:14,height:14,border:"2px solid var(--gr2)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite"}}/> LOGGING IN...</>:"LOG IN →"}</button>
-            <div style={{textAlign:"center",color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)"}}>No account? <span onClick={()=>navigate("company-signup")} style={{color:"var(--gr2)",cursor:"pointer",textDecoration:"underline"}}>Create company account</span></div>
-            <div style={{textAlign:"center"}}><span onClick={()=>navigate("forgot-password")} style={{color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)",cursor:"pointer",textDecoration:"underline",transition:"color .2s"}} onMouseEnter={e=>e.target.style.color="var(--gr2)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>Forgot password?</span></div>
+
+  const ProjectCard=({project})=>{
+    const title=String(project.title||"VIBR project").trim();
+    const initials=title.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join("").toUpperCase();
+    const tags=Array.isArray(project.tags)?project.tags.filter(Boolean).slice(0,2):[];
+    const badges=[...tags];
+    if(project.open_collab) badges.push("Open to collab");
+    if(project.has_bounty) badges.push("Bounty");
+    if(project.open_source) badges.push("Open source");
+    return(
+      <article className="vl-project-card">
+        <div className="vl-project-mark">{initials||"PR"}</div>
+        <div className="vl-project-info">
+          <strong title={title}>{title}</strong>
+          <p>{project.description||"A project shared by a VIBR builder."}</p>
+          <div className="vl-project-tags">
+            {(badges.length?badges.slice(0,3):["Builder project"]).map((tag,index)=><span key={tag+index}>{tag}</span>)}
           </div>
         </div>
-      </div>
+      </article>
+    );
+  };
+
+  const EyeIcon=({visible})=>(
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {visible?<><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.6 4.2 9.5 7-.3 1-1.1 2.1-2.2 3.2M6.2 6.3C3.9 7.8 2.7 10 2.5 12c.6 2.1 3.9 7 9.5 7 1 0 2-.2 2.9-.5"/></>:<><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}
+    </svg>
+  );
+
+  return(
+    <div className="vibr-login-page" style={{"--vl-accent":"#159b5b","--vl-soft":"#eaf8f0"}}>
+      <header className="vl-header">
+        <button type="button" className="vl-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vl-wordmark">VIBR<i/></span>
+          <span className="vl-brand-divider" aria-hidden="true"/>
+          <span className="vl-brand-tagline">The African Builders Network</span>
+        </button>
+        <div className="vl-header-right">
+          <button type="button" className="vl-explore" onClick={()=>navigate("landing")}>Explore VIBR</button>
+          <span>Need a company profile?</span>
+          <button type="button" onClick={()=>navigate("company-signup")}>Join as a company</button>
+        </div>
+      </header>
+
+      <main className="vl-main">
+        <section className="vl-left" aria-labelledby="vl-company-hero">
+          <svg className="vl-map-mark" viewBox="0 0 260 280" aria-hidden="true">
+            <defs><pattern id="vl-company-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#159b5b"/></pattern></defs>
+            <path fill="url(#vl-company-dots)" d="M72 8 104 4 123 11 145 10 164 21 182 22 196 37 217 46 219 64 241 75 236 94 250 108 235 123 241 141 220 153 212 172 193 181 181 205 166 226 150 254 133 272 120 252 113 229 99 207 86 187 73 165 61 143 48 120 41 96 35 78 42 56 39 37 54 22Z"/>
+          </svg>
+          <span className="vl-kicker">VIBR COMPANY NETWORK <i className="vl-kicker-dot"/></span>
+          <h1 id="vl-company-hero" className="vl-hero-title">Find the builders behind Africa’s <span>next big thing.</span></h1>
+          <p className="vl-hero-copy">Discover public projects, meet emerging teams and connect your company with builders ready to make things happen.</p>
+          <div className="vl-blue-rule" aria-hidden="true"/>
+
+          <section className="vl-showcase" aria-labelledby="vl-company-projects">
+            <div className="vl-showcase-head">
+              <div className="vl-showcase-heading">
+                <h2 id="vl-company-projects">Builder projects on VIBR</h2>
+                <p>Recent public work shared by the VIBR community.</p>
+              </div>
+              <span className="vl-showcase-count">{projectsLoaded?projects.length+" listed":"Loading listings"}</span>
+            </div>
+            <div className="vl-showcase-grid" aria-live="polite">
+              {projects.slice(0,4).map(project=><ProjectCard key={project.id} project={project}/>)}
+              {projectsLoaded&&Array.from({length:Math.max(0,4-projects.length)},(_,index)=>(
+                <div className="vl-project-empty" key={"empty-"+index}>
+                  <span>MORE BUILDER WORK</span>
+                  <strong>{index===0?"New project submissions":index===1?"New products and tools":"More builders to discover"}</strong>
+                  <p>Public projects will appear here as builders share their work.</p>
+                </div>
+              ))}
+              {!projectsLoaded&&projects.length===0&&(
+                <div className="vl-project-empty">
+                  <span>VIBR NETWORK</span><strong>Loading public projects</strong><p>Fetching the latest public builder listings.</p>
+                </div>
+              )}
+            </div>
+            <div className="vl-showcase-footer">
+              <span>Project previews are public builder submissions, not verified hiring outcomes.</span>
+              <button type="button" onClick={()=>navigate("landing")}>Explore VIBR →</button>
+            </div>
+          </section>
+        </section>
+
+        <section className="vl-login-card" aria-labelledby="vl-company-login-title">
+          <span className="vl-login-kicker"><i/> Company access</span>
+          <h2 id="vl-company-login-title" className="vl-login-title">Welcome back.</h2>
+          <p className="vl-login-subtitle">Sign in to manage your company profile, opportunities and team connections.</p>
+          <div className="vl-login-fields">
+            {err&&<div className="vl-login-error" role="alert">{err}</div>}
+            <div className="vl-field">
+              <label htmlFor="vl-company-email">Work email</label>
+              <input id="vl-company-email" className="vl-input" type="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@company.com" autoComplete="username" onKeyDown={event=>event.key==="Enter"&&login()}/>
+            </div>
+            <div className="vl-field">
+              <label htmlFor="vl-company-password">Password</label>
+              <div className="vl-input-wrap">
+                <input id="vl-company-password" className="vl-input has-toggle" type={showPassword?"text":"password"} value={password} onChange={event=>setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" onKeyDown={event=>event.key==="Enter"&&login()}/>
+                <button type="button" className="vl-password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?"Hide password":"Show password"}><EyeIcon visible={showPassword}/></button>
+              </div>
+            </div>
+            <button type="button" className="vl-login-button" onClick={login} disabled={loading}>
+              {loading?<><span className="vl-spinner"/> Signing in…</>:<>Sign in <span aria-hidden="true">→</span></>}
+            </button>
+          </div>
+          <div className="vl-login-links">
+            <div>New to VIBR? <button type="button" onClick={()=>navigate("company-signup")}>Create a company profile</button></div>
+            <button type="button" className="vl-forgot" onClick={()=>navigate("forgot-password")}>Forgot password?</button>
+          </div>
+          <div className="vl-login-note">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 2.5 23 6v7.4c0 6.4-4 10.2-9 12.1-5-1.9-9-5.7-9-12.1V6l9-3.5Z"/><path d="m9.5 14 3 3 6-6"/></svg>
+            <span>Company accounts can sign in here to manage their VIBR company workspace.</span>
+          </div>
+        </section>
+      </main>
+      <footer className="vl-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vl-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>
     </div>
   );
 }
+
+
 const INV_FOCUS=["Fintech","EdTech","HealthTech","AgriTech","CleanTech","AI/ML","Web3","E-Commerce","Developer Tools","SaaS","Consumer Apps","DeepTech"];
 const INV_STAGES=["Pre-seed","Seed","Series A","Series B+","Any stage"];
 const INV_TYPES=["Angel Investor","Venture Capital","Corporate VC","Family Office","Accelerator / Incubator","Impact Fund","Syndicate Lead"];
@@ -1951,55 +2071,169 @@ function InvestorSignupPage({navigate,onAuth}){
 
 function InvestorLoginPage({navigate,onAuth}){
   const [loading,setLoading]=useState(false);
-  const inp={width:"100%",padding:"11px 13px",background:"var(--s2)",border:"2px solid var(--border)",color:"var(--text)",fontSize:13,outline:"none",fontFamily:"var(--fb)",transition:"border-color .2s",borderRadius:0};
   const [err,setErr]=useState("");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
+  const [showPassword,setShowPassword]=useState(false);
+  const [projects,setProjects]=useState([]);
+  const [projectsLoaded,setProjectsLoaded]=useState(false);
+
+  useEffect(()=>{
+    let active=true;
+    const loadProjects=async()=>{
+      try{
+        const {data,error}=await supabase
+          .from("posts")
+          .select("id,title,description,tags,open_source,open_collab,has_bounty,vote_count,created_at")
+          .order("created_at",{ascending:false})
+          .limit(4);
+        if(error) throw error;
+        const rows=Array.isArray(data)?data.filter(item=>String(item.title||"").trim()):[];
+        if(active) setProjects(rows);
+      }catch(e){
+        if(active) setProjects([]);
+      }finally{
+        if(active) setProjectsLoaded(true);
+      }
+    };
+    loadProjects();
+    return ()=>{active=false;};
+  },[]);
+
   const login=async()=>{
-    setErr(""); setLoading(true);
-    try {
-      await signIn({email,password});
+    setErr("");
+    if(!email.trim()||!password){setErr("Enter your work email and password to continue.");return;}
+    setLoading(true);
+    try{
+      await signIn({email:email.trim(),password});
       if(onAuth) onAuth();
-    } catch(e){ setErr(e.message||"Login failed."); }
-    finally { setLoading(false); }
+    }catch(e){setErr(e.message||"Login failed. Check your details and try again.");}
+    finally{setLoading(false);}
   };
-  return (
-    <div className="vibr-auth-grid" style={{minHeight:"100vh",display:"grid",gridTemplateColumns:"1fr 1fr"}}>
-      <div className="vibr-auth-panel" style={{background:"#0A0A0A",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:"48px 46px",position:"relative",overflow:"hidden"}}>
-        <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:"linear-gradient(90deg,transparent,var(--gold),transparent)"}}/>
-        <div style={{cursor:"pointer"}} onClick={()=>navigate("landing")}><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:4,display:"flex",alignItems:"center"}}><span style={{color:"var(--white)"}}>V</span><span style={{color:"var(--red)"}}>I</span><span style={{color:"var(--white)"}}>B</span><span style={{color:"var(--gold)"}}>R</span><span style={{width:5,height:5,background:"var(--gr2)",borderRadius:"50%",marginLeft:2,marginBottom:2,display:"inline-block"}}/></div></div>
-        <div>
-          <div style={{fontFamily:"var(--fd)",fontSize:52,lineHeight:.9,color:"var(--white)",marginBottom:18,letterSpacing:-1}}>AFRICA'S<br/><span style={{color:"var(--gold)"}}>DEAL FLOW</span><br/>STARTS<br/>HERE.</div>
-          <p style={{color:"#666",fontSize:13,lineHeight:1.8,maxWidth:300,marginBottom:20}}>12,000+ vetted African builders. Filter by sector, stage, and rank. Find your next investment before anyone else.</p>
-          <div style={{display:"flex",flexDirection:"column",gap:9}}>{[["Ventures Platform","Invested in 3 VIBR builders in Q1 2025"],["Google Africa","Hired 12 engineers discovered on VIBR"],["Partech Africa","Found 2 portfolio companies through deal flow"]].map(([n,t])=><div key={n} style={{display:"flex",gap:9,alignItems:"flex-start"}}><span style={{color:"var(--gold)",fontSize:11,marginTop:2}}>✦</span><div><div style={{color:"var(--gold)",fontWeight:700,fontSize:12}}>{n}</div><div style={{color:"#555",fontSize:12,lineHeight:1.5}}>{t}</div></div></div>)}</div>
-        </div>
-        <div style={{fontFamily:"var(--fm)",fontSize:8,color:"var(--muted2)",letterSpacing:2}}>INVESTOR ACCESS · VERIFIED ACCOUNTS ONLY</div>
-      </div>
-      <div style={{background:"var(--surface)",display:"flex",alignItems:"center",justifyContent:"center",padding:"48px 46px"}}>
-        <div style={{width:"100%",maxWidth:370}}>
-          <button onClick={()=>navigate("account-login")} style={{background:"transparent",border:"none",color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,cursor:"pointer",marginBottom:28,display:"flex",alignItems:"center",gap:6}} onMouseEnter={e=>e.target.style.color="var(--text)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>← All account types</button>
-          <div style={{marginBottom:26}}>
-            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}><span style={{fontSize:20}}>💼</span><div style={{fontFamily:"var(--fd)",fontSize:34,letterSpacing:2,lineHeight:1,color:"var(--gold)"}}>INVESTOR<br/>LOGIN</div></div>
-            <div style={{color:"var(--muted)",fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,marginTop:4}}>VERIFIED ACCOUNTS ONLY</div>
-          </div>
-          <div style={{display:"flex",flexDirection:"column",gap:14}}>
-            {err&&<div style={{background:"rgba(209,43,43,.1)",border:"1px solid var(--red)",padding:"9px 12px",fontFamily:"var(--fm)",fontSize:10,color:"var(--r2)",letterSpacing:.5,marginBottom:4,lineHeight:1.5}}>{err}</div>}
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Email</div><input value={email} onChange={e=>setEmail(e.target.value)} type="email" placeholder="you@fund.com" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <div><div style={{fontFamily:"var(--fm)",fontSize:9,letterSpacing:2,color:"var(--muted)",marginBottom:5,textTransform:"uppercase"}}>Password</div><input value={password} onChange={e=>setPassword(e.target.value)} type="password" placeholder="••••••••" aria-label="Password" style={inp} onFocus={e=>e.target.style.borderColor="var(--gold)"} onBlur={e=>e.target.style.borderColor="var(--border)"} onKeyDown={e=>e.key==="Enter"&&login()}/></div>
-            <style>{`@keyframes spin{to{transform:rotate(360deg);}}`}</style>
-            <button onClick={login} disabled={loading} style={{width:"100%",background:loading?"var(--s2)":"var(--gold)",color:loading?"var(--muted)":"#000",border:`2px solid ${loading?"var(--border)":"var(--gold)"}`,padding:"12px",fontFamily:"var(--fd)",fontSize:17,letterSpacing:3,cursor:loading?"not-allowed":"pointer",transition:"all .3s",display:"flex",alignItems:"center",justifyContent:"center",gap:10,marginTop:4}}>{loading?<><div style={{width:14,height:14,border:"2px solid var(--gold)",borderTopColor:"transparent",borderRadius:"50%",animation:"spin 1s linear infinite"}}/> LOGGING IN...</>:"LOG IN →"}</button>
-            <div style={{textAlign:"center",color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)"}}>Not verified? <span onClick={()=>navigate("investor-signup")} style={{color:"var(--gold)",cursor:"pointer",textDecoration:"underline"}}>Apply for investor access</span></div>
-            <div style={{textAlign:"center"}}><span onClick={()=>navigate("forgot-password")} style={{color:"var(--muted)",fontSize:11,fontFamily:"var(--fm)",cursor:"pointer",textDecoration:"underline",transition:"color .2s"}} onMouseEnter={e=>e.target.style.color="var(--gold)"} onMouseLeave={e=>e.target.style.color="var(--muted)"}>Forgot password?</span></div>
-          </div>
-          <div style={{marginTop:18,padding:12,background:"rgba(240,165,0,.05)",border:"1px solid rgba(240,165,0,.2)"}}>
-            <div style={{fontFamily:"var(--fm)",fontSize:8,color:"var(--gold)",letterSpacing:2,marginBottom:4}}>⚠ RESTRICTED ACCESS</div>
-            <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",lineHeight:1.7}}>Investor accounts require verification. Unverified access attempts are logged.</div>
+
+  const ProjectCard=({project})=>{
+    const title=String(project.title||"VIBR project").trim();
+    const initials=title.split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0]).join("").toUpperCase();
+    const tags=Array.isArray(project.tags)?project.tags.filter(Boolean).slice(0,2):[];
+    const badges=[...tags];
+    if(project.open_collab) badges.push("Open to collab");
+    if(project.has_bounty) badges.push("Bounty");
+    if(project.open_source) badges.push("Open source");
+    return(
+      <article className="vl-project-card">
+        <div className="vl-project-mark">{initials||"PR"}</div>
+        <div className="vl-project-info">
+          <strong title={title}>{title}</strong>
+          <p>{project.description||"A project shared by a VIBR builder."}</p>
+          <div className="vl-project-tags">
+            {(badges.length?badges.slice(0,3):["Builder project"]).map((tag,index)=><span key={tag+index}>{tag}</span>)}
           </div>
         </div>
-      </div>
+      </article>
+    );
+  };
+
+  const EyeIcon=({visible})=>(
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {visible?<><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.6 4.2 9.5 7-.3 1-1.1 2.1-2.2 3.2M6.2 6.3C3.9 7.8 2.7 10 2.5 12c.6 2.1 3.9 7 9.5 7 1 0 2-.2 2.9-.5"/></>:<><path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/></>}
+    </svg>
+  );
+
+  return(
+    <div className="vibr-login-page" style={{"--vl-accent":"#1457ff","--vl-soft":"#edf3ff"}}>
+      <header className="vl-header">
+        <button type="button" className="vl-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vl-wordmark">VIBR<i/></span>
+          <span className="vl-brand-divider" aria-hidden="true"/>
+          <span className="vl-brand-tagline">The African Builders Network</span>
+        </button>
+        <div className="vl-header-right">
+          <button type="button" className="vl-explore" onClick={()=>navigate("landing")}>Explore VIBR</button>
+          <span>Need access?</span>
+          <button type="button" onClick={()=>navigate("investor-signup")}>Apply as an investor</button>
+        </div>
+      </header>
+
+      <main className="vl-main">
+        <section className="vl-left" aria-labelledby="vl-investor-hero">
+          <svg className="vl-map-mark" viewBox="0 0 260 280" aria-hidden="true">
+            <defs><pattern id="vl-investor-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#1457ff"/></pattern></defs>
+            <path fill="url(#vl-investor-dots)" d="M72 8 104 4 123 11 145 10 164 21 182 22 196 37 217 46 219 64 241 75 236 94 250 108 235 123 241 141 220 153 212 172 193 181 181 205 166 226 150 254 133 272 120 252 113 229 99 207 86 187 73 165 61 143 48 120 41 96 35 78 42 56 39 37 54 22Z"/>
+          </svg>
+          <span className="vl-kicker">VIBR INVESTOR NETWORK <i className="vl-kicker-dot"/></span>
+          <h1 id="vl-investor-hero" className="vl-hero-title">See what Africa is <span>building next.</span></h1>
+          <p className="vl-hero-copy">A curated view of emerging projects, products and teams shared by builders across the continent.</p>
+          <div className="vl-blue-rule" aria-hidden="true"/>
+
+          <section className="vl-showcase" aria-labelledby="vl-investor-dealflow">
+            <div className="vl-showcase-head">
+              <div className="vl-showcase-heading">
+                <h2 id="vl-investor-dealflow">Deal flow preview</h2>
+                <p>Recent public projects from the VIBR builder network.</p>
+              </div>
+              <span className="vl-showcase-count">{projectsLoaded?projects.length+" listed":"Loading listings"}</span>
+            </div>
+            <div className="vl-showcase-grid" aria-live="polite">
+              {projects.slice(0,4).map(project=><ProjectCard key={project.id} project={project}/>)}
+              {projectsLoaded&&Array.from({length:Math.max(0,4-projects.length)},(_,index)=>(
+                <div className="vl-project-empty" key={"empty-"+index}>
+                  <span>MORE DEAL FLOW</span>
+                  <strong>{index===0?"New founder projects":index===1?"New products":"More teams to discover"}</strong>
+                  <p>New public listings will appear here as builders share their work.</p>
+                </div>
+              ))}
+              {!projectsLoaded&&projects.length===0&&(
+                <div className="vl-project-empty">
+                  <span>VIBR NETWORK</span><strong>Loading public projects</strong><p>Fetching the latest public builder listings.</p>
+                </div>
+              )}
+            </div>
+            <div className="vl-showcase-footer">
+              <span>Project previews are builder submissions. A listing does not imply an investment or funding commitment.</span>
+              <button type="button" onClick={()=>navigate("landing")}>Explore VIBR →</button>
+            </div>
+          </section>
+        </section>
+
+        <section className="vl-login-card" aria-labelledby="vl-investor-login-title">
+          <span className="vl-login-kicker"><i/> Investor access</span>
+          <h2 id="vl-investor-login-title" className="vl-login-title">Welcome back.</h2>
+          <p className="vl-login-subtitle">Sign in to continue to your investor workspace.</p>
+          <div className="vl-login-fields">
+            {err&&<div className="vl-login-error" role="alert">{err}</div>}
+            <div className="vl-field">
+              <label htmlFor="vl-investor-email">Work email</label>
+              <input id="vl-investor-email" className="vl-input" type="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@fund.com" autoComplete="username" onKeyDown={event=>event.key==="Enter"&&login()}/>
+            </div>
+            <div className="vl-field">
+              <label htmlFor="vl-investor-password">Password</label>
+              <div className="vl-input-wrap">
+                <input id="vl-investor-password" className="vl-input has-toggle" type={showPassword?"text":"password"} value={password} onChange={event=>setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" onKeyDown={event=>event.key==="Enter"&&login()}/>
+                <button type="button" className="vl-password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?"Hide password":"Show password"}><EyeIcon visible={showPassword}/></button>
+              </div>
+            </div>
+            <button type="button" className="vl-login-button" onClick={login} disabled={loading}>
+              {loading?<><span className="vl-spinner"/> Signing in…</>:<>Sign in <span aria-hidden="true">→</span></>}
+            </button>
+          </div>
+          <div className="vl-login-links">
+            <div>New to VIBR? <button type="button" onClick={()=>navigate("investor-signup")}>Apply for investor access</button></div>
+            <button type="button" className="vl-forgot" onClick={()=>navigate("forgot-password")}>Forgot password?</button>
+          </div>
+          <div className="vl-login-note">
+            <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 2.5 23 6v7.4c0 6.4-4 10.2-9 12.1-5-1.9-9-5.7-9-12.1V6l9-3.5Z"/><path d="m9.5 14 3 3 6-6"/></svg>
+            <span>Investor sign-in is for registered VIBR investor accounts. New investors can apply for access first.</span>
+          </div>
+        </section>
+      </main>
+      <footer className="vl-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vl-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>
     </div>
   );
 }
+
 
 // ── INVESTOR DASHBOARD ─────────────────────────────────────────────────────────
 const INV_DEAL_FLOW=[
