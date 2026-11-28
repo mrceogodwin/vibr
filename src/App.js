@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import * as tus from "tus-js-client";
 import LandingPage from "./HomePage";
 import "./BuilderSignup.css";
+import "./AccountType.css";
 
 // ── SUPABASE CLIENT ──────────────────────────────────────────────────────────
 // Install: npm install @supabase/supabase-js
@@ -863,42 +864,101 @@ const AppShell = ({navigate,activePage,children,returnTo,userRole})=>{
 
 function AccountTypePage({mode="signup",navigate}){
   const [hov,setHov]=useState(null);
-  const types=[
-    {id:"builder",icon:"🔥",title:"Builder",sub:"Vibe Coder",desc:"Drop projects, find collabs, earn bounties, and get seen by investors worldwide.",color:"var(--red)",dim:"rgba(209,43,43,.08)",border:"rgba(209,43,43,.4)",badge:"OPEN"},
-    {id:"investor",icon:"💼",title:"Investor",sub:"Capital & Deals",desc:"Discover Africa's best early-stage builders. Post bounties, find talent, make deals.",color:"var(--gold)",dim:"rgba(240,165,0,.08)",border:"rgba(240,165,0,.4)",badge:"VERIFIED"},
-    {id:"company",icon:"🏢",title:"Company",sub:"Hire & Partner",desc:"Post bounties, scout engineers, sponsor hackathons, and build your African tech team.",color:"var(--gr2)",dim:"rgba(34,160,80,.08)",border:"rgba(34,160,80,.4)",badge:"OPEN"},
+  const isSignup=mode==="signup";
+  const roles=[
+    {
+      id:"builder",
+      eyebrow:"CREATE & COLLABORATE",
+      title:"BUILDER",
+      description:"Share your projects, find collaborators, earn through opportunities and grow your visibility.",
+      action:isSignup?"Continue as a Builder":"Log in as a Builder",
+      icon:<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 15-17 17 17 17M43 15l17 17-17 17M38 8 26 56"/></svg>
+    },
+    {
+      id:"investor",
+      eyebrow:"DISCOVER & BACK",
+      title:"INVESTOR",
+      description:"Meet emerging African talent, explore promising projects and connect with the next generation of founders.",
+      action:isSignup?"Continue as an Investor":"Log in as an Investor",
+      icon:<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m32 5 26 14-26 14L6 19 32 5Z"/><path d="m6 31 26 14 26-14M6 43l26 14 26-14"/></svg>
+    },
+    {
+      id:"company",
+      eyebrow:"HIRE & PARTNER",
+      title:"COMPANY",
+      description:"Find skilled builders, publish opportunities and bring ambitious ideas to life with the right team.",
+      action:isSignup?"Continue as a Company":"Log in as a Company",
+      icon:<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 57V29h13v28M20 57V8h25v49M45 57V20h12v37M3 57h58"/><path d="M28 17h4M37 17h1M28 27h4M37 27h1M28 37h4M37 37h1M28 47h4M37 47h1"/></svg>
+    }
   ];
+  const go=(id)=>navigate(isSignup?id+"-signup":id==="builder"?"builder-login":id+"-login");
   return (
-    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"40px 20px",position:"relative",overflow:"hidden"}}>
-      <div style={{position:"absolute",inset:0,backgroundImage:"linear-gradient(rgba(240,165,0,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(240,165,0,.02) 1px,transparent 1px)",backgroundSize:"48px 48px",pointerEvents:"none"}}/>
-      <div className="fu" style={{marginBottom:36,textAlign:"center"}}>
-        <div onClick={()=>navigate("landing")} style={{cursor:"pointer",display:"inline-block",marginBottom:10}}>
-          <div style={{fontFamily:"var(--fd)",fontSize:36,letterSpacing:4,display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{color:"var(--white)"}}>V</span><span style={{color:"var(--red)"}}>I</span><span style={{color:"var(--white)"}}>B</span><span style={{color:"var(--gold)"}}>R</span><span style={{width:5,height:5,background:"var(--gr2)",borderRadius:"50%",marginLeft:2,marginBottom:2,display:"inline-block"}}/></div>
+    <div className="vibr-account-choice">
+      <header className="vac-header">
+        <button type="button" className="vac-brand" onClick={()=>navigate("landing")} aria-label="VIBR home">
+          <span className="vac-brand-word">VIBR<span className="vac-brand-dot"/></span>
+          <span className="vac-brand-divider" aria-hidden="true"/>
+          <span className="vac-brand-tagline">The African Builders Network</span>
+        </button>
+        <div className="vac-header-side">
+          <span>{isSignup?"Already a member?":"New to VIBR?"}</span>
+          <button type="button" className="vac-header-link" onClick={()=>navigate(isSignup?"account-login":"account-signup")}>
+            {isSignup?"Sign in":"Join VIBR"}
+          </button>
         </div>
-        <div style={{fontFamily:"var(--fd)",fontSize:"clamp(26px,5vw,44px)",letterSpacing:2,lineHeight:1,marginBottom:7}}>{mode==="signup"?"JOIN AS...":"WELCOME BACK"}</div>
-        <div style={{fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:3}}>{mode==="signup"?"SELECT YOUR ACCOUNT TYPE TO GET STARTED":"SELECT YOUR ACCOUNT TYPE TO LOG IN"}</div>
-      </div>
-      <div className="vibr-grid-3" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14,maxWidth:820,width:"100%"}}>
-        {types.map((t,i)=>(
-          <div key={t.id} className="fu" style={{animationDelay:`${.08+i*.08}s`,cursor:"pointer",position:"relative"}}
-            onClick={()=>navigate(mode==="signup"?`${t.id}-signup`:t.id==="investor"?"investor-login":t.id==="company"?"company-login":`${t.id}-login`)}
-            onMouseEnter={()=>setHov(t.id)} onMouseLeave={()=>setHov(null)}>
-            <div style={{background:hov===t.id?t.dim:"var(--surface)",border:`2px solid ${hov===t.id?t.border:"var(--border)"}`,padding:"26px 22px",transition:"all .25s",transform:hov===t.id?"translateY(-5px)":"none",boxShadow:hov===t.id?`0 16px 40px ${t.color}22`:undefined}}>
-              <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:`linear-gradient(90deg,transparent,${t.color},transparent)`,opacity:hov===t.id?1:.2,transition:"opacity .25s"}}/>
-              <div style={{position:"absolute",top:12,right:12}}><span style={{padding:"2px 8px",fontFamily:"var(--fm)",fontSize:7,letterSpacing:2,border:`1px solid ${t.color}`,color:t.color,textTransform:"uppercase"}}>{t.badge}</span></div>
-              <div style={{fontSize:36,marginBottom:12,filter:hov===t.id?`drop-shadow(0 0 10px ${t.color})`:undefined,transition:"filter .25s"}}>{t.icon}</div>
-              <div style={{fontFamily:"var(--fd)",fontSize:24,letterSpacing:2,color:hov===t.id?t.color:"var(--text)",marginBottom:3,transition:"color .25s"}}>{t.title}</div>
-              <div style={{fontFamily:"var(--fm)",fontSize:8,color:t.color,letterSpacing:2,textTransform:"uppercase",marginBottom:12}}>{t.sub}</div>
-              <p style={{fontSize:13,color:"var(--muted)",lineHeight:1.7,marginBottom:16}}>{t.desc}</p>
-              <div style={{fontFamily:"var(--fm)",fontSize:8,color:hov===t.id?t.color:"var(--muted)",letterSpacing:2,transition:"color .25s"}}>{mode==="signup"?"CREATE ACCOUNT":"LOG IN"} →</div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="fu3" style={{marginTop:24,fontFamily:"var(--fm)",fontSize:9,color:"var(--muted)",letterSpacing:1}}>
-        {mode==="signup"?"Already have an account? ":"New to VIBR? "}
-        <span onClick={()=>navigate(mode==="signup"?"account-login":"account-signup")} style={{color:"var(--gold)",cursor:"pointer",textDecoration:"underline"}}>{mode==="signup"?"Log in":"Sign up"}</span>
-      </div>
+      </header>
+
+      <main className="vac-main">
+        <div className="vac-soft-shape vac-soft-shape-left" aria-hidden="true"/>
+        <div className="vac-soft-shape vac-soft-shape-right" aria-hidden="true"/>
+        <svg className="vac-africa-map" viewBox="0 0 260 280" aria-hidden="true">
+          <defs>
+            <pattern id="vac-africa-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r="2" fill="#1457ff"/>
+            </pattern>
+          </defs>
+          <path d="M72 8 104 4 123 11 145 10 164 21 182 22 196 37 217 46 219 64 241 75 236 94 250 108 235 123 241 141 220 153 212 172 193 181 181 205 166 226 150 254 133 272 120 252 113 229 99 207 86 187 73 165 61 143 48 120 41 96 35 78 42 56 39 37 54 22Z"/>
+          <path d="M234 168 244 160 251 170 247 184 237 189Z"/>
+        </svg>
+
+        <section className="vac-intro" aria-labelledby="vac-title">
+          <span className="vac-kicker">{isSignup?"WELCOME TO VIBR":"WELCOME BACK"}</span>
+          <h1 id="vac-title" className="vac-title">
+            {isSignup?<>Choose how you’ll use <span>VIBR</span></>:<>Choose your account type for <span>VIBR</span></>}
+          </h1>
+          <p className="vac-subtitle">One network. Different ways to build, connect and grow.</p>
+          <div className="vac-title-rule" aria-hidden="true"/>
+        </section>
+
+        <section className="vac-role-grid" aria-label={isSignup?"Choose your account type":"Choose your sign-in account type"}>
+          {roles.map((role)=>(
+            <article key={role.id} className={"vac-role-card"+(hov===role.id?" is-active":"")} onMouseEnter={()=>setHov(role.id)} onMouseLeave={()=>setHov(null)}>
+              <div className="vac-role-top">
+                <span className="vac-role-icon">{role.icon}</span>
+                <span className="vac-role-heading">
+                  <span className="vac-role-eyebrow">{role.eyebrow}</span>
+                  <span className="vac-role-accent" aria-hidden="true"/>
+                  <span className="vac-role-name">{role.title}</span>
+                </span>
+              </div>
+              <p className="vac-role-desc">{role.description}</p>
+              <button type="button" className="vac-role-action" onClick={()=>go(role.id)}>
+                {role.action}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+              </button>
+            </article>
+          ))}
+        </section>
+
+        <p className="vac-helper">
+          {isSignup?"You can complete your profile and preferences next.":"Choose the account type you used when you joined VIBR."}
+        </p>
+      </main>
+
+      <footer className="vac-footer">
+        <span>© {new Date().getFullYear()} VIBR</span>
+        <span className="vac-footer-motto">BUILD <b>·</b> COLLABORATE <b>·</b> GROW</span>
+      </footer>
     </div>
   );
 }
