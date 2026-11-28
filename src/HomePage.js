@@ -160,7 +160,7 @@ function normalizeTags(tags) {
 
 function toHomePost(post, index) {
   if (!post || typeof post !== "object") return null;
-  const profile = post.profiles || post.profile || {};
+  const profile = post.profiles || post.profile || post.author || {};
   const title = String(post.title || "").trim();
   const description = String(post.description || "").trim();
   const fullName = String(profile.full_name || profile.username || "VIBR builder").trim();
@@ -695,7 +695,7 @@ function NewsSection({ navigate }) {
   );
 }
 
-export default function LandingPage({ navigate, getPosts, getHomepageStats, getHomepageOpportunities, getLeaderboard }) {
+export default function LandingPage({ navigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [searchHint, setSearchHint] = useState("");
@@ -763,39 +763,26 @@ export default function LandingPage({ navigate, getPosts, getHomepageStats, getH
 
   useEffect(() => {
     let active = true;
-    if (typeof getPosts !== "function") {
-      setLoadingPosts(false);
-      return undefined;
-    }
-    getPosts({ limit: 30, offset: 0 })
-      .then((rows) => {
+    fetch("/api/homepage")
+      .then(response => response.ok ? response.json() : Promise.reject(new Error("Homepage data could not be loaded")))
+      .then(payload => {
         if (!active) return;
-        const list = Array.isArray(rows) ? rows.map(toHomePost).filter(Boolean) : [];
-        setPosts(list);
+        setHomepageStats(payload.stats || null);
+        setHomepageOpportunities(Array.isArray(payload.opportunities) ? payload.opportunities : []);
+        setSpotlightBuilders(Array.isArray(payload.builders) ? payload.builders : []);
+        setPosts(Array.isArray(payload.projects) ? payload.projects.map(toHomePost).filter(Boolean) : []);
       })
       .catch(() => {
-        if (active) setPosts([]);
+        if (active) {
+          setHomepageStats(null);
+          setHomepageOpportunities([]);
+          setSpotlightBuilders([]);
+          setPosts([]);
+        }
       })
-      .finally(() => {
-        if (active) setLoadingPosts(false);
-      });
+      .finally(() => { if (active) setLoadingPosts(false); });
     return () => { active = false; };
-  }, [getPosts]);
-
-  useEffect(() => {
-    let active = true;
-    Promise.allSettled([
-      typeof getHomepageStats === "function" ? getHomepageStats() : Promise.resolve(null),
-      typeof getHomepageOpportunities === "function" ? getHomepageOpportunities() : Promise.resolve([]),
-      typeof getLeaderboard === "function" ? getLeaderboard(30) : Promise.resolve([])
-    ]).then(results => {
-      if (!active) return;
-      if (results[0].status === "fulfilled") setHomepageStats(results[0].value);
-      if (results[1].status === "fulfilled") setHomepageOpportunities(results[1].value || []);
-      if (results[2].status === "fulfilled") setSpotlightBuilders(results[2].value || []);
-    });
-    return () => { active = false; };
-  }, [getHomepageStats, getHomepageOpportunities, getLeaderboard]);
+  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
