@@ -340,7 +340,7 @@ function NewsSection({ navigate }) {
             <span className="vh-news-feature-meta"><i>{articles[0].category || "VIBR NEWS"}</i><b>{formatNewsDate(articles[0].published_at)}</b></span>
             <span className="vh-news-feature-title">{articles[0].title}</span>
             <span className="vh-news-feature-summary">{articles[0].summary || "Read the latest development and what it could mean for builders across the ecosystem."}</span>
-            <span className="vh-news-feature-source">{articles[0].source_name || "Source"} <span>·</span> Read original <Icon name="arrow" size={15} /></span>
+            <span className="vh-news-feature-source">{articles[0].source_name || "Source"} <span>·</span> {articles[0].origin_type === "vibr" ? "Read update" : "Read original"} <Icon name="arrow" size={15} /></span>
           </a>
           <div className="vh-news-side">
             {articles.slice(1, 6).map((article) => (
