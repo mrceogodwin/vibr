@@ -318,6 +318,9 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed." });
   } catch (error) {
+    if (error?.code === "42P01" || /news_(articles|settings)/i.test(error?.message || "")) {
+      return res.status(503).json({ error: "News Engine database setup is pending. Apply supabase/migrations/202611280001_vibr_news_engine.sql first." });
+    }
     jsonError(res, error);
   }
 };
