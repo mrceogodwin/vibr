@@ -92,7 +92,7 @@ module.exports = async function handler(req, res) {
 
     const countryCounts = {};
     (countryRows.data || []).forEach(row => {
-      const country = String(row.country || "").replace(/\\s*[\\u{1F1E6}-\\u{1F1FF}]{2}\\s*/gu, "").trim() || "Not specified";
+      const country = String(row.country || "").replace(/\s*[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, "").trim() || "Not specified";
       countryCounts[country] = (countryCounts[country] || 0) + 1;
     });
     const discoverCountries = Object.entries(countryCounts)
@@ -100,14 +100,14 @@ module.exports = async function handler(req, res) {
       .sort((a, b) => b.count - a.count);
 
     const sectorAliases = [
-      { name: "AI & Data", pattern: /\\b(ai|artificial intelligence|machine learning|data science|ml)\\b/i },
-      { name: "FinTech", pattern: /\\b(fintech|payments?|banking|finance|crypto)\\b/i },
-      { name: "HealthTech", pattern: /\\b(health|medical|clinic|healthtech)\\b/i },
-      { name: "EdTech", pattern: /\\b(edtech|education|learning|school)\\b/i },
-      { name: "ClimateTech", pattern: /\\b(climate|energy|clean ?tech|agri|agriculture)\\b/i },
-      { name: "Marketplace", pattern: /\\b(marketplace|commerce|e-?commerce)\\b/i },
-      { name: "SaaS", pattern: /\\b(saas|subscription|software as a service)\\b/i },
-      { name: "Software & Web", pattern: /\\b(react|next\\.?js|javascript|typescript|software|web|api|developer tools?)\\b/i }
+      { name: "AI & Data", pattern: /\b(ai|artificial intelligence|machine learning|data science|ml)\b/i },
+      { name: "FinTech", pattern: /\b(fintech|payments?|banking|finance|crypto)\b/i },
+      { name: "HealthTech", pattern: /\b(health|medical|clinic|healthtech)\b/i },
+      { name: "EdTech", pattern: /\b(edtech|education|learning|school)\b/i },
+      { name: "ClimateTech", pattern: /\b(climate|energy|clean ?tech|agri|agriculture)\b/i },
+      { name: "Marketplace", pattern: /\b(marketplace|commerce|e-?commerce)\b/i },
+      { name: "SaaS", pattern: /\b(saas|subscription|software as a service)\b/i },
+      { name: "Software & Web", pattern: /\b(react|next\.?js|javascript|typescript|software|web|api|developer tools?)\b/i }
     ];
     const sectorCounts = {};
     (taggedProjects || []).forEach(project => {
