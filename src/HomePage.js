@@ -449,9 +449,9 @@ function sectorFor(tag) {
 function buildActivity(posts) {
   const now=Date.now();
   const buckets=Array.from({length:5},(_,index)=>({
-    label:["4w ago","3w ago","2w ago","Last week","This week"][index],
-    start:now-(5-index)*7*86400000,
-    end:now-(4-index)*7*86400000,
+    label:["24–30d","18–24d","12–18d","6–12d","This week"][index],
+    start:now-(5-index)*6*86400000,
+    end:now-(4-index)*6*86400000,
     count:0
   }));
   posts.forEach(post=>{
@@ -465,14 +465,12 @@ function buildActivity(posts) {
 function TrendsDashboard({ posts, builders }) {
   const sectorColors=["#245BEB","#63B1D9","#BD86F5","#27B7AC","#F3B348","#AAB8CC"];
   const sectorCounts=posts.reduce((acc,post)=>{
-    (post.tags.length?post.tags:["Others"]).forEach(tag=>{
-      const sector=sectorFor(tag);
-      acc[sector]=(acc[sector]||0)+1;
-    });
+    const sectors=new Set((post.tags.length?post.tags:["Others"]).map(sectorFor));
+    sectors.forEach(sector=>{ acc[sector]=(acc[sector]||0)+1; });
     return acc;
   },{});
   const sectorRows=Object.entries(sectorCounts).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  const sectorTotal=sectorRows.reduce((sum,item)=>sum+item[1],0);
+  const sectorTotal=posts.length;
   let cursor=0;
   const gradientStops=sectorRows.map((item,index)=>{
     const start=sectorTotal?cursor/sectorTotal*100:0;
