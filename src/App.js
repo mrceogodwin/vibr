@@ -4988,7 +4988,7 @@ function AdminNewsPanel({session}){
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
 
-  const request=async(path,options={})=>{
+  const request=useCallback(async(path,options={})=>{
     const response=await fetch(path,{
       ...options,
       headers:{
@@ -5000,7 +5000,7 @@ function AdminNewsPanel({session}){
     const payload=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(payload.error||"The News Engine request failed.");
     return payload;
-  };
+  },[token]);
 
   const refresh=useCallback(async()=>{
     if(!token){setLoading(false);setError("A signed-in session is required.");return;}
@@ -5014,7 +5014,7 @@ function AdminNewsPanel({session}){
     }finally{
       setLoading(false);
     }
-  },[token]);
+  },[request,token]);
 
   useEffect(()=>{refresh();},[refresh]);
 
