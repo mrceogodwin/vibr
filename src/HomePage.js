@@ -277,7 +277,8 @@ export default function LandingPage({ navigate, getPosts }) {
 
   const submitSearch = (event) => {
     event.preventDefault();
-    go("feed");
+    const latest = document.getElementById("vh-latest-title");
+    if (latest) latest.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   const focusSearch = () => {
@@ -349,8 +350,8 @@ export default function LandingPage({ navigate, getPosts }) {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search people, projects, skills or opportunities..."
-                aria-label="Search people, projects, skills or opportunities"
+                placeholder="Filter recent projects and conversations..."
+                aria-label="Filter recent projects and conversations"
               />
               <button type="submit">Search <Icon name="arrow" size={15} /></button>
             </form>
