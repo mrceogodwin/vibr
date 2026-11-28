@@ -1,0 +1,380 @@
+/* VIBR white account-type selector */
+.vibr-account-choice {
+  --vac-ink: #101828;
+  --vac-muted: #4b5870;
+  --vac-blue: #1457ff;
+  --vac-green: #1fbd72;
+  --vac-line: #dfe7f2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fff;
+  color: var(--vac-ink);
+  font-family: "Plus Jakarta Sans", "DM Sans", Arial, sans-serif;
+}
+.vibr-account-choice *,
+.vibr-account-choice *::before,
+.vibr-account-choice *::after { box-sizing: border-box; }
+.vibr-account-choice button { font: inherit; cursor: pointer; }
+.vibr-account-choice button:focus-visible {
+  outline: 3px solid rgba(20,87,255,.25);
+  outline-offset: 4px;
+}
+.vac-header {
+  min-height: 76px;
+  flex: 0 0 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 clamp(24px, 5.2vw, 88px);
+  border-bottom: 1px solid #e5ebf5;
+  background: rgba(255,255,255,.94);
+  position: relative;
+  z-index: 3;
+}
+.vac-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--vac-ink);
+}
+.vac-brand-word {
+  display: inline-flex;
+  align-items: baseline;
+  color: #111827;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.vac-brand-dot {
+  width: 9px;
+  height: 9px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--vac-blue);
+}
+.vac-brand-divider { width: 1.5px; height: 31px; background: #cad5e5; }
+.vac-brand-tagline {
+  color: #354158;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.vac-header-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #1d293d;
+  font-size: 14px;
+  font-weight: 600;
+}
+.vac-header-link {
+  min-height: 42px;
+  padding: 0 23px;
+  border: 1.5px solid var(--vac-blue);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--vac-blue);
+  font-size: 14px;
+  font-weight: 850;
+  transition: background .18s ease, color .18s ease;
+}
+.vac-header-link:hover { background: var(--vac-blue); color: #fff; }
+.vac-main {
+  width: min(1515px, calc(100% - 9.4vw));
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 43px 0 36px;
+}
+.vac-soft-shape {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .78;
+}
+.vac-soft-shape-left {
+  width: 430px;
+  height: 200px;
+  top: -25px;
+  left: -300px;
+  border-radius: 48% 52% 65% 35% / 52% 42% 58% 48%;
+  background: linear-gradient(135deg, #e7efff 5%, rgba(233,241,255,.15) 77%);
+  transform: rotate(-19deg);
+}
+.vac-soft-shape-right {
+  width: 410px;
+  height: 230px;
+  right: -330px;
+  top: 180px;
+  border-radius: 58% 42% 40% 60% / 52% 56% 44% 48%;
+  background: linear-gradient(135deg, rgba(232,240,255,.1), #eaf1ff);
+  transform: rotate(-24deg);
+}
+.vac-africa-map {
+  width: clamp(150px, 16vw, 250px);
+  height: auto;
+  position: absolute;
+  top: 18px;
+  right: 4.5%;
+  z-index: -1;
+  opacity: .95;
+  pointer-events: none;
+}
+.vac-africa-map path { fill: url(#vac-africa-dots); }
+.vac-intro {
+  width: 100%;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  margin: 0 auto 41px;
+}
+.vac-kicker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 0 29px;
+  border-radius: 999px;
+  background: #eaf1ff;
+  color: var(--vac-blue);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 4px;
+}
+.vac-title {
+  margin: 23px 0 8px;
+  color: #101828;
+  font-size: clamp(39px, 4.3vw, 69px);
+  font-weight: 900;
+  letter-spacing: -3.3px;
+  line-height: 1.08;
+}
+.vac-title span { color: var(--vac-blue); }
+.vac-subtitle {
+  margin: 0;
+  color: #4e5a70;
+  font-size: clamp(16px, 1.7vw, 25px);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.vac-title-rule {
+  width: 86px;
+  height: 4px;
+  margin: 25px auto 0;
+  border-radius: 99px;
+  background: var(--vac-blue);
+}
+.vac-role-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  position: relative;
+  z-index: 1;
+}
+.vac-role-card {
+  min-width: 0;
+  min-height: 375px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 35px 36px 29px;
+  border: 1.5px solid #dce5f2;
+  border-radius: 22px;
+  background: rgba(255,255,255,.95);
+  box-shadow: 0 7px 23px rgba(35,64,111,.045);
+  color: var(--vac-ink);
+  text-align: left;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.vac-role-card:hover {
+  transform: translateY(-5px);
+  border-color: #a9c5ff;
+  box-shadow: 0 17px 40px rgba(20,87,255,.10);
+}
+.vac-role-top {
+  min-height: 103px;
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+}
+.vac-role-icon {
+  width: 103px;
+  height: 98px;
+  flex: 0 0 103px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #edf3ff;
+  color: var(--vac-blue);
+}
+.vac-role-icon svg { width: 65px; height: 65px; }
+.vac-role-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 3px;
+}
+.vac-role-eyebrow {
+  color: var(--vac-blue);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.vac-role-accent {
+  width: 49px;
+  height: 4px;
+  border-radius: 9px;
+  background: var(--vac-green);
+}
+.vac-role-name {
+  margin: 0;
+  color: #101828;
+  font-size: clamp(25px, 2.25vw, 35px);
+  font-weight: 900;
+  letter-spacing: -.9px;
+  line-height: 1.05;
+}
+.vac-role-desc {
+  min-height: 91px;
+  margin: 22px 0 20px;
+  color: #253249;
+  font-size: clamp(14px, 1.23vw, 18px);
+  font-weight: 500;
+  line-height: 1.55;
+}
+.vac-role-action {
+  width: 100%;
+  min-height: 57px;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 0 14px;
+  border: 1.5px solid var(--vac-blue);
+  border-radius: 15px;
+  background: #fff;
+  color: var(--vac-blue);
+  font-size: 15px;
+  font-weight: 850;
+  white-space: nowrap;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.vac-role-card:first-child .vac-role-action {
+  background: var(--vac-blue);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(20,87,255,.15);
+}
+.vac-role-card:hover .vac-role-action,
+.vac-role-card:focus-visible .vac-role-action {
+  background: var(--vac-blue);
+  color: #fff;
+}
+.vac-role-action svg { width: 19px; height: 19px; }
+.vac-helper {
+  margin: 35px 0 0;
+  color: #4d596e;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+.vac-footer {
+  min-height: 69px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 clamp(24px, 5.2vw, 88px);
+  border-top: 1px solid #e1e8f3;
+  color: #424f64;
+  font-size: 12px;
+  font-weight: 850;
+  position: relative;
+  z-index: 2;
+}
+.vac-footer-motto { letter-spacing: 2px; }
+.vac-footer-motto b { padding: 0 9px; color: var(--vac-blue); }
+.vac-footer-mark {
+  width: 180px;
+  height: 105px;
+  position: absolute;
+  left: -75px;
+  bottom: 15px;
+  opacity: .62;
+  pointer-events: none;
+}
+@media (max-width: 1100px) {
+  .vac-main { width: calc(100% - 64px); padding-top: 35px; }
+  .vac-role-grid { gap: 14px; }
+  .vac-role-card { padding: 26px 23px 23px; min-height: 360px; }
+  .vac-role-top { gap: 16px; }
+  .vac-role-icon { width: 78px; height: 78px; flex-basis: 78px; border-radius: 16px; }
+  .vac-role-icon svg { width: 51px; height: 51px; }
+  .vac-role-eyebrow { font-size: 10px; letter-spacing: 1.3px; white-space: normal; }
+  .vac-role-name { font-size: 27px; }
+  .vac-role-desc { font-size: 14px; }
+  .vac-role-action { min-height: 51px; font-size: 13px; }
+}
+@media (max-width: 760px) {
+  .vac-header { min-height: 67px; flex-basis: 67px; padding: 0 20px; }
+  .vac-brand { gap: 13px; }
+  .vac-brand-word { font-size: 29px; }
+  .vac-brand-divider { height: 26px; }
+  .vac-brand-tagline { max-width: 145px; font-size: 8px; letter-spacing: .8px; line-height: 1.3; }
+  .vac-header-side { gap: 8px; font-size: 11px; }
+  .vac-header-link { min-height: 36px; padding: 0 14px; font-size: 11px; }
+  .vac-main { width: min(590px, calc(100% - 32px)); padding: 31px 0 28px; justify-content: flex-start; }
+  .vac-intro { margin-bottom: 25px; }
+  .vac-africa-map { width: 138px; top: 12px; right: -2%; opacity: .37; }
+  .vac-kicker { min-height: 31px; padding: 0 19px; font-size: 9px; letter-spacing: 2.7px; }
+  .vac-title { margin-top: 17px; font-size: clamp(32px, 7vw, 45px); letter-spacing: -1.8px; }
+  .vac-subtitle { max-width: 480px; margin: 0 auto; font-size: 14px; }
+  .vac-title-rule { margin-top: 17px; }
+  .vac-role-grid { grid-template-columns: 1fr; gap: 13px; }
+  .vac-role-card { min-height: 0; padding: 20px; border-radius: 17px; }
+  .vac-role-top { min-height: 68px; align-items: center; gap: 15px; }
+  .vac-role-icon { width: 66px; height: 64px; flex-basis: 66px; border-radius: 13px; }
+  .vac-role-icon svg { width: 44px; height: 44px; }
+  .vac-role-heading { gap: 7px; padding-top: 0; }
+  .vac-role-eyebrow { font-size: 9px; letter-spacing: 1.2px; }
+  .vac-role-accent { width: 34px; height: 3px; }
+  .vac-role-name { font-size: 23px; }
+  .vac-role-desc { min-height: 0; margin: 13px 0 16px; font-size: 13px; line-height: 1.5; }
+  .vac-role-action { min-height: 45px; border-radius: 11px; font-size: 12px; }
+  .vac-helper { margin-top: 20px; font-size: 12px; }
+  .vac-footer { min-height: 59px; padding: 0 18px; font-size: 9px; }
+  .vac-footer-motto { letter-spacing: .8px; }
+  .vac-footer-motto b { padding: 0 3px; }
+  .vac-footer-mark { display: none; }
+}
+@media (max-width: 390px) {
+  .vac-header-side > span { display: none; }
+  .vac-brand-tagline { max-width: 105px; }
+  .vac-main { width: calc(100% - 26px); }
+  .vac-role-card { padding: 17px; }
+  .vac-footer { align-items: flex-start; flex-direction: column; justify-content: center; gap: 5px; padding: 10px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vibr-account-choice * { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
