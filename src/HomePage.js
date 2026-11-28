@@ -14,12 +14,12 @@ const NAV = [
 const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS"];
 
 const HERO_LINES = [
-  "Build what Africa needs.",
-  "Find the people who move ideas forward.",
-  "Turn your skills into real opportunities.",
-  "Meet your next collaborator.",
-  "Learn faster. Build better. Grow together.",
-  "Put African innovation on the map.",
+  "show what you’re building.",
+  "meet your next collaborator.",
+  "find paid work and opportunities.",
+  "learn alongside ambitious peers.",
+  "join hackathons and build sprints.",
+  "turn ideas into real-world impact.",
 ];
 
 const PILLARS = [
