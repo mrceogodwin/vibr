@@ -16,23 +16,6 @@ const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS
 
 const HERO_HEADLINE_END = "VIBR.";
 
-const PILLARS = [
-  { number: "01", title: "Show what you’re building", copy: "Launch a project page, share progress and make your work discoverable.", detail: "PROJECTS & IDEAS", page: "feed", icon: "layers", tone: "ink" },
-  { number: "02", title: "Find your people", copy: "Meet builders, designers, founders and specialists who understand the mission.", detail: "PEOPLE & NETWORK", page: "leaderboard", icon: "users", tone: "blue" },
-  { number: "03", title: "Build together", copy: "Find co-founders, teammates and collaborators for your next serious idea.", detail: "COLLABORATIONS", page: "collabs", icon: "handshake", tone: "mint" },
-  { number: "04", title: "Find work that matters", copy: "Discover bounties, paid challenges and opportunities to put your skills to work.", detail: "BOUNTIES & WORK", page: "bounties", icon: "briefcase", tone: "sand" },
-  { number: "05", title: "Learn in public", copy: "Exchange knowledge, join focused spaces and grow alongside your peers.", detail: "COMMUNITY & LEARNING", page: "community", icon: "message", tone: "lavender" },
-  { number: "06", title: "Move ideas forward", copy: "Take part in hackathons, build sprints and programmes that create momentum.", detail: "HACKATHONS & SPRINTS", page: "hackathons", icon: "rocket", tone: "night" },
-];
-
-const ECOSYSTEM = [
-  { title: "People", copy: "Meet builders and find your next collaborator.", page: "leaderboard", icon: "users" },
-  { title: "Projects", copy: "Explore what African builders are creating.", page: "feed", icon: "layers" },
-  { title: "Startups", copy: "Discover African startups and emerging teams.", page: "companies", icon: "rocket" },
-  { title: "Opportunities", copy: "Discover bounties, challenges and hackathons.", page: "bounties", icon: "briefcase" },
-  { title: "Resources", copy: "Learn, share knowledge and grow your craft.", page: "hackathons", icon: "book" },
-];
-
 const HERO_SRC = "/home/hero-2400.webp";
 const HERO_SRCSET = "/home/hero-1200.webp 1200w, /home/hero-1600.webp 1600w, /home/hero-2400.webp 2400w, /home/hero-3200.webp 3200w";
 
@@ -187,100 +170,6 @@ function toHomePost(post, index) {
   };
 }
 
-function EmptyState({ title, copy, action, onAction }) {
-  return (
-    <div className="vh-empty-state">
-      <span className="vh-empty-icon"><Icon name="compass" size={19} /></span>
-      <strong>{title}</strong>
-      <p>{copy}</p>
-      {action && <button type="button" onClick={onAction}>{action}<Icon name="arrow" size={14} /></button>}
-    </div>
-  );
-}
-
-function ProfileThumb({ post, size = "md" }) {
-  return post.avatar
-    ? <img className={"vh-profile-thumb is-" + size} src={post.avatar} alt="" loading="lazy" />
-    : <span className={"vh-profile-thumb vh-profile-initials is-" + size} aria-hidden="true">{post.initials || "VB"}</span>;
-}
-
-function LiveFeedCard({ post, onOpen }) {
-  const summary = post.description || post.title;
-  const tags = post.tags.length ? post.tags : (post.country ? [post.country] : []);
-
-  return (
-    <button
-      type="button"
-      className="vh-live-item"
-      onClick={onOpen}
-      aria-label={"Open community post by " + post.author + ": " + summary}
-    >
-      <span className="vh-live-identity">
-        <ProfileThumb post={post} size="feed" />
-        <strong>{post.author}</strong>
-        <span className="vh-live-score"><i aria-hidden="true">▲</i>{post.votes.toLocaleString()}</span>
-      </span>
-      <span className="vh-live-summary">{summary}</span>
-      {tags.length > 0 && (
-        <span className="vh-live-tags">
-          {tags.map((tag, index) => <i key={tag + index}>{tag}</i>)}
-        </span>
-      )}
-    </button>
-  );
-}
-
-function OpportunityPanel({ onBounties, onHackathons, onCollabs }) {
-  return (
-    <div className="vh-opportunity-panel">
-      <div className="vh-opportunity-lead">
-        <span className="vh-opportunity-icon"><Icon name="briefcase" size={23} /></span>
-        <div>
-          <strong>Make your next move.</strong>
-          <p>Find challenges, paid work and people to build with.</p>
-        </div>
-      </div>
-      <button type="button" className="vh-opportunity-link" onClick={onBounties}>
-        <span className="vh-opportunity-mini"><Icon name="briefcase" size={17} /></span>
-        <span><strong>Bounties & paid challenges</strong><small>Put your skills to work</small></span>
-        <Icon name="arrow" size={15} />
-      </button>
-      <button type="button" className="vh-opportunity-link" onClick={onHackathons}>
-        <span className="vh-opportunity-mini"><Icon name="rocket" size={17} /></span>
-        <span><strong>Hackathons & build sprints</strong><small>Turn an idea into momentum</small></span>
-        <Icon name="arrow" size={15} />
-      </button>
-      <button type="button" className="vh-opportunity-link" onClick={onCollabs}>
-        <span className="vh-opportunity-mini"><Icon name="handshake" size={17} /></span>
-        <span><strong>Find a collaborator</strong><small>Meet your next teammate</small></span>
-        <Icon name="arrow" size={15} />
-      </button>
-    </div>
-  );
-}
-
-function CategoryCard({ item, onOpen }) {
-  return (
-    <button type="button" className="vh-category-card" onClick={onOpen}>
-      <span className="vh-category-icon"><Icon name={item.icon} size={21} /></span>
-      <span className="vh-category-copy"><strong>{item.title}</strong><small>{item.copy}</small></span>
-      <span className="vh-category-arrow"><Icon name="arrow" size={15} /></span>
-    </button>
-  );
-}
-
-function PillarCard({ item, onOpen }) {
-  return (
-    <button type="button" className={"vh-pillar-card tone-" + item.tone} onClick={onOpen}>
-      <span className="vh-pillar-top"><span>{item.number}</span><Icon name={item.icon} size={21} /></span>
-      <span className="vh-pillar-title">{item.title}</span>
-      <span className="vh-pillar-copy">{item.copy}</span>
-      <span className="vh-pillar-bottom"><i>{item.detail}</i><Icon name="arrow" size={15} /></span>
-    </button>
-  );
-}
-
-
 function displayCount(value) {
   return value == null ? "—" : Number(value).toLocaleString();
 }
@@ -309,200 +198,11 @@ function MetricStrip({ stats, discover }) {
   );
 }
 
-function relativeTime(value) {
-  if (!value) return "Recently";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Recently";
-  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
-  if (minutes < 60) return minutes < 2 ? "Just now" : minutes + "m ago";
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return hours + "h ago";
-  const days = Math.floor(hours / 24);
-  return days < 7 ? days + "d ago" : date.toLocaleDateString(undefined,{day:"numeric",month:"short"});
-}
-
-function DashboardProjectRow({ post, index, onOpen }) {
-  const palettes = ["violet","green","amber"];
-  return (
-    <button type="button" className="vh-dashboard-project" onClick={onOpen}>
-      <span className={"vh-project-mark "+palettes[index%palettes.length]}>
-        {post.image
-          ? <img src={post.image} alt="" loading="lazy"/>
-          : <Icon name={index===1?"compass":index===2?"book":"layers"} size={23}/>}
-      </span>
-      <span className="vh-dashboard-row-main">
-        <strong>{post.title}</strong>
-        <small>{post.description || ("By "+post.author)}</small>
-        <span className="vh-dashboard-tags">
-          {post.tags.slice(0,2).map(tag=><i key={tag}>{tag}</i>)}
-          {post.country&&<i>{post.country}</i>}
-        </span>
-      </span>
-      <Icon name="bookmark" size={17}/>
-    </button>
-  );
-}
-
-function DiscussionRow({ post, onOpen }) {
-  return (
-    <button type="button" className="vh-dashboard-discussion" onClick={onOpen}>
-      <ProfileThumb post={post} size="feed"/>
-      <span className="vh-dashboard-row-main">
-        <strong>{post.title}</strong>
-        <small>{post.author} <i>·</i> {post.comments} {post.comments===1?"reply":"replies"} <i>·</i> {relativeTime(post.createdAt)}</small>
-      </span>
-      <span className="vh-discussion-count"><Icon name="comment" size={13}/>{post.comments}</span>
-    </button>
-  );
-}
-
-function OpportunityRow({ item, onOpen }) {
-  return (
-    <button type="button" className="vh-dashboard-opportunity" onClick={onOpen}>
-      <span className="vh-opportunity-symbol"><Icon name={item.kind==="Collaboration"?"users":item.kind==="Grant / Challenge"?"rocket":"briefcase"} size={20}/></span>
-      <span className="vh-dashboard-row-main">
-        <strong>{item.displayTitle}</strong>
-        <small>{item.kind} <i>·</i> {item.detail}</small>
-      </span>
-      <span className="vh-opportunity-kind">{item.kind==="Collaboration"?"Co-founder":item.kind==="Grant / Challenge"?"Grant":"Open"}</span>
-    </button>
-  );
-}
-
-function DashboardLoadingRows() {
-  return <div className="vh-dashboard-loading" aria-label="Loading VIBR activity"><i/><i/><i/></div>;
-}
-
-function LatestDashboard({ posts, opportunities, onPost, navigate, loading }) {
-  const projects = posts.slice(0,3);
-  const discussions = posts.filter(post=>post.comments>0).slice(0,3);
-  return (
-    <section className="vh-section vh-container vh-latest-dashboard" aria-labelledby="vh-latest-title">
-      <div className="vh-section-heading vh-dashboard-section-heading">
-        <div>
-          <p className="vh-section-kicker">WHAT’S HAPPENING RIGHT NOW</p>
-          <h2 id="vh-latest-title">Latest on VIBR.</h2>
-          <p>New projects, conversations, opportunities and community activity.</p>
-        </div>
-        <button type="button" className="vh-section-link" onClick={()=>navigate("feed")}>View all <Icon name="arrow" size={15}/></button>
-      </div>
-      <div className="vh-latest-grid">
-        <section className="vh-dashboard-panel" aria-label="Recent projects">
-          <div className="vh-dashboard-panel-heading"><h3>Recent Projects</h3><button type="button" onClick={()=>navigate("feed")}>View all <Icon name="arrow" size={13}/></button></div>
-          <div className="vh-dashboard-list">
-            {loading ? <DashboardLoadingRows/> : projects.length ? projects.map((post,index)=>(
-              <DashboardProjectRow key={post.id} post={post} index={index} onOpen={()=>onPost(post.id)}/>
-            )) : (
-              <div className="vh-dashboard-empty">
-                <span><Icon name="layers" size={22}/></span>
-                <strong>Your next project belongs here.</strong>
-                <p>Share what you are building and make it discoverable across VIBR.</p>
-                <button type="button" onClick={()=>navigate("account-signup")}>Share a project <Icon name="arrow" size={13}/></button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="vh-dashboard-panel" aria-label="Community discussions">
-          <div className="vh-dashboard-panel-heading"><h3>Community Discussions</h3><button type="button" onClick={()=>navigate("community")}>View all <Icon name="arrow" size={13}/></button></div>
-          <div className="vh-dashboard-list">
-            {loading ? <DashboardLoadingRows/> : discussions.length ? discussions.map(post=>(
-              <DiscussionRow key={post.id} post={post} onOpen={()=>onPost(post.id)}/>
-            )) : (
-              <div className="vh-dashboard-empty">
-                <span><Icon name="message" size={22}/></span>
-                <strong>Start the first conversation.</strong>
-                <p>Ask a question, share a lesson or get feedback from other builders.</p>
-                <button type="button" onClick={()=>navigate("community")}>Join the conversation <Icon name="arrow" size={13}/></button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="vh-dashboard-panel" aria-label="New opportunities">
-          <div className="vh-dashboard-panel-heading"><h3>New Opportunities</h3><button type="button" onClick={()=>navigate("bounties")}>View all <Icon name="arrow" size={13}/></button></div>
-          <div className="vh-dashboard-list">
-            {loading ? <DashboardLoadingRows/> : opportunities.length ? opportunities.slice(0,3).map(item=>(
-              <OpportunityRow key={item.id} item={item} onOpen={()=>navigate(item.page)}/>
-            )) : (
-              <div className="vh-dashboard-empty">
-                <span><Icon name="briefcase" size={22}/></span>
-                <strong>Make the next opportunity happen.</strong>
-                <p>Explore open bounties, grants and collaborations as new listings arrive.</p>
-                <button type="button" onClick={()=>navigate("bounties")}>Explore opportunities <Icon name="arrow" size={13}/></button>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-    </section>
-  );
-}
-
-function sectorFor(tag) {
-  const value=String(tag||"").toLowerCase();
-  if(/ai|machine|data|artificial/.test(value))return "AI & Data";
-  if(/fintech|finance|payment|bank/.test(value))return "Fintech";
-  if(/health|medical|care/.test(value))return "HealthTech";
-  if(/education|learning|edtech/.test(value))return "EdTech";
-  if(/climate|energy|agri|farm/.test(value))return "ClimateTech";
-  if(/saas|software|platform|cloud/.test(value))return "SaaS";
-  return "Others";
-}
-
-function buildActivity(posts) {
-  const now=Date.now();
-  const buckets=Array.from({length:5},(_,index)=>({
-    label:["24–30d","18–24d","12–18d","6–12d","This week"][index],
-    start:now-(5-index)*6*86400000,
-    end:now-(4-index)*6*86400000,
-    count:0
-  }));
-  posts.forEach(post=>{
-    const time=new Date(post.createdAt||0).getTime();
-    const bucket=buckets.find(item=>time>=item.start&&time<item.end);
-    if(bucket)bucket.count+=1;
-  });
-  return buckets;
-}
-
-const DISCOVER_PALETTE = ["#155BFF","#7C4DFF","#21B7B0","#F07866","#F3BC3E","#91A6C9"];
-
-function DiscoverDonut({ sectors }) {
-  const valid=(sectors||[]).filter(item=>Number(item.count)>0);
-  let cursor=0;
-  const stops=valid.map((item,index)=>{
-    const begin=cursor;
-    cursor+=Number(item.percentage||0);
-    return DISCOVER_PALETTE[index%DISCOVER_PALETTE.length]+" "+begin+"% "+cursor+"%";
-  });
-  const background=stops.length
-    ?"conic-gradient("+stops.join(",")+")"
-    :"conic-gradient(#E7EDF6 0 100%)";
-  return (
-    <div className={"vh-discover-donut "+(!valid.length?"is-empty":"")} style={{background}}>
-      <span>
-        <strong>{valid.reduce((sum,item)=>sum+Number(item.count||0),0).toLocaleString()}</strong>
-        <small>Tagged projects</small>
-      </span>
-    </div>
-  );
-}
-
 function DiscoverAvatar({ person, index=0 }) {
   const initials=String(person?.name||"VB").trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join("").toUpperCase();
   return person?.avatar_url
     ? <img className="vh-discover-avatar" src={person.avatar_url} alt={person.name||"VIBR builder"} loading="lazy"/>
     : <span className={"vh-discover-avatar vh-discover-avatar-initial avatar-tone-"+(index%4)} aria-label={person?.name||"VIBR builder"}>{initials||"VB"}</span>;
-}
-
-function DiscoverTab({ active, icon, children, onClick }) {
-  return (
-    <button type="button" className={active?"vh-discover-tab is-active":"vh-discover-tab"} onClick={onClick}>
-      <Icon name={icon} size={16}/>
-      <span>{children}</span>
-    </button>
-  );
 }
 
 function DiscoverDashboard({ data, loading, navigate }) {
@@ -978,7 +678,6 @@ export default function LandingPage({ navigate }) {
   const [posts, setPosts] = useState([]);
   const [homepageStats, setHomepageStats] = useState(null);
   const [homepageOpportunities, setHomepageOpportunities] = useState([]);
-  const [spotlightBuilders, setSpotlightBuilders] = useState([]);
   const [discoverData, setDiscoverData] = useState(null);
   const [loadingPosts, setLoadingPosts] = useState(true);
 
@@ -1045,7 +744,6 @@ export default function LandingPage({ navigate }) {
         if (!active) return;
         setHomepageStats(payload.stats || null);
         setHomepageOpportunities(Array.isArray(payload.opportunities) ? payload.opportunities : []);
-        setSpotlightBuilders(Array.isArray(payload.builders) ? payload.builders : []);
         setDiscoverData(payload.discover || null);
         setPosts(Array.isArray(payload.projects) ? payload.projects.map(toHomePost).filter(Boolean) : []);
       })
@@ -1053,7 +751,6 @@ export default function LandingPage({ navigate }) {
         if (active) {
           setHomepageStats(null);
           setHomepageOpportunities([]);
-          setSpotlightBuilders([]);
           setDiscoverData(null);
           setPosts([]);
         }
@@ -1090,7 +787,6 @@ export default function LandingPage({ navigate }) {
     if (field) field.focus();
   };
 
-  const liveFeedPosts = filteredPosts.slice(0, 3);
 
   return (
     <div className="vh vh-dark">
