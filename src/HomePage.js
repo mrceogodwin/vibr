@@ -214,7 +214,8 @@ function DiscoverDashboard({ data, loading, navigate }) {
     {name:"SaaS",icon:"layers",tone:"blue"}
   ];
   const countFor=name=>{
-    const row=sectors.find(item=>String(item.name||"").toLowerCase()===name.toLowerCase());
+    const sourceName=name==="Climate"?"ClimateTech":name;
+    const row=sectors.find(item=>String(item.name||"").toLowerCase()===sourceName.toLowerCase());
     return row?Number(row.count||0):0;
   };
   return (
@@ -248,7 +249,7 @@ function FeaturedCommunitySection({ posts, data, loading, onPost, navigate }) {
   const people=Array.isArray(data?.recentPeople)?data.recentPeople:[];
   const projects=(posts||[]).slice(0,3);
   return (
-    <section className="vh-section vh-container vh-dark-featured-community" aria-label="Featured projects and VIBR people">
+    <section id="vh-latest-title" className="vh-section vh-container vh-dark-featured-community" aria-label="Featured projects and VIBR people">
       <div className="vh-dark-featured">
         <div className="vh-dark-section-heading">
           <div>
