@@ -16,8 +16,6 @@ const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS
 
 const HERO_HEADLINE_END = "VIBR.";
 
-const HERO_SRC = "/home/hero-2400.webp";
-const HERO_SRCSET = "/home/hero-1200.webp 1200w, /home/hero-1600.webp 1600w, /home/hero-2400.webp 2400w, /home/hero-3200.webp 3200w";
 
 function Icon({ name, size = 19 }) {
   const common = {
@@ -872,15 +870,15 @@ export default function LandingPage({ navigate }) {
 
           <div className="vh-hero-visual">
             <AfricaDots />
-            <div className="vh-hero-photo-wrap">
+            <div className="vh-hero-character-stage">
+              <div className="vh-character-orbit" aria-hidden="true"/>
+              <div className="vh-character-glow" aria-hidden="true"/>
               <img
-                className="vh-hero-photo"
-                src={HERO_SRC}
-                srcSet={HERO_SRCSET}
-                sizes="(max-width: 800px) 100vw, 54vw"
-                width="2400"
-                height="1600"
-                alt="African professionals collaborating around a laptop."
+                className="vh-hero-character"
+                src="/home/vibr-hero-character.webp"
+                width="220"
+                height="252"
+                alt="VIBR character: an African young builder wearing signature violet headphones."
                 fetchPriority="high"
               />
               <div className="vh-photo-caption vh-photo-join-card">
