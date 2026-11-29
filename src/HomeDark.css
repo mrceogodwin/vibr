@@ -603,3 +603,82 @@
   .vh-dark .vh-dark-category,.vh-dark .vh-dark-project-card,.vh-dark .vh-dark-person,.vh-dark .vh-dark-opportunity-card { transition:none; }
   .vh-dark .vh-dark-project-skeleton i { animation:none; }
 }
+
+
+/* Signature VIBR hero character artwork */
+.vh-dark .vh-hero-character-stage {
+  width:91%;
+  height:390px;
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-end;
+  overflow:hidden;
+  border:1px solid rgba(192,143,255,.32);
+  border-radius:24px;
+  background:
+    radial-gradient(ellipse at 77% 39%,rgba(164,73,255,.23),transparent 42%),
+    radial-gradient(ellipse at 26% 82%,rgba(88,32,160,.22),transparent 45%),
+    linear-gradient(145deg,#171020 0%,#0B0912 55%,#130D20 100%);
+  box-shadow:0 22px 55px rgba(0,0,0,.43),0 0 42px rgba(139,55,226,.19),inset 0 1px rgba(255,255,255,.05);
+}
+.vh-dark .vh-character-orbit {
+  position:absolute;
+  width:360px;
+  height:360px;
+  top:-20px;
+  right:-20px;
+  border:1px solid rgba(187,112,255,.23);
+  border-radius:50%;
+  box-shadow:0 0 0 25px rgba(155,85,233,.035),0 0 0 55px rgba(155,85,233,.025),inset 0 0 38px rgba(155,85,233,.09);
+}
+.vh-dark .vh-character-glow {
+  position:absolute;
+  width:65%;
+  height:68%;
+  right:1%;
+  bottom:0;
+  border-radius:50%;
+  background:radial-gradient(ellipse,rgba(147,60,235,.33) 0%,rgba(115,43,191,.14) 42%,transparent 72%);
+  filter:blur(14px);
+}
+.vh-dark .vh-hero-character {
+  position:absolute;
+  z-index:2;
+  right:2%;
+  bottom:-2%;
+  height:102%;
+  width:auto;
+  max-width:80%;
+  display:block;
+  object-fit:contain;
+  object-position:center bottom;
+  filter:drop-shadow(0 14px 28px rgba(169,73,255,.28));
+}
+.vh-dark .vh-hero-character-stage .vh-photo-join-card {
+  left:15px;
+  right:auto;
+  bottom:15px;
+  z-index:3;
+  width:min(238px,56%);
+}
+.vh-dark .vh-visual-note { z-index:4; }
+.vh-dark .vh-hero-character-stage::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:linear-gradient(90deg,rgba(10,7,16,.08),transparent 58%,rgba(9,6,14,.08));
+}
+@media (max-width:850px) {
+  .vh-dark .vh-hero-character-stage { width:100%; height:355px; }
+  .vh-dark .vh-hero-character { height:102%; right:5%; }
+  .vh-dark .vh-hero-character-stage .vh-photo-join-card { width:min(238px,48%); }
+}
+@media (max-width:600px) {
+  .vh-dark .vh-hero-character-stage { height:290px; border-radius:18px; }
+  .vh-dark .vh-character-orbit { width:270px; height:270px; top:-18px; right:-24px; }
+  .vh-dark .vh-hero-character { height:100%; right:0; max-width:78%; }
+  .vh-dark .vh-hero-character-stage .vh-photo-join-card { left:8px; bottom:8px; width:54%; padding:8px; }
+}
