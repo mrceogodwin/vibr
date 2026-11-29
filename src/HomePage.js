@@ -284,21 +284,22 @@ function displayCount(value) {
   return value == null ? "—" : Number(value).toLocaleString();
 }
 
-function MetricStrip({ stats }) {
+function MetricStrip({ stats, discover }) {
   const metrics = [
-    { key: "builders", label: "Builders", icon: "users" },
-    { key: "projects", label: "Projects", icon: "layers" },
-    { key: "collaborations", label: "Collaborations", icon: "handshake" },
-    { key: "opportunities", label: "Opportunities", icon: "zap" },
-    { key: "countries", label: "African countries", icon: "chart" },
+    { key: "projects", label: "Projects", icon: "layers", value: stats?.projects },
+    { key: "investors", label: "Investors", icon: "users-round", value: discover?.investors },
+    { key: "builders", label: "Builders", icon: "users", value: stats?.builders },
+    { key: "collaborations", label: "Collaborations", icon: "handshake", value: stats?.collaborations },
+    { key: "opportunities", label: "Opportunities", icon: "zap", value: stats?.opportunities },
+    { key: "countries", label: "African countries", icon: "globe", value: stats?.countries },
   ];
   return (
-    <section className="vh-metric-strip vh-container" aria-label="VIBR platform metrics">
+    <section className="vh-metric-strip vh-container vh-dark-metrics" aria-label="VIBR live platform metrics">
       {metrics.map(metric => (
         <div className="vh-metric" key={metric.key}>
-          <span className="vh-metric-icon"><Icon name={metric.icon} size={26}/></span>
+          <span className="vh-metric-icon"><Icon name={metric.icon} size={23}/></span>
           <span className="vh-metric-copy">
-            <strong>{displayCount(stats?.[metric.key])}</strong>
+            <strong>{displayCount(metric.value)}</strong>
             <small>{metric.label}</small>
           </span>
         </div>
@@ -504,197 +505,147 @@ function DiscoverTab({ active, icon, children, onClick }) {
 }
 
 function DiscoverDashboard({ data, loading, navigate }) {
-  const [activeTab,setActiveTab]=useState("overview");
-  const people=Array.isArray(data?.recentPeople)?data.recentPeople:[];
   const sectors=Array.isArray(data?.sectors)?data.sectors:[];
-  const countries=Array.isArray(data?.countries)?data.countries:[];
-  const countryCount=Number(data?.people||0);
-  const startupCount=Number(data?.projects||0);
-  const investorCount=Number(data?.investors||0);
-  const fundingTracked=Boolean(data?.funding?.tracked);
-  const topSector=sectors[0];
-  const topCountry=countries[0];
-  const mapCaption=topCountry
-    ? topCountry.name+" currently accounts for "+topCountry.percentage+"% of VIBR builder profiles."
-    : "Builder locations will appear as members complete their profiles.";
-  const scrollTo=(tab,id)=>{
-    setActiveTab(tab);
-    if(tab==="overview"){
-      document.getElementById("vh-discover-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});
-      return;
-    }
-    document.getElementById(id)?.scrollIntoView({behavior:"smooth",block:"center"});
+  const topicConfig=[
+    {name:"AI & Data",icon:"zap",tone:"violet"},
+    {name:"Fintech",icon:"database",tone:"blue"},
+    {name:"HealthTech",icon:"users-round",tone:"pink"},
+    {name:"EdTech",icon:"book",tone:"violet"},
+    {name:"Climate",icon:"globe",tone:"green"},
+    {name:"SaaS",icon:"layers",tone:"blue"}
+  ];
+  const countFor=name=>{
+    const row=sectors.find(item=>String(item.name||"").toLowerCase()===name.toLowerCase());
+    return row?Number(row.count||0):0;
   };
-
   return (
-    <section className="vh-section vh-container vh-discover-dashboard" id="vh-discover-dashboard" aria-labelledby="vh-discover-heading">
-      <div className="vh-discover-heading">
-        <div className="vh-discover-title-block">
-          <p className="vh-discover-eyebrow"><span>DISCOVER</span><i/></p>
-          <h2 id="vh-discover-heading">Explore African <em>startup data</em></h2>
-          <p>Browse VIBR projects, sectors, investor profiles, funding signals and the people building across Africa.</p>
+    <section className="vh-section vh-container vh-dark-discover" aria-labelledby="vh-discover-heading">
+      <div className="vh-dark-section-heading">
+        <div>
+          <p className="vh-section-kicker">EXPLORE VIBR</p>
+          <h2 id="vh-discover-heading">Discover by interest</h2>
+          <p>Find startups, people and opportunities across Africa’s fastest-growing sectors.</p>
         </div>
-        <nav className="vh-discover-tabs" aria-label="Discover categories">
-          <DiscoverTab active={activeTab==="overview"} icon="chart" onClick={()=>scrollTo("overview")}>Overview</DiscoverTab>
-          <DiscoverTab active={activeTab==="startups"} icon="rocket" onClick={()=>scrollTo("startups","vh-discover-projects")}>Startups</DiscoverTab>
-          <DiscoverTab active={activeTab==="investors"} icon="users" onClick={()=>scrollTo("investors","vh-discover-investors")}>Investors</DiscoverTab>
-          <DiscoverTab active={activeTab==="funding"} icon="database" onClick={()=>scrollTo("funding","vh-discover-funding")}>Funding</DiscoverTab>
-          <DiscoverTab active={activeTab==="people"} icon="users-round" onClick={()=>scrollTo("people","vh-discover-people")}>People</DiscoverTab>
-        </nav>
+        <button type="button" className="vh-dark-soft-button" onClick={()=>navigate("feed")}>Explore all sectors <Icon name="arrow" size={15}/></button>
       </div>
+      <div className="vh-dark-category-grid">
+        {topicConfig.map(topic=>{
+          const count=countFor(topic.name);
+          return (
+            <button type="button" key={topic.name} className={"vh-dark-category tone-"+topic.tone} onClick={()=>navigate("feed")}>
+              <span className="vh-dark-category-icon"><Icon name={topic.icon} size={24}/></span>
+              <strong>{topic.name}</strong>
+              <small>{loading?"Loading projects…":count?count.toLocaleString()+" tagged projects":"Explore projects"}</small>
+              <span className="vh-dark-category-arrow">↗</span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
-      <div className="vh-discover-cards">
-        <article className="vh-discover-card vh-discover-card-startups" id="vh-discover-projects">
-          <div className="vh-discover-card-top">
-            <span className="vh-discover-card-label"><Icon name="rocket" size={18}/> STARTUPS</span>
-            <span className="vh-discover-card-arrow" aria-hidden="true">↗</span>
+function FeaturedCommunitySection({ posts, data, loading, onPost, navigate }) {
+  const people=Array.isArray(data?.recentPeople)?data.recentPeople:[];
+  const projects=(posts||[]).slice(0,3);
+  return (
+    <section className="vh-section vh-container vh-dark-featured-community" aria-label="Featured projects and VIBR people">
+      <div className="vh-dark-featured">
+        <div className="vh-dark-section-heading">
+          <div>
+            <p className="vh-section-kicker">FEATURED PROJECTS</p>
+            <h2>African projects to watch</h2>
+            <p>Products, experiments and ideas shared by builders across the network.</p>
           </div>
-          <div className="vh-discover-metric">
-            <strong>{loading?"—":startupCount.toLocaleString()}</strong>
-            <span className="vh-discover-live-pill"><i/> {loading?"LOADING":"VIBR DATA"}</span>
-          </div>
-          <p className="vh-discover-card-subtitle">Projects and early-stage builds on VIBR</p>
-          <div className="vh-discover-map">
-            <div className="vh-discover-map-orbit"/>
-            <AfricaDots/>
-            {countries.some(country=>/nigeria/i.test(country.name))&&<span className="vh-map-country-tag tag-ng">NG</span>}
-          </div>
-          <p className="vh-discover-card-insight">
-            {loading?"Loading project and location data…":startupCount
-              ? <>{startupCount===1?"A project is":"Projects are"} listed on VIBR. {mapCaption}</>
-              :"Your first public project will appear here."}
-          </p>
-          <button type="button" className="vh-discover-card-action" onClick={()=>navigate("feed")}>Browse projects <span>→</span></button>
-        </article>
-
-        <article className="vh-discover-card vh-discover-card-sectors" id="vh-discover-sectors">
-          <div className="vh-discover-card-top">
-            <span className="vh-discover-card-label"><Icon name="layers" size={18}/> SECTORS</span>
-            <span className="vh-discover-card-arrow" aria-hidden="true">↗</span>
-          </div>
-          <div className="vh-discover-sector-main">
-            <DiscoverDonut sectors={sectors}/>
-            <div className="vh-discover-sector-legend">
-              {sectors.length?sectors.slice(0,5).map((sector,index)=>(
-                <div key={sector.name}>
-                  <i style={{background:DISCOVER_PALETTE[index%DISCOVER_PALETTE.length]}}/>
-                  <span>{sector.name}</span>
-                  <b>{sector.percentage}%</b>
-                </div>
-              )):(
-                <p>{loading?"Reading project tags…":"Sector insights will appear as projects add tags."}</p>
-              )}
-            </div>
-          </div>
-          <div className="vh-discover-sector-bars" aria-label="Project sector distribution">
-            {sectors.length?sectors.slice(0,8).map((sector,index)=>(
-              <i key={sector.name} style={{height:Math.max(8,Number(sector.percentage||0)*.58)+"%",background:DISCOVER_PALETTE[index%DISCOVER_PALETTE.length]}}/>
-            )):<span>No sector data yet</span>}
-          </div>
-          <p className="vh-discover-card-insight">
-            {topSector
-              ? <><strong>{topSector.name}</strong> is the leading tagged sector in the current project list.</>
-              :"Add project tags to reveal VIBR's strongest sectors."}
-          </p>
-          <button type="button" className="vh-discover-card-action" onClick={()=>navigate("feed")}>Browse by sector <span>→</span></button>
-        </article>
-
-        <article className="vh-discover-card vh-discover-card-investors" id="vh-discover-investors">
-          <div className="vh-discover-card-top">
-            <span className="vh-discover-card-label"><Icon name="users" size={18}/> INVESTORS</span>
-            <span className="vh-discover-card-arrow" aria-hidden="true">↗</span>
-          </div>
-          <div className="vh-discover-metric">
-            <strong>{loading?"—":investorCount.toLocaleString()}</strong>
-            <span className="vh-discover-live-pill"><i/> REGISTERED</span>
-          </div>
-          <p className="vh-discover-card-subtitle">Investor profiles across the VIBR network</p>
-          <div className="vh-investor-matrix" aria-hidden="true">
-            {Array.from({length:96},(_,index)=>(
-              <i key={index} className={index%12<4?"tone-bright":index%12<7?"tone-mid":"tone-soft"}/>
-            ))}
-          </div>
-          <div className="vh-investor-types">
-            <span><i className="type-vc"/> Venture capital</span>
-            <span><i className="type-angel"/> Angel investors</span>
-            <span><i className="type-corp"/> Corporate</span>
-            <span><i className="type-other"/> Other backers</span>
-          </div>
-          <p className="vh-discover-card-insight">
-            {investorCount
-              ? investorCount.toLocaleString()+" investor profiles are registered. Investor preferences will appear as profiles are completed."
-              :"Investor profiles are not listed yet. This space will fill as funds and backers join VIBR."}
-          </p>
-          <button type="button" className="vh-discover-card-action" onClick={()=>navigate("investor-signup")}>Explore investors <span>→</span></button>
-        </article>
-
-        <article className="vh-discover-card vh-discover-card-funding" id="vh-discover-funding">
-          <div className="vh-discover-card-top">
-            <span className="vh-discover-card-label"><Icon name="database" size={18}/> FUNDING</span>
-            <span className="vh-discover-card-arrow" aria-hidden="true">↗</span>
-          </div>
-          {fundingTracked?(
-            <div className="vh-discover-metric"><strong>{data.funding.totalLabel}</strong><span className="vh-discover-live-pill"><i/> TRACKED</span></div>
-          ):(
-            <div className="vh-funding-not-tracked">
-              <strong>Not tracked <span>yet</span></strong>
-              <small>Funding-round data is not currently recorded in VIBR.</small>
+          <button type="button" className="vh-dark-inline-link" onClick={()=>navigate("feed")}>View all projects <Icon name="arrow" size={14}/></button>
+        </div>
+        <div className="vh-dark-project-grid">
+          {loading?(
+            <div className="vh-dark-project-skeleton"><i/><i/><i/></div>
+          ):projects.length?projects.map((post,index)=>(
+            <button type="button" className={"vh-dark-project-card project-tone-"+index} key={post.id} onClick={()=>onPost(post.id)}>
+              <span className="vh-dark-project-icon"><Icon name={index===1?"rocket":index===2?"book":"layers"} size={24}/></span>
+              <span className="vh-dark-project-copy">
+                <strong>{post.title}</strong>
+                <small>{post.description||("Shared by "+post.author)}</small>
+                <span>{post.tags.slice(0,2).map(tag=><i key={tag}>{tag}</i>)}{post.country&&<i>{post.country}</i>}</span>
+              </span>
+              <b>↗</b>
+            </button>
+          )):(
+            <div className="vh-dark-project-empty">
+              <span><Icon name="layers" size={24}/></span>
+              <strong>Your next project belongs here.</strong>
+              <p>Share what you are building and help the community discover it.</p>
+              <button type="button" onClick={()=>navigate("account-signup")}>Share a project <Icon name="arrow" size={13}/></button>
             </div>
           )}
-          <p className="vh-discover-card-subtitle">Funding rounds and capital activity</p>
-          <div className={"vh-funding-chart "+(!fundingTracked?"is-placeholder":"")}>
-            <svg viewBox="0 0 310 160" preserveAspectRatio="none" role="img" aria-label={fundingTracked?"Funding activity trend":"Funding chart awaiting verified round data"}>
-              <defs>
-                <linearGradient id="vh-funding-fill" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stopColor="#2D7BFF" stopOpacity=".24"/>
-                  <stop offset="100%" stopColor="#2D7BFF" stopOpacity="0"/>
-                </linearGradient>
-              </defs>
-              <path className="vh-funding-gridline" d="M0 35H310 M0 78H310 M0 121H310"/>
-              {fundingTracked
-                ? <><path className="vh-funding-area" d={data.funding.areaPath}/><path className="vh-funding-line" d={data.funding.linePath}/></>
-                : <path className="vh-funding-placeholder-line" d="M7 123H303"/>}
-            </svg>
-            {!fundingTracked&&<span className="vh-funding-chart-label">AWAITING VERIFIED FUNDING DATA</span>}
-          </div>
-          <div className="vh-funding-months"><span>JAN</span><span>MAR</span><span>MAY</span><span>JUL</span><span>SEP</span><span>NOV</span></div>
-          <p className="vh-discover-card-insight">
-            {fundingTracked?data.funding.caption:"Funding rounds are not yet stored in the VIBR database. This chart will populate when funding records are added."}
-          </p>
-          <button type="button" className="vh-discover-card-action" onClick={()=>navigate("bounties")}>See opportunities <span>→</span></button>
-        </article>
-
-        <article className="vh-discover-card vh-discover-card-people" id="vh-discover-people">
-          <div className="vh-discover-card-top">
-            <span className="vh-discover-card-label"><Icon name="users-round" size={18}/> PEOPLE</span>
-            <span className="vh-discover-card-arrow" aria-hidden="true">↗</span>
-          </div>
-          <div className="vh-discover-metric">
-            <strong>{loading?"—":countryCount.toLocaleString()}</strong>
-            <span className="vh-discover-growth-pill">BUILDER PROFILES</span>
-          </div>
-          <p className="vh-discover-card-subtitle">Builders, founders and talent on VIBR</p>
-          <div className="vh-discover-avatar-stack">
-            {people.slice(0,4).map((person,index)=><DiscoverAvatar key={person.id} person={person} index={index}/>)}
-            {!people.length&&!loading&&<span className="vh-discover-avatar vh-discover-avatar-initial">VB</span>}
-          </div>
-          <div className="vh-discover-people-list">
-            {people.slice(0,3).map((person,index)=>(
-              <div key={person.id}>
-                <strong>{person.name}</strong>
-                <span>{person.country||person.username||"VIBR builder"}</span>
-              </div>
-            ))}
-            {!people.length&&!loading&&<p>New builder profiles will appear here as people join the network.</p>}
-            {loading&&<p>Loading public builder profiles…</p>}
-          </div>
-          <p className="vh-discover-card-insight">
-            {topCountry?topCountry.count.toLocaleString()+" of "+countryCount.toLocaleString()+" builder profiles are currently listed in "+topCountry.name+".":"Builder locations will appear as profiles are completed."}
-          </p>
-          <button type="button" className="vh-discover-card-action" onClick={()=>navigate("community")}>Browse people <span>→</span></button>
-        </article>
+        </div>
       </div>
-      <p className="vh-discover-data-note">Live VIBR profile and project data · Metrics update as the community grows. Funding analytics appear when funding-round records are available.</p>
+
+      <div className="vh-dark-people">
+        <div className="vh-dark-section-heading">
+          <div>
+            <p className="vh-section-kicker">THE PEOPLE</p>
+            <h2>Meet African builders</h2>
+            <p>Founders, creators and operators building across the continent.</p>
+          </div>
+          <button type="button" className="vh-dark-inline-link" onClick={()=>navigate("leaderboard")}>Meet the community <Icon name="arrow" size={14}/></button>
+        </div>
+        <div className="vh-dark-people-grid">
+          {people.slice(0,4).map((person,index)=>(
+            <button type="button" className="vh-dark-person" key={person.id} onClick={()=>navigate("leaderboard")}>
+              <DiscoverAvatar person={person} index={index}/>
+              <strong>{person.name}</strong>
+              <small>{person.country||"VIBR builder"}</small>
+            </button>
+          ))}
+          {!people.length&&!loading&&(
+            <div className="vh-dark-person-empty">New builders will appear here as they join VIBR.</div>
+          )}
+        </div>
+        <div className="vh-dark-people-bottom">
+          <span>{Number(data?.people||0).toLocaleString()} builder profiles in the network</span>
+          <button type="button" onClick={()=>navigate("leaderboard")}>Explore people <Icon name="arrow" size={14}/></button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OpportunitiesShowcase({ opportunities, loading, navigate }) {
+  const items=(opportunities||[]).slice(0,4);
+  return (
+    <section className="vh-section vh-container vh-dark-opportunities" aria-labelledby="vh-opportunities-heading">
+      <div className="vh-dark-section-heading">
+        <div>
+          <p className="vh-section-kicker">OPPORTUNITIES</p>
+          <h2 id="vh-opportunities-heading">Find your next opportunity</h2>
+          <p>Funding, partnerships, talent and programmes to move your work forward.</p>
+        </div>
+        <button type="button" className="vh-dark-soft-button" onClick={()=>navigate("bounties")}>Explore all opportunities <Icon name="arrow" size={15}/></button>
+      </div>
+      <div className="vh-dark-opportunity-grid">
+        {loading?(
+          <div className="vh-dark-opportunity-loading"><i/><i/><i/></div>
+        ):items.length?items.map((item,index)=>(
+          <button type="button" className="vh-dark-opportunity-card" key={item.id} onClick={()=>navigate(item.page||"bounties")}>
+            <span className="vh-dark-opportunity-icon"><Icon name={item.kind==="Collaboration"?"users":item.kind==="Grant / Challenge"?"rocket":"briefcase"} size={21}/></span>
+            <span className="vh-dark-opportunity-copy">
+              <strong>{item.displayTitle}</strong>
+              <small>{item.detail||item.kind}</small>
+            </span>
+            <span className="vh-dark-opportunity-tag">{item.kind==="Collaboration"?"PARTNER":item.kind==="Grant / Challenge"?"PROGRAM":"OPEN"}</span>
+            <span className="vh-dark-opportunity-arrow">↗</span>
+          </button>
+        )):(
+          <div className="vh-dark-opportunity-empty">
+            <strong>New opportunities are on the way.</strong>
+            <p>Browse the VIBR opportunity board or share a challenge with the community.</p>
+            <button type="button" onClick={()=>navigate("bounties")}>Explore the board <Icon name="arrow" size={13}/></button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -1141,7 +1092,7 @@ export default function LandingPage({ navigate }) {
   const liveFeedPosts = filteredPosts.slice(0, 3);
 
   return (
-    <div className="vh">
+    <div className="vh vh-dark">
       <header className="vh-header">
         <div className="vh-header-inner">
           <div className="vh-brand-group">
@@ -1253,60 +1204,25 @@ export default function LandingPage({ navigate }) {
           </div>
         </section>
 
-        <MetricStrip stats={homepageStats}/>
+        <MetricStrip stats={homepageStats} discover={discoverData}/>
 
-        <LatestDashboard
+        <DiscoverDashboard data={discoverData} loading={loadingPosts} navigate={go}/>
+        <FeaturedCommunitySection
           posts={filteredPosts}
-          opportunities={homepageOpportunities}
+          data={discoverData}
+          loading={loadingPosts}
           onPost={postId=>go("post-"+postId)}
           navigate={go}
-          loading={loadingPosts}
         />
+        <OpportunitiesShowcase opportunities={homepageOpportunities} loading={loadingPosts} navigate={go}/>
         {search.trim() && (
           <div className="vh-search-feedback vh-container">
             Showing matching homepage projects for <strong>“{search.trim()}”</strong>.
             <button type="button" onClick={() => setSearch("")}>Clear search</button>
           </div>
         )}
-
-        <NewsSection navigate={go} />
-
-        <DiscoverDashboard data={discoverData} loading={loadingPosts} navigate={go}/>
+        <NewsSection navigate={go}/>
         <InsightsSection navigate={go}/>
-        <section className="vh-section vh-container vh-pillars-section" aria-labelledby="vh-pillars-title">
-          <div className="vh-section-heading">
-            <div><p className="vh-section-kicker">ONE NETWORK. SIX WAYS FORWARD.</p><h2 id="vh-pillars-title">Everything you need to turn ambition into momentum.</h2><p>VIBR brings the people, tools and opportunities around your next move into one connected place.</p></div>
-            <button type="button" className="vh-section-link" onClick={() => go("account-signup")}>Find your place <Icon name="arrow" size={15} /></button>
-          </div>
-          <div className="vh-pillar-grid">
-            {PILLARS.map((item) => <PillarCard key={item.number} item={item} onOpen={() => go(item.page)} />)}
-          </div>
-        </section>
-
-        <section className="vh-section vh-container vh-how-section" aria-labelledby="vh-how-title">
-          <div className="vh-how-intro">
-            <p className="vh-section-kicker">SIMPLE BY DESIGN</p>
-            <h2 id="vh-how-title">From first idea to real-world impact.</h2>
-            <p>Start where you are. VIBR helps you make the next connection, find the next opportunity and keep moving.</p>
-          </div>
-          <div className="vh-how-steps">
-            <article><span>01</span><Icon name="users" size={22} /><strong>Create your presence</strong><p>Set up your profile and show the community what you do, what you’re building and where you want to go.</p></article>
-            <article><span>02</span><Icon name="layers" size={22} /><strong>Put your work out there</strong><p>Share projects, join conversations and make your skills and ideas easier to discover.</p></article>
-            <article><span>03</span><Icon name="rocket" size={22} /><strong>Make things happen</strong><p>Find collaborators, opportunities, knowledge and the momentum to ship your next move.</p></article>
-          </div>
-        </section>
-
-        <section className="vh-section vh-container vh-audience-section" aria-label="Who VIBR is for">
-          <div className="vh-audience-card">
-            <span>FOR BUILDERS</span><strong>Make your work visible.</strong><p>Share projects, find your people and unlock new opportunities.</p><button type="button" onClick={() => go("account-signup")}>Join as a builder <Icon name="arrow" size={14} /></button>
-          </div>
-          <div className="vh-audience-card">
-            <span>FOR COMPANIES</span><strong>Meet the people who can build it.</strong><p>Discover talent, post challenges and connect with ambitious teams.</p><button type="button" onClick={() => go("company-signup")}>For companies <Icon name="arrow" size={14} /></button>
-          </div>
-          <div className="vh-audience-card">
-            <span>FOR INVESTORS</span><strong>Find the next wave early.</strong><p>Explore founders, promising projects and opportunities across the ecosystem.</p><button type="button" onClick={() => go("investor-signup")}>For investors <Icon name="arrow" size={14} /></button>
-          </div>
-        </section>
 
         <section className="vh-section vh-container vh-builder-section" aria-labelledby="vh-build-title">
           <div className="vh-builder-banner">
