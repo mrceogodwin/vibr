@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./HomeFlagship.css";
 import { subscribeNewsletter } from "./publicSupabase";
+import { LAND_RINGS } from "./globeLand";
 
 const NAV = [
   ["Explore", "feed"],
@@ -269,14 +270,161 @@ function Logos() {
   );
 }
 
+const LAND_BOXES = LAND_RINGS.map(ring => {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  ring.forEach(([lon, lat]) => {
+    if (lon < x0) x0 = lon;
+    if (lon > x1) x1 = lon;
+    if (lat < y0) y0 = lat;
+    if (lat > y1) y1 = lat;
+  });
+  return [x0, x1, y0, y1];
+});
+
+function onLand(lon, lat) {
+  for (let r = 0; r < LAND_RINGS.length; r += 1) {
+    const box = LAND_BOXES[r];
+    if (lon < box[0] || lon > box[1] || lat < box[2] || lat > box[3]) continue;
+    const ring = LAND_RINGS[r];
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
+      const xi = ring[i][0];
+      const yi = ring[i][1];
+      const xj = ring[j][0];
+      const yj = ring[j][1];
+      if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi || 1e-12) + xi) inside = !inside;
+    }
+    if (inside) return true;
+  }
+  return false;
+}
+
 function Globe() {
-  return (
-    <picture className="vh-globe">
-      <source type="image/avif" srcSet="/home/flagship/globe-1x.avif 1x, /home/flagship/globe-2x.avif 2x" />
-      <source type="image/webp" srcSet="/home/flagship/globe-1x.webp 1x, /home/flagship/globe-2x.webp 2x" />
-      <img src="/home/flagship/globe-2x.webp" alt="" width={1280} height={720} decoding="async" loading="eager" fetchpriority="high" />
-    </picture>
-  );
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return undefined;
+    let frame = 0;
+    const draw = () => {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      if (!width || !height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pxW = Math.round(width * dpr);
+      const pxH = Math.round(height * dpr);
+      if (canvas.width !== pxW || canvas.height !== pxH) {
+        canvas.width = pxW;
+        canvas.height = pxH;
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      const radius = height * 1.05;
+      const cx = width * 0.58;
+      const cy = radius + 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      const body = ctx.createRadialGradient(cx, cy - radius * 0.35, radius * 0.1, cx, cy, radius);
+      body.addColorStop(0, "#14141f");
+      body.addColorStop(1, "#0B0B16");
+      ctx.fillStyle = body;
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius + 1, Math.PI * 1.08, Math.PI * 1.92);
+      ctx.strokeStyle = "rgba(168, 130, 255, 0.35)";
+      ctx.lineWidth = 20;
+      ctx.shadowColor = "rgba(168, 130, 255, 0.35)";
+      ctx.shadowBlur = 8;
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI * 1.12, Math.PI * 1.88);
+      ctx.strokeStyle = "rgba(214, 196, 255, 0.85)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const lon0 = 20 * Math.PI / 180;
+      const lat0 = -10 * Math.PI / 180;
+      const project = (latD, lonD) => {
+        const lat = latD * Math.PI / 180;
+        const lon = lonD * Math.PI / 180;
+        const cosLat = Math.cos(lat);
+        const sinLat = Math.sin(lat);
+        const dLon = lon - lon0;
+        return {
+          x: cosLat * Math.sin(dLon),
+          y: Math.cos(lat0) * sinLat - Math.sin(lat0) * cosLat * Math.cos(dLon),
+          z: Math.sin(lat0) * sinLat + Math.cos(lat0) * cosLat * Math.cos(dLon),
+        };
+      };
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(176, 166, 214, 0.14)";
+      const stroke = (pts) => {
+        if (pts.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+      };
+      for (let lat = -60; lat <= 75; lat += 15) {
+        let pts = [];
+        for (let lon = -180; lon <= 180; lon += 3) {
+          const p = project(lat, lon);
+          if (p.z <= 0.04) { stroke(pts); pts = []; continue; }
+          pts.push([cx + p.x * radius, cy - p.y * radius]);
+        }
+        stroke(pts);
+      }
+      for (let lon = -180; lon < 180; lon += 15) {
+        let pts = [];
+        for (let lat = -75; lat <= 75; lat += 3) {
+          const p = project(lat, lon);
+          if (p.z <= 0.04) { stroke(pts); pts = []; continue; }
+          pts.push([cx + p.x * radius, cy - p.y * radius]);
+        }
+        stroke(pts);
+      }
+
+      const step = (3 / radius) * (180 / Math.PI);
+      const cell = 3.2;
+      const used = new Set();
+      for (let lat = -50; lat <= 72; lat += step) {
+        for (let lon = -100; lon <= 150; lon += step) {
+          if (!onLand(lon, lat)) continue;
+          const p = project(lat, lon);
+          if (p.z < 0.07) continue;
+          const sx = cx + p.x * radius;
+          const sy = cy - p.y * radius;
+          if (sx < -2 || sy < -2 || sx > width + 2 || sy > height + 2) continue;
+          const key = ((sx / cell) | 0) + ":" + ((sy / cell) | 0);
+          if (used.has(key)) continue;
+          used.add(key);
+          ctx.globalAlpha = Math.min(0.9, 0.28 + 0.62 * p.z);
+          ctx.fillStyle = "#B9A7FF";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; draw(); });
+    };
+    draw();
+    const observer = new ResizeObserver(schedule);
+    observer.observe(canvas);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
+  return <canvas ref={ref} className="vh-globe" aria-hidden="true" />;
 }
 
 function Wordmark() {

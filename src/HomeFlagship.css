@@ -51,7 +51,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-wordmark-letters { display:block; letter-spacing:-0.04em; }
 .vh-wordmark-dot {
   display:inline-block; flex:none; align-self:baseline;
-  width:0.273em; height:0.273em; margin-left:0.198em;
+  width:0.273em; height:0.273em; margin-left:0.092em;
   border-radius:50%; background:#0083F9;
 }
 .vh-nav { display:flex; align-items:center; gap:22px; margin-right:auto; }
@@ -167,10 +167,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 }
 .vh-globe {
   position:absolute; z-index:1; pointer-events:none;
-  width:645px; height:auto; aspect-ratio:1112/828; right:2%; left:auto; top:430px;
-}
-.vh-globe img {
-  position:relative; z-index:1; width:100%; height:auto; display:block; object-fit:contain; object-position:center top;
+  left:40%; top:60%; width:64%; height:46%;
   background:transparent;
 }
 .vh-pulse {
@@ -620,7 +617,10 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   .vh-stat { min-height:96px; height:auto; }
   .vh-character { position:relative; left:auto; top:auto; bottom:auto; width:min(220px,62%); height:240px; aspect-ratio:auto; margin:0 auto; order:2; }
   .vh-hero-copy { gap:8px; }
-  .vh-hero-copy .vh-interest { opacity:1; transform:none; animation:none; color:#e6e6ee; }
+  .vh-hero-copy .vh-interest,
+  .vh-hero-copy .vh-hero-actions { opacity:1; transform:none; animation:none; }
+  .vh-hero-copy .vh-interest { color:#e6e6ee; }
+  .vh-join { opacity:1; }
   .vh-interest button { color:#fff; opacity:1; }
   .vh-trust { margin-top:0; }
   .vh-pulse { width:calc(100% - 32px); gap:6px; padding:0 8px; }
@@ -635,7 +635,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
     mask-image:linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent);
   }
   .vh-character img { height:100%; width:100%; object-fit:contain; }
-  .vh-globe { position:relative; width:min(180px,46%); height:auto; left:auto; right:auto; top:auto; bottom:auto; margin:0 0 0 auto; order:4; }
+  .vh-globe { position:relative; width:min(180px,46%); height:120px; left:auto; right:auto; top:auto; bottom:auto; margin:0 0 0 auto; order:4; }
   .vh-hero + .vh-band { padding-top:20px; }
   .vh-logo { height:22px; }
   .vh-hero-pill { font-size:13px; }
