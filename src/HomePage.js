@@ -1122,7 +1122,7 @@ export default function LandingPage({ navigate }) {
           <Globe />
           <div className="vh-pulse">
             <span className="vh-pulse-brand"><Icon name="bolt" size={15} /> VIBR LIVE PULSE</span>
-            <span className="vh-live"><i /> LIVE · UPDATING</span>
+            <span className="vh-live"><i /> LIVE - UPDATING</span>
             <span className="vh-pulse-rule" aria-hidden="true" />
             <div className="vh-ticker" aria-hidden="true">
               <div className="vh-ticker-track">

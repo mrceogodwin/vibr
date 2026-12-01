@@ -81,10 +81,10 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-search-pop input { flex:1; min-width:0; height:42px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#16161b; color:#fff; }
 .vh-search-pop button { height:42px; padding:0 16px; border-radius:999px; background:#7c3aed; color:#fff; font-weight:700; }
 
-.vh-hero { position:relative; overflow:hidden; height:700px; }
+.vh-hero { position:relative; overflow:hidden; height:736px; }
 .vh-hero-grid { position:static; width:100%; height:100%; margin:0; padding:0; display:block; }
 .vh-hero-copy {
-  position:absolute; z-index:4; left:40px; top:75px; width:400px;
+  position:absolute; z-index:4; left:40px; top:111px; width:400px;
   display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-width:0;
 }
 .vh-hero-pill,.vh-hero h1,.vh-hero-copy .vh-lede,.vh-hero-actions,.vh-trust { position:relative; left:auto; top:auto; width:auto; }
@@ -151,7 +151,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 
 .vh-hero-aside { position:static; padding:0; }
 .vh-character {
-  position:absolute; z-index:3; left:27.2%; top:114px; width:26.4%; height:auto; aspect-ratio:864/1152;
+  position:absolute; z-index:3; left:27.2%; top:150px; width:26.4%; height:auto; aspect-ratio:864/1152;
   display:block; pointer-events:none; overflow:visible; background:transparent;
 }
 .vh-character::before {
@@ -167,7 +167,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 }
 .vh-globe {
   position:absolute; z-index:1; pointer-events:none;
-  width:860px; height:500px; left:45%; top:400px;
+  width:860px; height:500px; left:45%; top:436px;
 }
 .vh-globe::before {
   content:""; position:absolute; z-index:0; left:14%; right:0; top:4%; height:58%;
@@ -182,9 +182,9 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   -webkit-mask-composite:source-in; mask-composite:intersect;
 }
 .vh-pulse {
-  position:absolute; z-index:6; left:50%; top:108px; width:44%; height:38px; margin:0;
-  display:flex; align-items:center; gap:10px; min-width:0;
-  padding:0 10px 0 14px; border-radius:999px;
+  position:absolute; z-index:6; left:3%; top:10px; width:94%; height:42px; margin:0;
+  display:flex; align-items:center; gap:12px; min-width:0;
+  padding:0 14px 0 16px; border-radius:999px;
   background:#121216; border:1px solid rgba(255,255,255,.08);
 }
 .vh-pulse-brand { display:inline-flex; align-items:center; gap:6px; flex:none; color:#fff; font-size:12px; font-weight:800; letter-spacing:.06em; }
@@ -194,10 +194,10 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-pulse-rule { width:1px; height:16px; flex:none; background:rgba(255,255,255,.16); }
 .vh-ticker {
   flex:1; min-width:0; overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  mask-image:linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  mask-image:linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
 }
-.vh-ticker-track { display:flex; width:max-content; animation:vh-ticker 36s linear infinite; }
+.vh-ticker-track { display:flex; width:max-content; padding-left:22px; animation:vh-ticker 36s linear infinite; }
 .vh-pulse:hover .vh-ticker-track { animation-play-state:paused; }
 .vh-ticker-group { display:flex; align-items:center; padding-right:8px; white-space:nowrap; }
 .vh-tick { display:inline-flex; align-items:center; gap:6px; color:#dedee6; font-size:13px; font-weight:600; }
@@ -206,7 +206,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-pulse-more { flex:none; color:#9a9aa6; font-size:13px; font-weight:650; padding-right:4px; }
 .vh-hero-aside { position:relative; z-index:4; padding:0; min-width:0; }
 .vh-stats {
-  position:absolute; z-index:4; left:50%; top:156px; width:44%; height:230px; margin:0;
+  position:absolute; z-index:4; left:50%; top:192px; width:44%; height:230px; margin:0;
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:8px;
 }
 .vh-stat {
