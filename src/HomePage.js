@@ -1298,14 +1298,14 @@ export default function LandingPage({ navigate }) {
             <div className="vh-footer-avatars">
               {BUILDERS.map(person => (
                 <span className="vh-footer-avatar" key={person.id}>
-                  <HdImage name={person.avatar} alt="" width={320} height={420} />
+                  <HdImage name={person.avatar} alt="" width={320} height={420} priority />
                 </span>
               ))}
             </div>
             <div className="vh-footer-photos">
               {BUILDERS.map(person => (
                 <span className="vh-photo-ring" key={person.id}>
-                  <HdImage name={person.photo} alt="" width={256} height={256} />
+                  <HdImage name={person.photo} alt="" width={256} height={256} priority />
                 </span>
               ))}
               <button type="button" className="vh-more-count" onClick={() => go("leaderboard")}>{plusLabel}</button>

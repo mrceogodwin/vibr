@@ -146,7 +146,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-trust { margin:2px 0 0; width:100%; }
 .vh-trust p { margin:0 0 8px; color:#d0d0d6; font-size:13px; }
 .vh-logos { display:flex; flex-wrap:nowrap; align-items:center; gap:1.5vw; color:#fff; }
-.vh-logo { height:2.6vh; width:auto; display:block; }
+.vh-logo { height:36px; width:auto; display:block; opacity:.7; }
 .vh-logo text { font-family:"Plus Jakarta Sans","DM Sans",sans-serif; font-size:22px; font-weight:800; fill:#fff; }
 
 .vh-hero-aside { position:static; padding:0; }
@@ -618,7 +618,22 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   .vh-hero-aside { display:flex; flex-direction:column; gap:12px; order:3; width:100%; }
   .vh-stats { grid-template-rows:auto; }
   .vh-stat { min-height:96px; height:auto; }
-  .vh-character { position:relative; left:auto; top:auto; bottom:auto; width:min(220px,62%); height:260px; margin:4px auto 0; order:2; }
+  .vh-character { position:relative; left:auto; top:auto; bottom:auto; width:min(220px,62%); height:240px; aspect-ratio:auto; margin:0 auto; order:2; }
+  .vh-hero-copy { gap:8px; }
+  .vh-hero-copy .vh-interest { opacity:1; transform:none; animation:none; color:#e6e6ee; }
+  .vh-interest button { color:#fff; opacity:1; }
+  .vh-trust { margin-top:0; }
+  .vh-pulse { width:calc(100% - 32px); gap:6px; padding:0 8px; }
+  .vh-pulse-brand { font-size:10px; letter-spacing:0; gap:4px; }
+  .vh-live { font-size:9px; padding:3px 5px; letter-spacing:0; }
+  .vh-pulse-rule { display:none; }
+  .vh-pulse-more { display:none; }
+  .vh-ticker-track { padding-left:4px; }
+  .vh-tick { font-size:12px; gap:4px; }
+  .vh-ticker { flex:1 1 auto; min-width:150px;
+    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent);
+    mask-image:linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 8px), transparent);
+  }
   .vh-character img { height:100%; width:100%; object-fit:contain; }
   .vh-globe { position:relative; width:min(180px,46%); height:auto; left:auto; right:auto; top:auto; bottom:auto; margin:0 0 0 auto; order:4; }
   .vh-hero + .vh-band { padding-top:20px; }
