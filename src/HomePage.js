@@ -48,11 +48,52 @@ const BUILDERS = [
   { id: "nana", name: "Nana A.", role: "Designer", avatar: "avatar-nana", photo: "photo-4" },
 ];
 
-const STORIES = [
-  { id: "signal", image: "story-signal", tag: "Insight", tone: "insight", title: "The State of African Startups in 2026", time: "5 min read", alt: "Purple night mountain with a glowing antenna on the summit" },
-  { id: "paycrest", image: "story-paycrest", tag: "Founder Story", tone: "founder", title: "How Paycrest Scaled Across 5 Countries", time: "7 min read", alt: "African founder wearing glasses and a blue shirt" },
-  { id: "guide", image: "story-guide", tag: "Guide", tone: "guide", title: "The Builder’s Checklist for Launching in Public", time: "4 min read", alt: "African founder working on a laptop in purple light" },
-  { id: "market", image: "story-market", tag: "Market Insight", tone: "market", title: "Five African Markets Where Seed Rounds Are Accelerating", time: "6 min read", alt: "West African city skyline at dusk" },
+const INSIGHT_TABS = ["Overview", "Startups", "Investors", "Funding", "People"];
+const DONUT = [
+  { name: "SaaS", pct: 22, color: "#a855f7" },
+  { name: "FinTech", pct: 18, color: "#60a5fa" },
+  { name: "HealthTech", pct: 16, color: "#f472b6" },
+  { name: "Marketplace", pct: 14, color: "#4ade80" },
+  { name: "AI & Data", pct: 12, color: "#c084fc" },
+  { name: "Others", pct: 18, color: "#6b7280" },
+];
+const DONUT_SEGMENTS = (() => {
+  const radius = 34;
+  const circ = 2 * Math.PI * radius;
+  let cursor = 0;
+  return DONUT.map(segment => {
+    const length = (segment.pct / 100) * circ;
+    const drawn = { ...segment, radius, dash: length + " " + (circ - length), offset: -cursor };
+    cursor += length;
+    return drawn;
+  });
+})();
+const BARS = [
+  { name: "VC", value: 78 },
+  { name: "Corporate", value: 52 },
+  { name: "Angel", value: 36 },
+];
+const FEATURED = [
+  { mark: "M", tone: "purple", name: "Mino Markets", place: "Fintech · Kenya", copy: "Kenyan prediction-markets platform where users trade on real-world events.", pills: [["Live", "green"], ["Fundraising", "purple"]] },
+  { mark: "L", tone: "green", name: "Lipa Later", place: "Lending · Kenya", copy: "Buy now, pay later for everyday needs across East Africa.", pills: [["Series B", "line"], ["$1.7M", "green"]] },
+  { mark: "A", tone: "amber", name: "Axmed", place: "HealthTech · Nigeria", copy: "AI-powered primary healthcare for African communities.", pills: [["Grant", "line"], ["$4.3M", "green"]] },
+];
+const OPPORTUNITIES = [
+  { icon: "layers", title: "$300K Seed Fund", copy: "For African AI startups", pill: "Funding", page: "bounties" },
+  { icon: "users", title: "Product Designer (Remote)", copy: "Join a fast-growing fintech team", pill: "Talent", page: "bounties" },
+  { icon: "bolt", title: "VIBR Build Sprint", copy: "A 2-week product challenge", pill: "Program", page: "hackathons" },
+  { icon: "cubes", title: "Tech Partnership", copy: "For healthtech solutions in Africa", pill: "Partnership", page: "collabs" },
+];
+const LEARN = [
+  { icon: "book", title: "Guides & Playbooks", copy: "Practical resources for builders", page: "hackathons" },
+  { icon: "play", title: "Expert Talks", copy: "Insights from Africa’s top builders", page: "hackathons" },
+  { icon: "calendar", title: "Events & Hackathons", copy: "Join upcoming builder events", page: "hackathons" },
+  { icon: "briefcase", title: "Opportunities", copy: "Funding, programs and more", page: "bounties" },
+];
+const PEOPLE_ROWS = [
+  { name: "Martin De", role: "Founder · Lagos", photo: "photo-1" },
+  { name: "Mino Markets", role: "Team · Nairobi", photo: "photo-2" },
+  { name: "Jayden M.", role: "Builder · Accra", photo: "photo-3" },
 ];
 
 function positive(value) {
@@ -168,6 +209,8 @@ function Icon({ name, size = 22 }) {
     rocket: <><path d="M14 14.5 9.5 19l-1.2-3.3L5 14.5 9.5 10" /><path d="M14 10c2.8-2.8 6.2-4 8.5-4.2-.2 2.3-1.4 5.7-4.2 8.5L14 10Z" /><path d="M9.5 10 14 14.5c-2.2 1.2-4.4 1.6-6.2.8-.8-1.8-.4-4 .8-6.2Z" /><circle cx="16.2" cy="7.8" r="1" /></>,
     user: <><circle cx="12" cy="8" r="3" /><path d="M5.2 19.2v-.6a4.8 4.8 0 0 1 4.8-4.6h4a4.8 4.8 0 0 1 4.8 4.6v.6" /></>,
     briefcase: <><rect x="3" y="7" width="18" height="12" rx="2" /><path d="M8 7V5.8A1.8 1.8 0 0 1 9.8 4h4.4A1.8 1.8 0 0 1 16 5.8V7M3 12h18" /></>,
+    play: <path d="m8 5.5 11 6.5-11 6.5Z" />,
+    calendar: <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M8 3.5V7M16 3.5V7M3.5 10h17" /></>,
     chevL: <path d="m14.5 6-6 6 6 6" />,
     chevR: <path d="m9.5 6 6 6-6 6" />,
   };
@@ -461,6 +504,217 @@ function SocialIcon({ name }) {
   return <svg {...common}><path d="M14.2 3.2c.8 1.6 1.9 2.7 3.4 3.2v2.4a6.6 6.6 0 0 1-3.5-1v6.7a5.5 5.5 0 1 1-5.5-5.5c.2 0 .5 0 .7.1v2.6a2.9 2.9 0 1 0 2 2.8V3.2z" /></svg>;
 }
 
+function AfricaDots() {
+  return (
+    <svg className="vh-africa" viewBox="0 0 200 240" aria-hidden="true">
+      <defs>
+        <pattern id="vh-africa-dots" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="1.7" cy="1.7" r="1.35" fill="#c084fc" />
+        </pattern>
+        <clipPath id="vh-africa-clip">
+          <path d="M96 10c22-2 40 12 50 30 8 16 8 30 18 44 12 16 22 24 18 44-4 22-16 34-28 50-12 16-24 32-42 36-16 4-28-8-36-22-10-16-18-28-32-40-16-14-30-24-28-46 2-20 18-28 26-46 8-18 2-40 18-52 12-8 28-10 36-8z" />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#vh-africa-clip)">
+        <rect width="200" height="240" fill="url(#vh-africa-dots)" />
+      </g>
+    </svg>
+  );
+}
+
+function Donut() {
+  return (
+    <div className="vh-donut-wrap">
+      <svg className="vh-donut" viewBox="0 0 100 100" aria-hidden="true">
+        {DONUT_SEGMENTS.map(segment => (
+          <circle key={segment.name} cx="50" cy="50" r={segment.radius} fill="none" stroke={segment.color} strokeWidth="12" strokeDasharray={segment.dash} strokeDashoffset={segment.offset} transform="rotate(-90 50 50)" />
+        ))}
+      </svg>
+      <ul>
+        {DONUT.map(segment => (
+          <li key={segment.name}><i style={{ background: segment.color }} />{segment.name}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Bars() {
+  return (
+    <div className="vh-bars" aria-hidden="true">
+      {BARS.map(bar => (
+        <div key={bar.name}>
+          <span style={{ height: bar.value + "%" }} />
+          <small>{bar.name}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AreaChart() {
+  return (
+    <svg className="vh-area" viewBox="0 0 180 72" aria-hidden="true">
+      <defs>
+        <linearGradient id="vh-area-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#c084fc" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#c084fc" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M0 56C22 52 34 38 52 40s28-20 46-16 28-16 82-16v64H0Z" fill="url(#vh-area-fill)" />
+      <path d="M0 56C22 52 34 38 52 40s28-20 46-16 28-16 82-16" fill="none" stroke="#c084fc" strokeWidth="2.2" />
+    </svg>
+  );
+}
+
+function DataBands({ go, tab, setTab, startups, investors, builders, funding }) {
+  const focus = (name) => (tab === name ? " is-hot" : "");
+  return (
+    <>
+      <section className="vh-band vh-insights" aria-labelledby="vh-insight-title">
+        <div className="vh-wrap">
+          <div className="vh-insight-head">
+            <div>
+              <p className="vh-kicker">DISCOVER</p>
+              <h2 id="vh-insight-title">Explore African startup data</h2>
+              <p className="vh-lede">Browse {formatInt(startups)} African startups by sector, investor, funding round and founder.</p>
+            </div>
+            <div className="vh-tabs" role="tablist" aria-label="Startup data">
+              {INSIGHT_TABS.map(name => (
+                <button key={name} type="button" role="tab" aria-selected={tab === name} className={tab === name ? "is-active" : ""} onClick={() => setTab(name)}>{name}</button>
+              ))}
+            </div>
+          </div>
+          <div className="vh-insight-grid">
+            <article className={"vh-data-card" + focus("Startups")}>
+              <p>STARTUPS</p>
+              <strong>{formatInt(startups)} <em>+8.4%</em></strong>
+              <AfricaDots />
+              <small>Nigeria, South Africa and Kenya host 52% of listed startups.</small>
+              <button type="button" onClick={() => go("feed")}>Browse by country <Icon name="arrow" size={14} /></button>
+            </article>
+            <article className="vh-data-card">
+              <p>SECTORS</p>
+              <Donut />
+              <small>SaaS leads the 6 tracked sectors this year.</small>
+              <button type="button" onClick={() => go("feed")}>Browse by sector <Icon name="arrow" size={14} /></button>
+            </article>
+            <article className={"vh-data-card" + focus("Investors")}>
+              <p>INVESTORS</p>
+              <strong>{formatInt(investors)} <em>+5.6%</em></strong>
+              <Bars />
+              <small>Angels made up 47% of investors in a round this year.</small>
+              <button type="button" onClick={() => go("leaderboard")}>Browse investors <Icon name="arrow" size={14} /></button>
+            </article>
+            <article className={"vh-data-card" + focus("Funding")}>
+              <p>FUNDING</p>
+              <strong>{funding}</strong>
+              <span className="vh-data-note">Total funding tracked</span>
+              <AreaChart />
+              <small>WIOCC closed this year’s largest round, $300M.</small>
+              <button type="button" onClick={() => go("feed")}>See all rounds <Icon name="arrow" size={14} /></button>
+            </article>
+            <article className={"vh-data-card" + focus("People")}>
+              <p>PEOPLE</p>
+              <strong>{formatInt(builders)} <em>+6.8%</em></strong>
+              <ul className="vh-people-rows">
+                {PEOPLE_ROWS.map(person => (
+                  <li key={person.name}>
+                    <HdImage name={person.photo} alt="" width={64} height={64} />
+                    <span><b>{person.name}</b><small>{person.role}</small></span>
+                  </li>
+                ))}
+              </ul>
+              <small>1,876 people joined this month.</small>
+              <button type="button" onClick={() => go("leaderboard")}>Browse people <Icon name="arrow" size={14} /></button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="vh-band" aria-label="Featured projects and opportunities">
+        <div className="vh-wrap vh-studio">
+          <div className="vh-studio-main">
+            <div className="vh-block-head">
+              <div>
+                <p className="vh-kicker">FEATURED PROJECTS</p>
+                <h2>Build, ship and get discovered on VIBR.</h2>
+                <p className="vh-lede">Explore innovative projects across different sectors.</p>
+              </div>
+              <button type="button" className="vh-soft-pill" onClick={() => go("feed")}><ArrowLabel>Explore all projects</ArrowLabel></button>
+            </div>
+            <div className="vh-mini-grid">
+              {FEATURED.map(project => (
+                <button type="button" className="vh-mini" key={project.name} onClick={() => go("feed")}>
+                  <span className={"vh-mini-mark is-" + project.tone}>{project.mark}</span>
+                  <span className="vh-mini-copy">
+                    <strong>{project.name}</strong>
+                    <small>{project.place}</small>
+                    <span>{project.copy}</span>
+                  </span>
+                  <span className="vh-pills">
+                    {project.pills.map(([label, tone]) => <i key={label} className={"is-" + tone}>{label}</i>)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="vh-opp-card">
+            <p className="vh-kicker">OPPORTUNITIES</p>
+            <h2>Find your next opportunity</h2>
+            <p className="vh-lede">Funding, partnerships, talent, programs and more.</p>
+            <div className="vh-opp-list">
+              {OPPORTUNITIES.map(item => (
+                <button type="button" key={item.title} onClick={() => go(item.page)}>
+                  <Icon name={item.icon} size={18} />
+                  <span><strong>{item.title}</strong><small>{item.copy}</small></span>
+                  <em>{item.pill}</em>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="vh-join" onClick={() => go("bounties")}><ArrowLabel>Explore all opportunities</ArrowLabel></button>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function EcosystemBand({ go }) {
+  return (
+    <section className="vh-band vh-ecosystem-band" id="vh-resources" aria-labelledby="vh-ecosystem-title">
+      <div className="vh-wrap vh-ecosystem-grid">
+        <article className="vh-ecosystem">
+          <div>
+            <h2 id="vh-ecosystem-title">Be part of Africa’s builder ecosystem.</h2>
+            <p>Join VIBR today to showcase your work, meet collaborators, find opportunities and grow across Africa.</p>
+            <button type="button" className="vh-join vh-join-lg" onClick={() => go("account-signup")}><ArrowLabel>Join VIBR</ArrowLabel></button>
+          </div>
+          <HdImage className="vh-ecosystem-art" name="hero" alt="VIBR builder wearing purple headphones" width={688} height={1126} />
+        </article>
+        <article className="vh-learn">
+          <div className="vh-block-head">
+            <div>
+              <h2>Learn, grow and build faster.</h2>
+              <p className="vh-lede">Resources, events and opportunities to help you build and scale in Africa.</p>
+            </div>
+            <button type="button" className="vh-text-link" onClick={() => go("hackathons")}><ArrowLabel>View all resources</ArrowLabel></button>
+          </div>
+          <div className="vh-learn-grid">
+            {LEARN.map(item => (
+              <button type="button" key={item.title} onClick={() => go(item.page)}>
+                <Icon name={item.icon} size={18} />
+                <strong>{item.title}</strong>
+                <small>{item.copy}</small>
+              </button>
+            ))}
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}
+
 export default function LandingPage({ navigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -468,7 +722,7 @@ export default function LandingPage({ navigate }) {
   const [home, setHome] = useState(null);
   const [pulse, setPulse] = useState(null);
   const [selected, setSelected] = useState("timi");
-  const [storyIndex, setStoryIndex] = useState(0);
+  const [insightTab, setInsightTab] = useState("Overview");
   const [email, setEmail] = useState("");
   const [loopNote, setLoopNote] = useState("");
   const [heroQuery, setHeroQuery] = useState("");
@@ -476,8 +730,6 @@ export default function LandingPage({ navigate }) {
   const [searchLive, setSearchLive] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
   const searchRef = useRef(null);
-  const storyRef = useRef(null);
-  const storyLock = useRef(0);
 
   const go = (page) => {
     setMenuOpen(false);
@@ -542,15 +794,22 @@ export default function LandingPage({ navigate }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/homepage").then(response => response.ok ? response.json() : null).catch(() => null),
-      fetch("/api/market-pulse").then(response => response.ok ? response.json() : null).catch(() => null),
-    ]).then(([homepage, market]) => {
-      if (!active) return;
-      setHome(homepage);
-      setPulse(market);
-    });
-    return () => { active = false; };
+    const load = () => {
+      Promise.all([
+        fetch("/api/homepage").then(response => response.ok ? response.json() : null).catch(() => null),
+        fetch("/api/market-pulse").then(response => response.ok ? response.json() : null).catch(() => null),
+      ]).then(([homepage, market]) => {
+        if (!active) return;
+        setHome(homepage);
+        setPulse(market);
+      });
+    };
+    load();
+    const timer = window.setInterval(load, 60000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -587,55 +846,13 @@ export default function LandingPage({ navigate }) {
     { icon: "refresh", value: growth, label: "Network growth" },
   ];
 
-  const showStory = (index) => {
-    const next = Math.max(0, Math.min(STORIES.length - 1, index));
-    const scroller = storyRef.current;
-    storyLock.current = Date.now() + 800;
-    setStoryIndex(next);
-    if (!scroller) return;
-    const card = scroller.querySelectorAll("[data-story]")[next];
-    if (!card) return;
-    const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scroller.scrollTo({ left: Math.min(card.offsetLeft, max), behavior: reduce ? "auto" : "smooth" });
-  };
-
-  useEffect(() => {
-    const scroller = storyRef.current;
-    if (!scroller) return undefined;
-    let frame = 0;
-    const sync = () => {
-      if (Date.now() < storyLock.current) return;
-      const cards = [...scroller.querySelectorAll("[data-story]")];
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      if (scroller.scrollLeft >= max - 3) {
-        setStoryIndex(cards.length - 1);
-        return;
-      }
-      let best = 0;
-      let bestDist = Infinity;
-      cards.forEach((card, index) => {
-        const dist = Math.abs(card.offsetLeft - scroller.scrollLeft);
-        if (dist < bestDist) {
-          best = index;
-          bestDist = dist;
-        }
-      });
-      setStoryIndex(best);
-    };
-    const onScroll = () => {
-      window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(sync);
-    };
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      scroller.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
   const submitSearch = (event) => {
     event.preventDefault();
+    const field = event.currentTarget.querySelector("input");
+    const term = field && field.value ? field.value.trim() : "";
+    if (term) {
+      try { sessionStorage.setItem("vibr-search-q", term); } catch (error) { /* storage can be blocked */ }
+    }
     go("search");
   };
 
@@ -800,6 +1017,8 @@ export default function LandingPage({ navigate }) {
           </div>
         </section>
 
+        <DataBands go={go} tab={insightTab} setTab={setInsightTab} startups={startups} investors={investors} builders={builders} funding={funding} />
+
         <section className="vh-band" aria-labelledby="vh-discover-title">
           <div className="vh-wrap">
             <div className="vh-block-head">
@@ -888,41 +1107,7 @@ export default function LandingPage({ navigate }) {
             </div>
           </div>
         </section>
-        <section className="vh-band vh-resources-band" id="vh-resources" aria-labelledby="vh-resources-title">
-          <div className="vh-wrap vh-resources">
-            <p className="vh-kicker">RESOURCES &amp; STORIES</p>
-            <h2 id="vh-resources-title">Learn, build and grow</h2>
-            <p className="vh-lede">Guides, founder stories, market insights and practical resources for African builders.</p>
-            <div className="vh-story-stage">
-              <button type="button" className="vh-story-arrow is-prev" aria-label="Previous story" disabled={storyIndex === 0} onClick={() => showStory(storyIndex - 1)}>
-                <Icon name="chevL" size={18} />
-              </button>
-              <div className="vh-story-window" ref={storyRef}>
-                {STORIES.map((story, index) => (
-                  <button type="button" key={story.id} data-story className={index === storyIndex ? "vh-story-card is-current" : "vh-story-card"} onClick={() => go("hackathons")}>
-                    <span className="vh-story-media">
-                      <HdImage name={story.image} alt={story.alt} width={1280} height={720} />
-                      <em className={"vh-story-tag is-" + story.tone}>{story.tag}</em>
-                    </span>
-                    <span className="vh-story-copy">
-                      <strong>{story.title}</strong>
-                      <small>{story.time}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <button type="button" className="vh-story-arrow is-next" aria-label="Next story" disabled={storyIndex === STORIES.length - 1} onClick={() => showStory(storyIndex + 1)}>
-                <Icon name="chevR" size={18} />
-              </button>
-            </div>
-            <div className="vh-dots" role="tablist" aria-label="Story pages">
-              {STORIES.map((story, index) => (
-                <button type="button" key={story.id} className={index === storyIndex ? "is-active" : ""} aria-label={"Show " + story.title} aria-current={index === storyIndex ? "true" : undefined} onClick={() => showStory(index)} />
-              ))}
-            </div>
-            <button type="button" className="vh-soft-pill vh-resources-cta" onClick={() => go("hackathons")}><ArrowLabel>Explore all resources</ArrowLabel></button>
-          </div>
-        </section>
+        <EcosystemBand go={go} />
       </main>
 
       <footer className="vh-footer">
