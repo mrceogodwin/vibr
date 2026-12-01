@@ -40,13 +40,13 @@ module.exports = async function handler(req, res) {
       admin.from("posts").select("id", { count: "exact", head: true }),
       admin.from("collabs").select("id", { count: "exact", head: true }),
       admin.from("bounties").select("id", { count: "exact", head: true }).eq("status", "open"),
-      admin.from("challenges").select("id", { count: "exact", head: true }).in("status", ["upcoming", "live"]),
+      admin.from("challenges").select("id", { count: "exact", head: true }).in("status", ["open", "judging"]),
       admin.from("profiles").select("country").eq("role", "builder").limit(5000),
       resolve(admin.from("posts").select("id,tags").limit(1000)),
       resolve(admin.from("profiles").select("id,full_name,username,country,avatar_url,created_at,role").eq("role", "builder").order("created_at", { ascending: false }).limit(5)),
       resolve(
         admin.from("posts")
-          .select("id,title,description,tags,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country),comments(id)")
+          .select("id,title,description,tags,image_url,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country),comments(id)")
           .order("created_at", { ascending: false })
           .limit(30)
       ),
@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
       resolve(
         admin.from("challenges")
           .select("id,title,description,prize,deadline,status,created_at")
-          .in("status", ["upcoming", "live"])
+          .in("status", ["open", "judging"])
           .order("created_at", { ascending: false })
           .limit(4)
       )
@@ -166,6 +166,7 @@ module.exports = async function handler(req, res) {
         title: post.title,
         description: post.description,
         tags: post.tags || [],
+        image_url: post.image_url || "",
         vote_count: post.vote_count || 0,
         created_at: post.created_at,
         author: {
@@ -190,14 +191,54 @@ module.exports = async function handler(req, res) {
       rank: person.rank || "Seedling"
     }));
 
+    let networkGrowth = null;
+    try {
+      const day = 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const recentStart = new Date(now - 30 * day).toISOString();
+      const previousStart = new Date(now - 60 * day).toISOString();
+      const [recentGrowth, previousGrowth] = await Promise.all([
+        admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", recentStart),
+        admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", previousStart).lt("created_at", recentStart)
+      ]);
+      if (!recentGrowth.error && !previousGrowth.error && previousGrowth.count > 0 && recentGrowth.count !== previousGrowth.count) {
+        const delta = ((recentGrowth.count - previousGrowth.count) / previousGrowth.count) * 100;
+        if (Number.isFinite(delta) && delta !== 0) networkGrowth = Math.round(delta * 10) / 10;
+      }
+    } catch (growthError) {
+      networkGrowth = null;
+    }
+
+    let showcasePhotos = [];
+    try {
+      const { data: photoRows, error: photoError } = await admin
+        .from("profiles")
+        .select("id,full_name,username,avatar_url,role")
+        .or("full_name.ilike.Timi%,full_name.ilike.Ada%,full_name.ilike.Musa%,full_name.ilike.Nana%,username.ilike.timi%,username.ilike.ada%,username.ilike.musa%,username.ilike.nana%")
+        .limit(40);
+      if (!photoError && Array.isArray(photoRows)) {
+        showcasePhotos = photoRows.filter(person => person && person.avatar_url).map(person => ({
+          id: person.id,
+          name: person.full_name || person.username || "",
+          username: person.username || "",
+          avatar_url: person.avatar_url,
+          role: person.role || ""
+        }));
+      }
+    } catch (photoLookupError) {
+      showcasePhotos = [];
+    }
+
     return res.status(200).json({
       stats: {
         builders: builderCount.count || 0,
         projects: projectCount.count || 0,
         collaborations: collabCount.count || 0,
         opportunities: (bountyCount.count || 0) + (challengeCount.count || 0),
-        countries: countries.size
+        countries: countries.size,
+        growth: networkGrowth
       },
+      showcasePhotos,
       discover: {
         projects: projectCount.count || 0,
         investors: investorCount.count || 0,
@@ -212,6 +253,16 @@ module.exports = async function handler(req, res) {
       opportunities: opportunityItems
     });
   } catch (error) {
-    return jsonError(res, error);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({
+      live: false,
+      error: String(error && error.message || "Homepage data is unavailable."),
+      stats: { builders: 0, projects: 0, collaborations: 0, opportunities: 0, countries: 0, growth: 0 },
+      showcasePhotos: [],
+      discover: { investors: 0, people: 0, sectors: [], countries: [], recentPeople: [], funding: { tracked: false } },
+      projects: [],
+      builders: [],
+      opportunities: []
+    });
   }
 };

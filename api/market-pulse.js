@@ -274,7 +274,7 @@ async function buildTickerItems(admin, settings) {
       ? rowsOrThrow(admin.from("collabs").select("id,project,created_at,status,roles").eq("status","open").order("created_at",{ascending:false}).limit(8))
       : Promise.resolve([]),
     selected.has("challenges")
-      ? rowsOrThrow(admin.from("challenges").select("id,title,created_at,status,deadline,prize").in("status",["upcoming","live"]).order("created_at",{ascending:false}).limit(8))
+      ? rowsOrThrow(admin.from("challenges").select("id,title,created_at,status,deadline,prize").in("status",["open","judging"]).order("created_at",{ascending:false}).limit(8))
       : Promise.resolve([]),
     selected.has("builders")
       ? rowsOrThrow(admin.from("profiles").select("id,username,full_name,country,created_at,role").eq("role","builder").order("created_at",{ascending:false}).limit(8))
@@ -374,7 +374,12 @@ module.exports = async function handler(req, res) {
 
     if (req.method === "GET") {
       res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
-      let settings = await readSettings(admin);
+      let settings;
+      try {
+        settings = await readSettings(admin);
+      } catch (settingsError) {
+        return res.status(200).json({ enabled: false, tickerItems: [], live: false });
+      }
       if (settings.enabled && normalizeItems(settings.items).some(item => item.enabled) && !isFresh(settings) && providerKey()) {
         try {
           const refreshed = await refreshQuotes(admin, settings);
@@ -439,6 +444,11 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed." });
   } catch (error) {
+    const publicRead = req.method === "GET" && req.query?.cron !== "1" && req.query?.scope !== "admin";
+    if (publicRead) {
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).json({ enabled: false, tickerItems: [], live: false });
+    }
     if (error?.code === "42P01" || /market_pulse_settings/i.test(error?.message || "")) {
       return res.status(503).json({ error: "Market Pulse database setup is pending. Apply supabase/migrations/202611280002_vibr_market_pulse.sql first." });
     }
