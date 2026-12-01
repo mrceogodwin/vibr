@@ -190,14 +190,54 @@ module.exports = async function handler(req, res) {
       rank: person.rank || "Seedling"
     }));
 
+    let networkGrowth = null;
+    try {
+      const day = 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const recentStart = new Date(now - 30 * day).toISOString();
+      const previousStart = new Date(now - 60 * day).toISOString();
+      const [recentGrowth, previousGrowth] = await Promise.all([
+        admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", recentStart),
+        admin.from("profiles").select("id", { count: "exact", head: true }).gte("created_at", previousStart).lt("created_at", recentStart)
+      ]);
+      if (!recentGrowth.error && !previousGrowth.error && previousGrowth.count > 0 && recentGrowth.count !== previousGrowth.count) {
+        const delta = ((recentGrowth.count - previousGrowth.count) / previousGrowth.count) * 100;
+        if (Number.isFinite(delta) && delta !== 0) networkGrowth = Math.round(delta * 10) / 10;
+      }
+    } catch (growthError) {
+      networkGrowth = null;
+    }
+
+    let showcasePhotos = [];
+    try {
+      const { data: photoRows, error: photoError } = await admin
+        .from("profiles")
+        .select("id,full_name,username,avatar_url,role")
+        .or("full_name.ilike.Timi%,full_name.ilike.Ada%,full_name.ilike.Musa%,full_name.ilike.Nana%,username.ilike.timi%,username.ilike.ada%,username.ilike.musa%,username.ilike.nana%")
+        .limit(40);
+      if (!photoError && Array.isArray(photoRows)) {
+        showcasePhotos = photoRows.filter(person => person && person.avatar_url).map(person => ({
+          id: person.id,
+          name: person.full_name || person.username || "",
+          username: person.username || "",
+          avatar_url: person.avatar_url,
+          role: person.role || ""
+        }));
+      }
+    } catch (photoLookupError) {
+      showcasePhotos = [];
+    }
+
     return res.status(200).json({
       stats: {
         builders: builderCount.count || 0,
         projects: projectCount.count || 0,
         collaborations: collabCount.count || 0,
         opportunities: (bountyCount.count || 0) + (challengeCount.count || 0),
-        countries: countries.size
+        countries: countries.size,
+        growth: networkGrowth
       },
+      showcasePhotos,
       discover: {
         projects: projectCount.count || 0,
         investors: investorCount.count || 0,
