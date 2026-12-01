@@ -81,10 +81,10 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-search-pop input { flex:1; min-width:0; height:42px; padding:0 14px; border-radius:999px; border:1px solid var(--line); background:#16161b; color:#fff; }
 .vh-search-pop button { height:42px; padding:0 16px; border-radius:999px; background:#7c3aed; color:#fff; font-weight:700; }
 
-.vh-hero { position:relative; overflow:hidden; height:64vh; min-height:640px; }
+.vh-hero { position:relative; overflow:hidden; height:700px; }
 .vh-hero-grid { position:static; width:100%; height:100%; margin:0; padding:0; display:block; }
 .vh-hero-copy {
-  position:absolute; z-index:4; left:3vw; top:7vh; width:28vw; max-width:520px;
+  position:absolute; z-index:4; left:40px; top:75px; width:400px;
   display:flex; flex-direction:column; align-items:flex-start; gap:10px; min-width:0;
 }
 .vh-hero-pill,.vh-hero h1,.vh-hero-copy .vh-lede,.vh-hero-actions,.vh-trust { position:relative; left:auto; top:auto; width:auto; }
@@ -95,11 +95,10 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   background:#141418; border:1px solid rgba(255,255,255,.1); color:#eee; font-size:0.85vw; font-weight:650;
 }
 .vh-hero-pill svg { color:#c084fc; }
-.vh-hero h1 { margin:0; width:100%; font-size:clamp(28px,2.15vw,40px); line-height:0.98; letter-spacing:-.045em; font-weight:800; max-width:none; }
+.vh-hero h1 { margin:0; width:100%; font-size:56px; line-height:1; letter-spacing:-.05em; font-weight:800; max-width:none; }
 .vh-headline-visual { display:block; }
-.vh-rotator { position:relative; display:inline-block; vertical-align:baseline; }
-.vh-rotator-sizer { visibility:hidden; white-space:nowrap; }
-.vh-rotator-live { position:absolute; left:0; top:0; display:inline-flex; align-items:baseline; white-space:nowrap; }
+.vh-hl-line { display:block; }
+.vh-hl-line:first-child { white-space:nowrap; }
 .vh-rotator-word {
   background:linear-gradient(180deg,#f3e8ff 0%,#c084fc 42%,#7c3aed 100%);
   -webkit-background-clip:text; background-clip:text; color:transparent;
@@ -152,24 +151,24 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 
 .vh-hero-aside { position:static; padding:0; }
 .vh-character {
-  position:absolute; z-index:5; left:32vw; top:1.6vh; width:17vw; height:58vh;
-  display:block; pointer-events:none;
+  position:absolute; z-index:5; left:33%; top:75px; width:17%; bottom:0; height:auto;
+  display:block; pointer-events:none; overflow:hidden;
 }
 .vh-character::before {
   content:""; position:absolute; inset:18% 8% 20% 10%; z-index:-1;
   background:radial-gradient(circle at 60% 40%,rgba(124,58,237,.28),transparent 68%);
   filter:blur(18px);
 }
-.vh-character picture,.vh-character img { width:100%; height:100%; max-width:none; object-fit:contain; object-position:center bottom; display:block; }
+.vh-character picture,.vh-character img { width:100%; height:100%; max-width:none; object-fit:cover; object-position:center top; display:block; }
 .vh-globe {
   position:absolute; z-index:1; pointer-events:none;
-  width:50vh; height:50vh; left:calc(74vw - 25vh); top:calc(56.5vh - 25vh);
+  width:560px; height:560px; left:58%; bottom:-220px; top:auto;
   -webkit-mask-image:radial-gradient(ellipse 72% 68% at 50% 46%,#000 30%,transparent 74%);
   mask-image:radial-gradient(ellipse 72% 68% at 50% 46%,#000 30%,transparent 74%);
 }
 .vh-globe img { width:100%; height:auto; display:block; }
 .vh-pulse {
-  position:absolute; z-index:6; left:50vw; top:1.2vh; width:44vw; height:40px; margin:0;
+  position:absolute; z-index:6; left:50%; top:108px; width:44%; height:38px; margin:0;
   display:flex; align-items:center; gap:10px; min-width:0;
   padding:0 10px 0 14px; border-radius:999px;
   background:#121216; border:1px solid rgba(255,255,255,.08);
@@ -189,7 +188,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 .vh-pulse-more { flex:none; color:#9a9aa6; font-size:13px; font-weight:650; padding-right:4px; }
 .vh-hero-aside { position:relative; z-index:4; padding:0; min-width:0; }
 .vh-stats {
-  position:absolute; z-index:4; left:50vw; top:8vh; width:44vw; height:22.5vh; margin:0;
+  position:absolute; z-index:4; left:50%; top:156px; width:44%; height:230px; margin:0;
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:1fr 1fr; gap:8px;
 }
 .vh-stat {
@@ -345,9 +344,9 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   letter-spacing:-.05em; line-height:.9; white-space:nowrap;
 }
 .vh-giant-line.is-vibr { color:#f4f4f6; }
-.vh-giant-line.is-vibr .vh-giant-letters { font-size:clamp(72px, 39.2cqw, 560px); }
+.vh-giant-line.is-vibr .vh-giant-letters { font-size:clamp(80px, 13vw, 200px); }
 .vh-giant-line.is-africa { color:#0083F9; }
-.vh-giant-line.is-africa .vh-giant-letters { font-size:clamp(56px, 25.4cqw, 400px); }
+.vh-giant-line.is-africa .vh-giant-letters { font-size:clamp(56px, 8.8vw, 140px); }
 .vh-giant-letter {
   position:relative; display:inline-block; will-change:transform;
   transition:transform .62s cubic-bezier(.2,1.15,.32,1);
@@ -599,7 +598,7 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   .vh-hero-pill,.vh-hero h1,.vh-hero-copy .vh-lede,.vh-hero-actions,.vh-trust,.vh-stats {
     position:relative; left:auto; top:auto; width:auto; height:auto;
   }
-  .vh-hero h1 { font-size:clamp(34px,8vw,48px); }
+  .vh-hero h1 { font-size:clamp(36px, 9.2vw, 48px); }
   .vh-hero-copy { position:relative; left:auto; top:auto; display:flex; flex-direction:column; gap:12px; order:1; width:100%; max-width:none; }
   .vh-hero-copy .vh-lede { font-size:15px; max-width:none; }
   .vh-hero-aside { display:flex; flex-direction:column; gap:12px; order:3; width:100%; }
@@ -639,8 +638,6 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
   .vh-block-head,.vh-title-row { flex-direction:column; align-items:flex-start; }
   .vh-sectors,.vh-stats,.vh-insight-grid,.vh-mini-grid,.vh-learn-grid { grid-template-columns:1fr; }
   .vh-people-grid { grid-template-columns:1fr 1fr; }
-  .vh-giant-line.is-vibr .vh-giant-letters { font-size:clamp(42px, 16vw, 76px); }
-  .vh-giant-line.is-africa .vh-giant-letters { font-size:clamp(32px, 11vw, 56px); }
   .vh-footer { overflow:visible; }
   .vh-ecosystem > div { max-width:100%; }
   .vh-studio-main .vh-block-head { grid-template-columns:1fr; }

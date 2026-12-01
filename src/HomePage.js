@@ -696,12 +696,9 @@ function HeroHeadline({ reduceMotion, onReady }) {
   return (
     <h1 id="vh-headline" aria-label="Africa’s next big thing starts on VIBR.">
       <span className="vh-headline-visual" aria-hidden="true">
-        Africa’s next big{" "}
-        <span className="vh-rotator">
-          <span className="vh-rotator-sizer">success story</span>
-          <span className="vh-rotator-live"><span className="vh-rotator-word">{typed}</span>{reduceMotion ? null : <i className="vh-headline-caret" />}</span>
-        </span>
-        {" "}starts on VIBR.
+        <span className="vh-hl-line">Africa’s next big</span>
+        <span className="vh-hl-line"><span className="vh-rotator-word">{typed || "thing"}</span>{reduceMotion ? null : <i className="vh-headline-caret" />}<span> starts on</span></span>
+        <span className="vh-hl-line">VIBR.</span>
       </span>
     </h1>
   );
