@@ -151,34 +151,34 @@ body.vh-flagship-on::-webkit-scrollbar-thumb { background:#3a3a42; }
 
 .vh-hero-aside { position:static; padding:0; }
 .vh-character {
-  position:absolute; z-index:3; left:32.2%; top:114px; width:14.5%; height:auto; aspect-ratio:864/1152;
+  position:absolute; z-index:3; left:27.2%; top:114px; width:26.4%; height:auto; aspect-ratio:864/1152;
   display:block; pointer-events:none; overflow:visible; background:transparent;
 }
 .vh-character::before {
-  content:""; position:absolute; inset:6% -8% 22% -8%; z-index:-1;
-  background:radial-gradient(circle at 58% 32%, rgba(192,132,252,.55), rgba(124,58,237,.22) 42%, transparent 68%);
+  content:""; position:absolute; inset:8% -6% 10% -6%; z-index:-1;
+  background:radial-gradient(circle at 62% 38%, rgba(192,132,252,.45), rgba(124,58,237,.16) 46%, transparent 70%);
   filter:blur(18px);
 }
 .vh-character picture,.vh-character img {
   width:100%; height:100%; max-width:none; display:block; background:transparent;
   object-fit:contain; object-position:center top;
-  -webkit-mask-image:linear-gradient(to bottom, #000 70%, transparent);
-  mask-image:linear-gradient(to bottom, #000 70%, transparent);
+  -webkit-mask-image:linear-gradient(to bottom, #000 88%, transparent);
+  mask-image:linear-gradient(to bottom, #000 88%, transparent);
 }
 .vh-globe {
   position:absolute; z-index:1; pointer-events:none;
-  width:980px; height:680px; left:24%; top:368px;
+  width:860px; height:500px; left:45%; top:400px;
 }
 .vh-globe::before {
-  content:""; position:absolute; z-index:0; left:-8%; right:-6%; top:-6%; height:82%;
-  background:radial-gradient(ellipse 70% 60% at 54% 40%, rgba(233,213,255,.7), rgba(168,85,247,.5) 36%, rgba(109,40,217,.22) 58%, transparent 76%);
-  filter:blur(28px); pointer-events:none;
+  content:""; position:absolute; z-index:0; left:14%; right:0; top:4%; height:58%;
+  background:radial-gradient(ellipse 72% 68% at 70% 40%, rgba(192,132,252,.34), rgba(124,58,237,.14) 44%, transparent 72%);
+  filter:blur(18px); pointer-events:none;
 }
 .vh-globe img {
-  position:relative; z-index:1; width:100%; height:100%; display:block; object-fit:cover; object-position:center 18%;
-  filter:brightness(1.5) contrast(1.28) saturate(1.45);
-  -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 14%, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 10%, #000 82%, transparent 100%);
-  mask-image:linear-gradient(180deg, transparent 0%, #000 14%, #000 70%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 10%, #000 82%, transparent 100%);
+  position:relative; z-index:1; width:100%; height:100%; display:block; object-fit:cover; object-position:center 22%;
+  filter:brightness(1.08) contrast(1.12) saturate(1.08);
+  -webkit-mask-image:linear-gradient(180deg, transparent 0%, #000 9%, #000 82%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 5%, #000 100%);
+  mask-image:linear-gradient(180deg, transparent 0%, #000 9%, #000 82%, transparent 100%), linear-gradient(90deg, transparent 0%, #000 5%, #000 100%);
   -webkit-mask-composite:source-in; mask-composite:intersect;
 }
 .vh-pulse {
