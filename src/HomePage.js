@@ -10,10 +10,27 @@ const NAV = [
 ];
 
 const TICKER_FALLBACK = [
-  "New project: ZuriPay",
-  "New builder joined",
-  "Funding: $300K Seed",
+  { icon: "rocket", text: "New project: ZuriPay" },
+  { icon: "user", text: "New builder: Ada K." },
+  { icon: "layers", text: "Funding: $300K Seed" },
+  { icon: "briefcase", text: "Opportunity: Product Designer" },
+  { icon: "heart", text: "Discussion: AI in Africa" },
+  { icon: "rocket", text: "New project: Mino Markets" },
+  { icon: "user", text: "New builder: Timi O." },
+  { icon: "layers", text: "Funding: $1.2M Seed" },
+  { icon: "briefcase", text: "Opportunity: Frontend Engineer" },
+  { icon: "heart", text: "Discussion: Climate in Kenya" },
 ];
+
+const SEARCH_PHRASES = [
+  'Try "AI startups in Africa"',
+  'Try "Fintech founders in Lagos"',
+  'Try "Investors in Nairobi"',
+  'Try "HealthTech projects in Ghana"',
+  'Try "Designers in Accra"',
+];
+
+const TOPICS = ["AI & Data", "Fintech", "HealthTech", "EdTech", "Climate", "SaaS"];
 
 const SECTORS = [
   { name: "AI & Data", fallback: 1420, icon: "users", tone: "purple", keys: ["ai & data", "ai"] },
@@ -25,10 +42,10 @@ const SECTORS = [
 ];
 
 const BUILDERS = [
-  { id: "timi", name: "Timi O.", role: "Founder", avatar: "avatar-timi", photo: "photo-timi", pattern: /^timi(\b|[\s._-]|$)/i },
-  { id: "ada", name: "Ada K.", role: "Product", avatar: "avatar-ada", photo: "photo-ada", pattern: /^ada(\b|[\s._-]|$)/i },
-  { id: "musa", name: "Musa B.", role: "Investor", avatar: "avatar-musa", photo: "photo-musa", pattern: /^musa(\b|[\s._-]|$)/i },
-  { id: "nana", name: "Nana A.", role: "Designer", avatar: "avatar-nana", photo: "photo-nana", pattern: /^nana(\b|[\s._-]|$)/i },
+  { id: "timi", name: "Timi O.", role: "Founder", avatar: "avatar-timi", photo: "photo-1" },
+  { id: "ada", name: "Ada K.", role: "Product", avatar: "avatar-ada", photo: "photo-2" },
+  { id: "musa", name: "Musa B.", role: "Investor", avatar: "avatar-musa", photo: "photo-3" },
+  { id: "nana", name: "Nana A.", role: "Designer", avatar: "avatar-nana", photo: "photo-4" },
 ];
 
 const STORIES = [
@@ -84,57 +101,50 @@ function sectorCount(sectors, sector) {
   return positive(row?.count) ?? sector.fallback;
 }
 
-function photoPools(home) {
-  const pools = [];
-  if (Array.isArray(home?.showcasePhotos)) pools.push(...home.showcasePhotos);
-  if (Array.isArray(home?.builders)) {
-    home.builders.forEach(person => pools.push({
-      name: person.full_name || person.username || "",
-      username: person.username || "",
-      avatar_url: person.avatar_url || "",
-    }));
-  }
-  if (Array.isArray(home?.discover?.recentPeople)) pools.push(...home.discover.recentPeople);
-  return pools;
-}
-
-function matchPhoto(pools, pattern) {
-  const person = pools.find(entry => pattern.test(String(entry?.name || entry?.full_name || "").trim()) || pattern.test(String(entry?.username || "").trim()));
-  const url = String(person?.avatar_url || "").trim();
-  if (!url || url === "null" || url === "undefined") return "";
-  return url;
-}
-
 function tickerItems(home, pulse) {
   const items = [];
-  const push = (value) => {
+  const push = (icon, value) => {
     const clean = cleanTicker(value);
-    if (clean && !items.includes(clean)) items.push(clean);
+    if (!clean || items.some(item => item.text === clean)) return;
+    items.push({ icon, text: clean });
   };
   (Array.isArray(pulse?.tickerItems) ? pulse.tickerItems : []).forEach(item => {
     if (item?.type === "market") {
       if (positive(item.price) == null) return;
-      push(item.label || item.symbol);
+      push("layers", item.label || item.symbol);
       return;
     }
-    if (item?.type === "projects" || item?.type === "bounties" || item?.type === "collaborations") {
+    if (item?.type === "projects") {
       const title = cleanTicker(item.title);
-      if (title) push(item.type === "projects" ? "New project: " + title : title);
+      if (title) push("rocket", "New project: " + title);
+      return;
+    }
+    if (item?.type === "bounties" || item?.type === "collaborations") {
+      const title = cleanTicker(item.title);
+      if (title) push("briefcase", "Opportunity: " + title);
       return;
     }
     if (item?.type === "builders") {
-      push("New builder joined");
+      push("user", "New builder joined");
       return;
     }
-    push(item?.title);
+    const title = cleanTicker(item?.title);
+    if (!title) return;
+    if (/discussion/i.test(title)) push("heart", title);
+    else if (/fund/i.test(title)) push("layers", title);
+    else push("bolt", title);
   });
-  if (!items.length) {
+  if (items.length < 5) {
     (Array.isArray(home?.projects) ? home.projects : []).slice(0, 4).forEach(project => {
       const title = cleanTicker(project.title);
-      if (title) push("New project: " + title);
+      if (title) push("rocket", "New project: " + title);
     });
   }
-  return items.length ? items.slice(0, 8) : TICKER_FALLBACK;
+  TICKER_FALLBACK.forEach(item => {
+    if (items.length >= TICKER_FALLBACK.length) return;
+    push(item.icon, item.text);
+  });
+  return items.length ? items : TICKER_FALLBACK;
 }
 
 function Icon({ name, size = 22 }) {
@@ -155,6 +165,9 @@ function Icon({ name, size = 22 }) {
     refresh: <><path d="M20 12a8 8 0 0 1-13.5 5.8" /><path d="M4 12a8 8 0 0 1 13.5-5.8" /><path d="M16 6h2.2V3.6M8 18H5.8v2.4" /></>,
     chart: <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />,
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Z" /><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3" /></>,
+    rocket: <><path d="M14 14.5 9.5 19l-1.2-3.3L5 14.5 9.5 10" /><path d="M14 10c2.8-2.8 6.2-4 8.5-4.2-.2 2.3-1.4 5.7-4.2 8.5L14 10Z" /><path d="M9.5 10 14 14.5c-2.2 1.2-4.4 1.6-6.2.8-.8-1.8-.4-4 .8-6.2Z" /><circle cx="16.2" cy="7.8" r="1" /></>,
+    user: <><circle cx="12" cy="8" r="3" /><path d="M5.2 19.2v-.6a4.8 4.8 0 0 1 4.8-4.6h4a4.8 4.8 0 0 1 4.8 4.6v.6" /></>,
+    briefcase: <><rect x="3" y="7" width="18" height="12" rx="2" /><path d="M8 7V5.8A1.8 1.8 0 0 1 9.8 4h4.4A1.8 1.8 0 0 1 16 5.8V7M3 12h18" /></>,
     chevL: <path d="m14.5 6-6 6 6 6" />,
     chevR: <path d="m9.5 6 6 6-6 6" />,
   };
@@ -170,13 +183,6 @@ function HdImage({ name, alt, className, priority = false, width = 800, height =
       <img src={base + "-2x.webp"} alt={alt} width={width} height={height} loading={priority ? "eager" : "lazy"} decoding="async" />
     </picture>
   );
-}
-
-function RealPhoto({ src, name, alt }) {
-  const [failed, setFailed] = useState(!src);
-  useEffect(() => { setFailed(!src); }, [src]);
-  if (failed) return <HdImage name={name} alt={alt} width={512} height={512} />;
-  return <img src={src} alt={alt} width={512} height={512} referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 
 function Verified() {
@@ -216,62 +222,30 @@ function Flag({ code }) {
 function Logos() {
   return (
     <div className="vh-logos" aria-label="Trusted by African builders">
-      <svg className="vh-logo" viewBox="0 0 78 28" role="img" aria-label="aws"><text x="2" y="16" fill="currentColor">aws</text><path d="M8 19c10 7 36 7 50-2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /><path d="M52 14.5 60 18l-6 4.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      <svg className="vh-logo vh-logo-google" viewBox="0 0 92 28" role="img" aria-label="Google"><text x="0" y="18" fill="currentColor">Google</text></svg>
-      <svg className="vh-logo vh-logo-ms" viewBox="0 0 132 28" role="img" aria-label="Microsoft"><rect x="0" y="4" width="8" height="8" fill="currentColor" /><rect x="10" y="4" width="8" height="8" fill="currentColor" /><rect x="0" y="14" width="8" height="8" fill="currentColor" /><rect x="10" y="14" width="8" height="8" fill="currentColor" /><text x="24" y="18" fill="currentColor">Microsoft</text></svg>
-      <svg className="vh-logo vh-logo-wave" viewBox="0 0 148 28" role="img" aria-label="Flutterwave"><path d="M2 16c3-5 6-5 9 0s6 5 9 0 6-5 9 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><text x="34" y="18" fill="currentColor">Flutterwave</text></svg>
+      <svg className="vh-logo" viewBox="0 0 92 36" role="img" aria-label="aws"><text x="0" y="20" fill="#fff">aws</text><path d="M6 24c12 8 46 8 64-2" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" /><path d="M62 18.5 74 24l-8 6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg className="vh-logo" viewBox="0 0 118 36" role="img" aria-label="Google"><text x="0" y="24" fill="#fff">Google</text></svg>
+      <svg className="vh-logo" viewBox="0 0 168 36" role="img" aria-label="Microsoft"><rect x="0" y="6" width="10" height="10" fill="#fff" /><rect x="13" y="6" width="10" height="10" fill="#fff" /><rect x="0" y="19" width="10" height="10" fill="#fff" /><rect x="13" y="19" width="10" height="10" fill="#fff" /><text x="30" y="24" fill="#fff">Microsoft</text></svg>
+      <svg className="vh-logo" viewBox="0 0 196 36" role="img" aria-label="Flutterwave"><path d="M2 20c4-7 8-7 12 0s8 7 12 0 8-7 12 0" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /><text x="46" y="24" fill="#fff">Flutterwave</text></svg>
     </div>
   );
 }
 
 function Globe() {
   return (
-    <svg className="vh-globe" viewBox="0 0 640 640" aria-hidden="true">
-      <defs>
-        <radialGradient id="vh-globe-shade" cx="42%" cy="28%" r="72%">
-          <stop offset="0%" stopColor="#F5E9FF" stopOpacity=".95" />
-          <stop offset="16%" stopColor="#D8B4FE" stopOpacity=".8" />
-          <stop offset="40%" stopColor="#7C3AED" stopOpacity=".55" />
-          <stop offset="68%" stopColor="#3B0764" stopOpacity=".42" />
-          <stop offset="100%" stopColor="#14081F" stopOpacity=".05" />
-        </radialGradient>
-        <filter id="vh-globe-glow" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="14" />
-        </filter>
-        <clipPath id="vh-sphere"><circle cx="330" cy="300" r="214" /></clipPath>
-        <clipPath id="vh-africa">
-          <path d="M250 118c18-16 42-18 58-6 14-10 36-8 48 8 16 6 28 22 26 40 18 8 28 26 20 44 16 14 14 34 2 48 12 20 6 40-10 52 8 22 2 46-16 60-6 22-18 40-28 58-14 16-34 18-46 4-8-16-18-34-30-46-16-10-34-22-40-40-14-8-28-28-24-48-12-14-8-36 8-48-6-20 4-40 22-50 4-18 18-30 38-26z" />
-        </clipPath>
-        <pattern id="vh-dots" width="8" height="8" patternUnits="userSpaceOnUse">
-          <circle cx="1.5" cy="1.5" r="1.25" fill="#F4E8FF" />
-        </pattern>
-        <pattern id="vh-dots-dim" width="11" height="11" patternUnits="userSpaceOnUse">
-          <circle cx="1.4" cy="1.4" r=".7" fill="#C4B5FD" />
-        </pattern>
-      </defs>
-      <ellipse cx="330" cy="318" rx="250" ry="86" fill="none" stroke="#A78BFA" strokeOpacity=".28" transform="rotate(-18 330 318)" />
-      <circle cx="330" cy="300" r="236" fill="#7C3AED" opacity=".22" filter="url(#vh-globe-glow)" />
-      <circle cx="330" cy="300" r="214" fill="url(#vh-globe-shade)" />
-      <g clipPath="url(#vh-sphere)" fill="none" stroke="#E9D5FF" strokeOpacity=".28" strokeWidth="1.1">
-        <ellipse cx="330" cy="300" rx="214" ry="48" />
-        <ellipse cx="330" cy="300" rx="214" ry="110" />
-        <ellipse cx="330" cy="300" rx="214" ry="168" />
-        <ellipse cx="330" cy="250" rx="180" ry="36" />
-        <ellipse cx="330" cy="360" rx="176" ry="34" />
-        <ellipse cx="330" cy="300" rx="54" ry="214" />
-        <ellipse cx="330" cy="300" rx="112" ry="214" />
-        <ellipse cx="330" cy="300" rx="168" ry="214" />
-        <path d="M116 300h428M330 86v428" />
-      </g>
-      <g clipPath="url(#vh-sphere)">
-        <rect x="90" y="70" width="480" height="460" fill="url(#vh-dots-dim)" opacity=".55" />
-      </g>
-      <g clipPath="url(#vh-africa)">
-        <rect x="180" y="90" width="220" height="280" fill="url(#vh-dots)" />
-      </g>
-      <circle cx="330" cy="300" r="214" fill="none" stroke="#F5E9FF" strokeOpacity=".45" strokeWidth="1.4" />
-      <path d="M168 214c46-78 150-112 250-78" fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    <picture className="vh-globe">
+      <source type="image/avif" srcSet="/home/flagship/globe-1x.avif 1x, /home/flagship/globe-2x.avif 2x" />
+      <source type="image/webp" srcSet="/home/flagship/globe-1x.webp 1x, /home/flagship/globe-2x.webp 2x" />
+      <img src="/home/flagship/globe-2x.webp" alt="" width={1280} height={720} decoding="async" />
+    </picture>
+  );
+}
+
+function Wordmark() {
+  return (
+    <span className="vh-wordmark-lockup">
+      <span className="vh-wordmark-letters">VIBR</span>
+      <i className="vh-wordmark-dot" aria-hidden="true" />
+    </span>
   );
 }
 
@@ -283,16 +257,16 @@ function ArrowLabel({ children }) {
 // by setting webm / hevc / sheet on each walker. Paths stay null until those files exist
 // so the page does not request missing media.
 const WALKERS = [
-  { id: "walker-01", label: "Young builder with a backpack", facing: "right", fallback: "walker-01", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 24, delay: -2, travel: "right", pause: false, wave: false, height: 128, rest: "3%" },
-  { id: "walker-02", label: "Builder with a tote bag", facing: "right", fallback: "walker-02", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 30, delay: -11, travel: "right", pause: false, wave: false, height: 142, rest: "14%" },
-  { id: "walker-03", label: "Builder in an orange hoodie, waving", facing: "right", fallback: "walker-03", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 22, delay: -6, travel: "right", pause: true, wave: true, height: 164, rest: "24%" },
-  { id: "walker-04", label: "Shorter builder with a backpack", facing: "right", fallback: "walker-04", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 18, delay: -4, travel: "left", pause: false, wave: false, height: 112, rest: "33%" },
-  { id: "walker-05", label: "Builder with purple headphones", facing: "right", fallback: "walker-05", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 28, delay: -16, travel: "right", pause: false, wave: false, height: 156, rest: "42%" },
-  { id: "walker-06", label: "Builder looking at a phone", facing: "right", fallback: "walker-06", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 20, delay: -1, travel: "left", pause: false, wave: false, height: 146, rest: "52%" },
-  { id: "walker-07", label: "Builder in a cap and sunglasses", facing: "right", fallback: "walker-07", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 26, delay: -13, travel: "right", pause: false, wave: false, height: 158, rest: "61%" },
-  { id: "walker-08", label: "Builder carrying a laptop", facing: "right", fallback: "walker-08", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 33, delay: -20, travel: "right", pause: true, wave: false, height: 152, rest: "71%" },
-  { id: "walker-09", label: "Builder in a gray hoodie", facing: "right", fallback: "walker-09", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 19, delay: -8, travel: "left", pause: false, wave: false, height: 134, rest: "80%" },
-  { id: "walker-10", label: "Builder with a coffee cup", facing: "right", fallback: "walker-10", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 27, delay: -15, travel: "right", pause: true, wave: false, height: 140, rest: "89%" },
+  { id: "walker-01", label: "Young builder with a backpack", fallback: "walker-01", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 26, delay: 0, travel: "right", pause: false, height: 112, ratio: 0.6, step: 0.46, slot: "3%", z: 2 },
+  { id: "walker-02", label: "Builder with a tote bag", fallback: "walker-02", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 29, delay: -5.8, travel: "left", pause: false, height: 116, ratio: 0.556, step: 0.5, slot: "13%", z: 3 },
+  { id: "walker-03", label: "Builder in an orange hoodie", fallback: "walker-03", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 30, delay: -12, travel: "right", pause: true, height: 120, ratio: 0.593, step: 0.52, slot: "23%", z: 4 },
+  { id: "walker-04", label: "Shorter builder with a backpack", fallback: "walker-04", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 33, delay: -19.8, travel: "left", pause: false, height: 106, ratio: 0.565, step: 0.56, slot: "33%", z: 2 },
+  { id: "walker-05", label: "Builder with headphones", fallback: "walker-05", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 24, delay: -14.4, travel: "right", pause: false, height: 118, ratio: 0.574, step: 0.44, slot: "43%", z: 3 },
+  { id: "walker-06", label: "Builder looking at a phone", fallback: "walker-06", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 25, delay: 0, travel: "left", pause: false, height: 110, ratio: 0.538, step: 0.48, slot: "53%", z: 3 },
+  { id: "walker-07", label: "Builder in a cap", fallback: "walker-07", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 28, delay: -5.6, travel: "right", pause: false, height: 114, ratio: 0.511, step: 0.5, slot: "63%", z: 4 },
+  { id: "walker-08", label: "Builder carrying a laptop", fallback: "walker-08", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 31, delay: -12.4, travel: "left", pause: true, height: 112, ratio: 0.564, step: 0.54, slot: "73%", z: 2 },
+  { id: "walker-09", label: "Builder in a gray hoodie", fallback: "walker-09", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 32, delay: -25.6, travel: "right", pause: false, height: 108, ratio: 0.586, step: 0.58, slot: "83%", z: 2 },
+  { id: "walker-10", label: "Builder with a coffee cup", fallback: "walker-10", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 27, delay: -21.6, travel: "left", pause: true, height: 110, ratio: 0.55, step: 0.5, slot: "92%", z: 3 },
 ];
 
 function WalkerMedia({ walker }) {
@@ -309,6 +283,114 @@ function WalkerMedia({ walker }) {
     return <span className="vh-sheet" style={{ backgroundImage: "url(" + walker.sheet + ")", "--frames": walker.frames, "--fw": walker.frameWidth + "px" }} />;
   }
   return <HdImage name={walker.fallback} alt="" width={480} height={860} />;
+}
+
+function GiantLine({ text, tone }) {
+  return (
+    <span className={"vh-giant-line is-" + tone}>
+      <span className="vh-giant-letters" aria-hidden="true">
+        {text.split("").map((char, index) => (
+          <span className="vh-giant-letter" key={tone + index}>
+            <span className="vh-giant-base">{char}</span>
+            <span className="vh-giant-glow" aria-hidden="true">{char}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function GiantWordmark() {
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (reduce.matches || !fine.matches) return undefined;
+
+    const letters = [...root.querySelectorAll(".vh-giant-letter")];
+    const glows = letters.map(letter => letter.querySelector(".vh-giant-glow"));
+    const spot = root.querySelector(".vh-giant-spot");
+    let centers = [];
+    let frame = 0;
+    let tracking = false;
+    let point = { x: 0, y: 0 };
+
+    const measure = () => {
+      centers = letters.map(letter => {
+        const rect = letter.getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height * 0.72 };
+      });
+    };
+
+    const paint = () => {
+      frame = 0;
+      if (!tracking) return;
+      const bounds = root.getBoundingClientRect();
+      if (spot) spot.style.transform = "translate3d(" + (point.x - bounds.left) + "px," + (point.y - bounds.top) + "px,0)";
+      letters.forEach((letter, index) => {
+        const center = centers[index];
+        if (!center) return;
+        const dx = point.x - center.x;
+        const dy = point.y - center.y;
+        const dist = Math.hypot(dx, dy);
+        const reach = 220;
+        const influence = dist >= reach ? 0 : Math.cos((dist / reach) * Math.PI * 0.5);
+        const lift = influence * 7;
+        const magX = Math.max(-6, Math.min(6, dx * 0.04 * influence));
+        const scale = 1 + influence * 0.032;
+        letter.style.transform = "translate3d(" + magX.toFixed(2) + "px," + (-lift).toFixed(2) + "px,0) scale(" + scale.toFixed(3) + ")";
+        if (glows[index]) glows[index].style.opacity = influence.toFixed(3);
+      });
+    };
+
+    const onEnter = () => {
+      measure();
+      tracking = true;
+      root.classList.add("is-tracking");
+    };
+    const onMove = (event) => {
+      if (!tracking) onEnter();
+      point = { x: event.clientX, y: event.clientY };
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    };
+    const onLeave = () => {
+      tracking = false;
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      root.classList.remove("is-tracking");
+      letters.forEach(letter => { letter.style.transform = ""; });
+      glows.forEach(glow => { if (glow) glow.style.opacity = ""; });
+      if (spot) spot.style.transform = "translate3d(-480px,-480px,0)";
+    };
+
+    root.addEventListener("pointerenter", onEnter);
+    root.addEventListener("pointermove", onMove);
+    root.addEventListener("pointerleave", onLeave);
+    window.addEventListener("resize", measure);
+    const fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(measure).catch(() => {});
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      root.removeEventListener("pointerenter", onEnter);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  return (
+    <div className="vh-wrap vh-giant-wrap">
+      <div className="vh-giant" ref={rootRef} aria-label="VIBR Africa">
+        <span className="vh-giant-spot" aria-hidden="true" />
+        <GiantLine text="VIBR" tone="vibr" />
+        <GiantLine text="AFRICA" tone="africa" />
+        <p className="vh-giant-kicker"><span>— Built by Africa, for the world</span></p>
+      </div>
+    </div>
+  );
 }
 
 function WalkerParade() {
@@ -355,11 +437,11 @@ function WalkerParade() {
       {WALKERS.map(walker => (
         <div
           key={walker.id}
-          className={"vh-walker" + (walker.travel === "left" ? " is-left" : "") + (walker.pause ? " is-pause" : "") + (walker.wave ? " is-wave" : "")}
-          style={{ "--dur": walker.duration + "s", "--delay": walker.delay + "s", "--h": walker.height + "px", "--rest": walker.rest }}
+          className={"vh-walker" + (walker.travel === "left" ? " is-left" : "") + (walker.pause ? " is-pause" : "")}
+          style={{ "--dur": walker.duration + "s", "--delay": walker.delay + "s", "--h": walker.height + "px", "--ratio": walker.ratio, "--step": walker.step + "s", "--slot": walker.slot, "--z": walker.z }}
         >
           <div className="vh-walker-bob">
-            <div className="vh-walker-wave">
+            <div className="vh-walker-sway">
               <WalkerMedia walker={walker} />
             </div>
           </div>
@@ -389,6 +471,10 @@ export default function LandingPage({ navigate }) {
   const [storyIndex, setStoryIndex] = useState(0);
   const [email, setEmail] = useState("");
   const [loopNote, setLoopNote] = useState("");
+  const [heroQuery, setHeroQuery] = useState("");
+  const [ghost, setGhost] = useState(SEARCH_PHRASES[0]);
+  const [searchLive, setSearchLive] = useState(true);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const searchRef = useRef(null);
   const storyRef = useRef(null);
   const storyLock = useRef(0);
@@ -398,6 +484,50 @@ export default function LandingPage({ navigate }) {
     setSearchOpen(false);
     if (typeof navigate === "function") navigate(page);
   };
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setReduceMotion(motion.matches);
+    apply();
+    motion.addEventListener("change", apply);
+    return () => motion.removeEventListener("change", apply);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion || !searchLive || heroQuery) {
+      if (reduceMotion) setGhost(SEARCH_PHRASES[0]);
+      return undefined;
+    }
+    let phrase = 0;
+    let index = 0;
+    let deleting = false;
+    let timer = 0;
+    const tick = () => {
+      const current = SEARCH_PHRASES[phrase];
+      if (!deleting) {
+        index += 1;
+        setGhost(current.slice(0, index));
+        if (index >= current.length) {
+          deleting = true;
+          timer = window.setTimeout(tick, 1400);
+          return;
+        }
+        timer = window.setTimeout(tick, 46);
+        return;
+      }
+      index -= 1;
+      setGhost(current.slice(0, Math.max(index, 0)));
+      if (index <= 0) {
+        deleting = false;
+        phrase = (phrase + 1) % SEARCH_PHRASES.length;
+        timer = window.setTimeout(tick, 280);
+        return;
+      }
+      timer = window.setTimeout(tick, 26);
+    };
+    timer = window.setTimeout(tick, 360);
+    return () => window.clearTimeout(timer);
+  }, [reduceMotion, searchLive, heroQuery]);
 
   useEffect(() => {
     document.body.classList.add("vh-flagship-on");
@@ -448,7 +578,6 @@ export default function LandingPage({ navigate }) {
   const growth = formatGrowth(home?.stats?.growth);
   const plusLabel = formatPlus(home?.stats?.builders);
   const ticker = tickerItems(home, pulse);
-  const pools = photoPools(home);
   const stats = [
     { icon: "users", value: formatInt(startups), label: "Startups" },
     { icon: "layers", value: formatInt(investors), label: "Investors" },
@@ -510,6 +639,8 @@ export default function LandingPage({ navigate }) {
     go("search");
   };
 
+  const stopHeroSearch = () => setSearchLive(false);
+
   const scrollToId = (id) => {
     setMenuOpen(false);
     const node = document.getElementById(id);
@@ -570,7 +701,7 @@ export default function LandingPage({ navigate }) {
       <div className="vh-grain" aria-hidden="true" />
       <header className="vh-header">
         <div className="vh-wrap vh-header-inner">
-          <button type="button" className="vh-wordmark" onClick={() => go("landing")}>VIBR</button>
+          <button type="button" className="vh-wordmark" onClick={() => go("landing")} aria-label="VIBR home"><Wordmark /></button>
           <nav id="vh-nav" className={menuOpen ? "vh-nav is-open" : "vh-nav"} aria-label="Main">
             {NAV.map(([label, page]) => (
               <button key={label} type="button" onClick={() => go(page)}>{label}</button>
@@ -600,14 +731,52 @@ export default function LandingPage({ navigate }) {
 
       <main id="main-content">
         <section className="vh-hero" aria-labelledby="vh-headline">
-          <div className="vh-wrap vh-hero-grid">
+          <Globe />
+          <div className="vh-pulse">
+            <span className="vh-pulse-brand"><Icon name="bolt" size={15} /> VIBR LIVE PULSE</span>
+            <span className="vh-live"><i /> LIVE · UPDATING</span>
+            <span className="vh-pulse-rule" aria-hidden="true" />
+            <div className="vh-ticker" aria-hidden="true">
+              <div className="vh-ticker-track">
+                {[0, 1].map(copy => (
+                  <div className="vh-ticker-group" key={copy}>
+                    {ticker.map((item, index) => (
+                      <span className="vh-tick" key={copy + "-" + item.text}>
+                        {(index > 0 || copy > 0) ? <span className="vh-tick-dot">·</span> : null}
+                        <Icon name={item.icon} size={14} />
+                        {item.text}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <span className="vh-pulse-more">+12 more</span>
+          </div>
+          <p className="vh-sr">Live updates: {ticker.map(item => item.text).join(". ")}</p>
+          <div className="vh-hero-grid">
             <div className="vh-hero-copy">
               <p className="vh-hero-pill"><Icon name="bolt" size={14} /> The African Builders Network</p>
               <h1 id="vh-headline">Africa’s next big<br />thing starts on<br /><span>VIBR.</span></h1>
               <p className="vh-lede">A community for African builders, creators, startups and investors. Discover people, projects, opportunities and build what matters.</p>
+              <form className="vh-hero-search" role="search" onSubmit={submitSearch}>
+                <Icon name="search" size={16} />
+                <span className="vh-hero-search-field">
+                  <label className="vh-sr" htmlFor="vh-hero-search">Search VIBR</label>
+                  <input id="vh-hero-search" value={heroQuery} onChange={event => { setHeroQuery(event.target.value); stopHeroSearch(); }} onFocus={stopHeroSearch} />
+                  {!heroQuery ? <span className="vh-hero-search-ghost" aria-hidden="true">{ghost}{searchLive && !reduceMotion ? <i className="vh-caret" /> : null}</span> : null}
+                </span>
+                <button type="submit" className="vh-search-go"><ArrowLabel>Search</ArrowLabel></button>
+              </form>
+              <p className="vh-interest">
+                <span>Explore by interest:</span>
+                {TOPICS.map(topic => (
+                  <button type="button" key={topic} onClick={() => { setHeroQuery(topic); stopHeroSearch(); }}>{topic}</button>
+                ))}
+              </p>
               <div className="vh-hero-actions">
                 <button type="button" className="vh-join vh-join-lg" onClick={() => go("account-signup")}><ArrowLabel>Join the community</ArrowLabel></button>
-                <button type="button" className="vh-outline" onClick={() => go("feed")}>Explore VIBR</button>
+                <button type="button" className="vh-text-link" onClick={() => go("feed")}><ArrowLabel>Explore VIBR</ArrowLabel></button>
               </div>
               <div className="vh-trust">
                 <p>Trusted by African builders</p>
@@ -615,21 +784,6 @@ export default function LandingPage({ navigate }) {
               </div>
             </div>
             <div className="vh-hero-aside">
-              <Globe />
-              <div className="vh-pulse">
-                <span className="vh-pulse-brand"><Icon name="bolt" size={14} /> VIBR LIVE PULSE</span>
-                <span className="vh-live"><i /> LIVE · UPDATING</span>
-                <div className="vh-ticker" aria-hidden="true">
-                  <div className="vh-ticker-track">
-                    {[0, 1].map(copy => (
-                      <div className="vh-ticker-group" key={copy}>
-                        {ticker.map(item => <span key={copy + item}>{item}</span>)}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <p className="vh-sr">Live updates: {ticker.join(". ")}</p>
               <div className="vh-stats" aria-label="VIBR network stats">
                 {stats.map(stat => (
                   <article className="vh-stat" key={stat.label}>
@@ -641,7 +795,7 @@ export default function LandingPage({ navigate }) {
               </div>
             </div>
             <div className="vh-character">
-              <HdImage name="hero" priority alt="VIBR character, a young African builder in purple headphones and a black hoodie" width={858} height={1098} />
+              <HdImage name="hero" priority alt="VIBR character, a young African builder in purple headphones and a black hoodie" width={688} height={1126} />
             </div>
           </div>
         </section>
@@ -725,7 +879,7 @@ export default function LandingPage({ navigate }) {
               <div className="vh-photo-row">
                 {BUILDERS.map(person => (
                   <button type="button" key={person.id} className={selected === person.id ? "vh-photo-ring is-selected" : "vh-photo-ring"} onClick={() => setSelected(person.id)} aria-label={person.name + ", real photo"}>
-                    <RealPhoto src={matchPhoto(pools, person.pattern)} name={person.photo} alt="" />
+                    <HdImage name={person.photo} alt="" width={512} height={512} />
                   </button>
                 ))}
                 <button type="button" className="vh-more-count" onClick={() => go("leaderboard")}>{plusLabel}</button>
@@ -774,7 +928,7 @@ export default function LandingPage({ navigate }) {
       <footer className="vh-footer">
         <div className="vh-wrap vh-footer-top">
           <div className="vh-footer-brand">
-            <button type="button" className="vh-footer-mark" onClick={() => go("landing")}>VIBR<i className="vh-blue-dot" aria-hidden="true" /></button>
+            <button type="button" className="vh-wordmark vh-wordmark-lg" onClick={() => go("landing")} aria-label="VIBR home"><Wordmark /></button>
             <strong>The African Builders Network</strong>
             <p>Build boldly. Find your people. Move Africa forward.</p>
             <div className="vh-footer-avatars">
@@ -787,7 +941,7 @@ export default function LandingPage({ navigate }) {
             <div className="vh-footer-photos">
               {BUILDERS.map(person => (
                 <span className="vh-photo-ring" key={person.id}>
-                  <RealPhoto src={matchPhoto(pools, person.pattern)} name={person.photo} alt="" />
+                  <HdImage name={person.photo} alt="" width={256} height={256} />
                 </span>
               ))}
               <button type="button" className="vh-more-count" onClick={() => go("leaderboard")}>{plusLabel}</button>
@@ -819,6 +973,7 @@ export default function LandingPage({ navigate }) {
             </div>
           </div>
         </div>
+        <GiantWordmark />
         <WalkerParade />
         <div className="vh-wrap vh-legal">
           <span>© {new Date().getFullYear()} VIBR. All rights reserved.</span>
