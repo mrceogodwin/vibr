@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
       resolve(admin.from("profiles").select("id,full_name,username,country,avatar_url,created_at,role").eq("role", "builder").order("created_at", { ascending: false }).limit(5)),
       resolve(
         admin.from("posts")
-          .select("id,title,description,tags,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country),comments(id)")
+          .select("id,title,description,tags,image_url,vote_count,created_at,author_id,profiles:author_id(id,username,full_name,avatar_url,country),comments(id)")
           .order("created_at", { ascending: false })
           .limit(30)
       ),
@@ -166,6 +166,7 @@ module.exports = async function handler(req, res) {
         title: post.title,
         description: post.description,
         tags: post.tags || [],
+        image_url: post.image_url || "",
         vote_count: post.vote_count || 0,
         created_at: post.created_at,
         author: {

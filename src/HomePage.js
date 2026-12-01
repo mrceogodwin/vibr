@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./HomeFlagship.css";
+import { subscribeNewsletter } from "./publicSupabase";
 
 const NAV = [
   ["Explore", "feed"],
@@ -57,17 +58,6 @@ const DONUT = [
   { name: "AI & Data", pct: 12, color: "#c084fc" },
   { name: "Others", pct: 18, color: "#6b7280" },
 ];
-const DONUT_SEGMENTS = (() => {
-  const radius = 34;
-  const circ = 2 * Math.PI * radius;
-  let cursor = 0;
-  return DONUT.map(segment => {
-    const length = (segment.pct / 100) * circ;
-    const drawn = { ...segment, radius, dash: length + " " + (circ - length), offset: -cursor };
-    cursor += length;
-    return drawn;
-  });
-})();
 const BARS = [
   { name: "VC", value: 78 },
   { name: "Corporate", value: 52 },
@@ -175,12 +165,18 @@ function tickerItems(home, pulse) {
     else if (/fund/i.test(title)) push("layers", title);
     else push("bolt", title);
   });
-  if (items.length < 5) {
-    (Array.isArray(home?.projects) ? home.projects : []).slice(0, 4).forEach(project => {
-      const title = cleanTicker(project.title);
-      if (title) push("rocket", "New project: " + title);
-    });
-  }
+  (Array.isArray(home?.projects) ? home.projects : []).slice(0, 4).forEach(project => {
+    const title = cleanTicker(project.title);
+    if (title) push("rocket", "New project: " + title);
+  });
+  (Array.isArray(home?.builders) ? home.builders : []).slice(0, 3).forEach(person => {
+    const name = cleanTicker(person.full_name || person.username);
+    if (name) push("user", "New builder: " + name);
+  });
+  (Array.isArray(home?.opportunities) ? home.opportunities : []).slice(0, 3).forEach(item => {
+    const title = cleanTicker(item.displayTitle);
+    if (title) push("briefcase", "Opportunity: " + title);
+  });
   TICKER_FALLBACK.forEach(item => {
     if (items.length >= TICKER_FALLBACK.length) return;
     push(item.icon, item.text);
@@ -522,16 +518,17 @@ function AfricaDots() {
   );
 }
 
-function Donut() {
+function Donut({ items }) {
+  const segments = segmentsFor(items && items.length ? items : DONUT);
   return (
     <div className="vh-donut-wrap">
       <svg className="vh-donut" viewBox="0 0 100 100" aria-hidden="true">
-        {DONUT_SEGMENTS.map(segment => (
+        {segments.map(segment => (
           <circle key={segment.name} cx="50" cy="50" r={segment.radius} fill="none" stroke={segment.color} strokeWidth="12" strokeDasharray={segment.dash} strokeDashoffset={segment.offset} transform="rotate(-90 50 50)" />
         ))}
       </svg>
       <ul>
-        {DONUT.map(segment => (
+        {(items && items.length ? items : DONUT).map(segment => (
           <li key={segment.name}><i style={{ background: segment.color }} />{segment.name}</li>
         ))}
       </ul>
@@ -567,7 +564,148 @@ function AreaChart() {
   );
 }
 
-function DataBands({ go, tab, setTab, startups, investors, builders, funding }) {
+function liveFeatured(home) {
+  const rows = (Array.isArray(home?.projects) ? home.projects : []).filter(project => cleanTicker(project.title));
+  if (!rows.length) return null;
+  return rows.slice(0, 3).map((project, index) => ({
+    mark: cleanTicker(project.title).slice(0, 1).toUpperCase(),
+    tone: ["purple", "green", "amber"][index] || "purple",
+    name: project.title,
+    place: [Array.isArray(project.tags) ? project.tags[0] : "", project.author?.country].filter(Boolean).join(" · ") || "VIBR",
+    copy: cleanTicker(project.description) || "A project from the VIBR community.",
+    pills: (Array.isArray(project.tags) ? project.tags.slice(0, 2) : []).map((tag, pillIndex) => [tag, pillIndex ? "line" : "purple"]),
+    image: project.image_url || "",
+    page: "feed"
+  })).map(card => ({ ...card, pills: card.pills.length ? card.pills : [["Live", "green"]] }));
+}
+
+function liveOpportunities(home) {
+  const rows = (Array.isArray(home?.opportunities) ? home.opportunities : []).filter(item => cleanTicker(item.displayTitle));
+  if (!rows.length) return null;
+  return rows.slice(0, 4).map(item => ({
+    icon: /collab/i.test(item.kind || "") ? "users" : /challenge|grant/i.test(item.kind || "") ? "bolt" : "layers",
+    title: item.displayTitle,
+    copy: cleanTicker(item.description) || item.detail || "Open on VIBR",
+    pill: item.kind || "Open",
+    page: item.page || "bounties"
+  }));
+}
+
+function livePeople(home) {
+  const source = Array.isArray(home?.discover?.recentPeople) && home.discover.recentPeople.length
+    ? home.discover.recentPeople
+    : (Array.isArray(home?.builders) ? home.builders : []);
+  const rows = source.filter(person => cleanTicker(person.name || person.full_name || person.username));
+  if (!rows.length) return null;
+  return rows.slice(0, 4).map((person, index) => ({
+    id: person.id || "person-" + index,
+    name: person.name || person.full_name || person.username,
+    role: person.country || person.rank || "Builder",
+    photo: PEOPLE_ROWS[index]?.photo || "photo-1",
+    avatar: BUILDERS[index]?.avatar || "avatar-timi",
+    avatar_url: person.avatar_url || ""
+  }));
+}
+
+function donutFrom(home) {
+  const rows = Array.isArray(home?.discover?.sectors) ? home.discover.sectors : [];
+  const counted = rows.filter(row => positive(row.count));
+  if (!counted.length) return DONUT;
+  const total = counted.reduce((sum, row) => sum + row.count, 0);
+  const colors = ["#a855f7", "#60a5fa", "#f472b6", "#4ade80", "#c084fc", "#6b7280"];
+  return counted.slice(0, 6).map((row, index) => ({
+    name: row.name,
+    pct: Math.max(1, Math.round(row.count / total * 100)),
+    color: colors[index % colors.length]
+  }));
+}
+
+function segmentsFor(items) {
+  const radius = 34;
+  const circ = 2 * Math.PI * radius;
+  let cursor = 0;
+  return items.map(segment => {
+    const length = (segment.pct / 100) * circ;
+    const drawn = { ...segment, radius, dash: length + " " + (circ - length), offset: -cursor };
+    cursor += length;
+    return drawn;
+  });
+}
+
+const HEADLINE_WORDS = ["thing", "startup", "founder", "idea", "unicorn", "investor", "innovation", "product", "breakthrough", "success story"];
+
+function HeroHeadline({ reduceMotion, onReady }) {
+  const [typed, setTyped] = useState(reduceMotion ? HEADLINE_WORDS[0] : "");
+  useEffect(() => {
+    if (reduceMotion) {
+      setTyped(HEADLINE_WORDS[0]);
+      onReady();
+      return undefined;
+    }
+    let cancelled = false;
+    let word = 0;
+    let index = 0;
+    let mode = "type";
+    let timer = 0;
+    let revealed = false;
+    const step = () => {
+      if (cancelled) return;
+      if (document.hidden) {
+        timer = window.setTimeout(step, 300);
+        return;
+      }
+      const current = HEADLINE_WORDS[word];
+      if (mode === "type") {
+        index += 1;
+        setTyped(current.slice(0, index));
+        if (index >= current.length) {
+          mode = "hold";
+          if (!revealed) {
+            revealed = true;
+            onReady();
+          }
+          timer = window.setTimeout(step, 2200);
+          return;
+        }
+        timer = window.setTimeout(step, 35 + Math.round(Math.random() * 20));
+        return;
+      }
+      if (mode === "hold") {
+        mode = "delete";
+        timer = window.setTimeout(step, 30);
+        return;
+      }
+      index -= 1;
+      setTyped(current.slice(0, Math.max(index, 0)));
+      if (index <= 0) {
+        word = (word + 1) % HEADLINE_WORDS.length;
+        mode = "type";
+        timer = window.setTimeout(step, 160);
+        return;
+      }
+      timer = window.setTimeout(step, 26);
+    };
+    timer = window.setTimeout(step, 240);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [reduceMotion, onReady]);
+  return (
+    <h1 id="vh-headline" aria-label="Africa’s next big thing starts on VIBR.">
+      <span className="vh-headline-visual" aria-hidden="true">
+        Africa’s next big{" "}
+        <span className="vh-rotator">
+          <span className="vh-rotator-sizer">success story</span>
+          <span className="vh-rotator-live"><span className="vh-rotator-word">{typed}</span>{reduceMotion ? null : <i className="vh-headline-caret" />}</span>
+        </span>
+        {" "}starts on VIBR.
+      </span>
+    </h1>
+  );
+}
+
+function DataBands({ go, searchFor, tab, setTab, startups, investors, builders, funding, featured, opportunities, people, donut }) {
   const focus = (name) => (tab === name ? " is-hot" : "");
   return (
     <>
@@ -595,16 +733,16 @@ function DataBands({ go, tab, setTab, startups, investors, builders, funding }) 
             </article>
             <article className="vh-data-card">
               <p>SECTORS</p>
-              <Donut />
+              <Donut items={donut} />
               <small>SaaS leads the 6 tracked sectors this year.</small>
-              <button type="button" onClick={() => go("feed")}>Browse by sector <Icon name="arrow" size={14} /></button>
+              <button type="button" onClick={() => searchFor("sector")}>Browse by sector <Icon name="arrow" size={14} /></button>
             </article>
             <article className={"vh-data-card" + focus("Investors")}>
               <p>INVESTORS</p>
               <strong>{formatInt(investors)} <em>+5.6%</em></strong>
               <Bars />
               <small>Angels made up 47% of investors in a round this year.</small>
-              <button type="button" onClick={() => go("leaderboard")}>Browse investors <Icon name="arrow" size={14} /></button>
+              <button type="button" onClick={() => go("companies")}>Browse investors <Icon name="arrow" size={14} /></button>
             </article>
             <article className={"vh-data-card" + focus("Funding")}>
               <p>FUNDING</p>
@@ -612,15 +750,15 @@ function DataBands({ go, tab, setTab, startups, investors, builders, funding }) 
               <span className="vh-data-note">Total funding tracked</span>
               <AreaChart />
               <small>WIOCC closed this year’s largest round, $300M.</small>
-              <button type="button" onClick={() => go("feed")}>See all rounds <Icon name="arrow" size={14} /></button>
+              <button type="button" onClick={() => searchFor("funding")}>See all rounds <Icon name="arrow" size={14} /></button>
             </article>
             <article className={"vh-data-card" + focus("People")}>
               <p>PEOPLE</p>
               <strong>{formatInt(builders)} <em>+6.8%</em></strong>
               <ul className="vh-people-rows">
-                {PEOPLE_ROWS.map(person => (
+                {people.map(person => (
                   <li key={person.name}>
-                    <HdImage name={person.photo} alt="" width={64} height={64} />
+                    {person.avatar_url ? <img src={person.avatar_url} alt="" width={64} height={64} /> : <HdImage name={person.photo} alt="" width={64} height={64} />}
                     <span><b>{person.name}</b><small>{person.role}</small></span>
                   </li>
                 ))}
@@ -644,7 +782,7 @@ function DataBands({ go, tab, setTab, startups, investors, builders, funding }) 
               <button type="button" className="vh-soft-pill" onClick={() => go("feed")}><ArrowLabel>Explore all projects</ArrowLabel></button>
             </div>
             <div className="vh-mini-grid">
-              {FEATURED.map(project => (
+              {featured.map(project => (
                 <button type="button" className="vh-mini" key={project.name} onClick={() => go("feed")}>
                   <span className={"vh-mini-mark is-" + project.tone}>{project.mark}</span>
                   <span className="vh-mini-copy">
@@ -664,7 +802,7 @@ function DataBands({ go, tab, setTab, startups, investors, builders, funding }) 
             <h2>Find your next opportunity</h2>
             <p className="vh-lede">Funding, partnerships, talent, programs and more.</p>
             <div className="vh-opp-list">
-              {OPPORTUNITIES.map(item => (
+              {opportunities.map(item => (
                 <button type="button" key={item.title} onClick={() => go(item.page)}>
                   <Icon name={item.icon} size={18} />
                   <span><strong>{item.title}</strong><small>{item.copy}</small></span>
@@ -729,6 +867,8 @@ export default function LandingPage({ navigate }) {
   const [ghost, setGhost] = useState(SEARCH_PHRASES[0]);
   const [searchLive, setSearchLive] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [headlineReady, setHeadlineReady] = useState(false);
+  const markHeadlineReady = useCallback(() => setHeadlineReady(true), []);
   const searchRef = useRef(null);
 
   const go = (page) => {
@@ -837,6 +977,10 @@ export default function LandingPage({ navigate }) {
   const growth = formatGrowth(home?.stats?.growth);
   const plusLabel = formatPlus(home?.stats?.builders);
   const ticker = tickerItems(home, pulse);
+  const featuredCards = liveFeatured(home) || FEATURED;
+  const opportunityCards = liveOpportunities(home) || OPPORTUNITIES;
+  const peopleCards = livePeople(home) || PEOPLE_ROWS.map((person, index) => ({ ...person, id: person.name, avatar: BUILDERS[index].avatar }));
+  const sectorDonut = donutFrom(home);
   const stats = [
     { icon: "users", value: formatInt(startups), label: "Startups" },
     { icon: "layers", value: formatInt(investors), label: "Investors" },
@@ -846,14 +990,18 @@ export default function LandingPage({ navigate }) {
     { icon: "refresh", value: growth, label: "Network growth" },
   ];
 
+  const searchFor = (term) => {
+    const value = String(term || "").trim();
+    if (value) {
+      try { sessionStorage.setItem("vibr-search-q", value); } catch (error) { /* storage can be blocked */ }
+    }
+    go("search");
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
     const field = event.currentTarget.querySelector("input");
-    const term = field && field.value ? field.value.trim() : "";
-    if (term) {
-      try { sessionStorage.setItem("vibr-search-q", term); } catch (error) { /* storage can be blocked */ }
-    }
-    go("search");
+    searchFor(field && field.value ? field.value : "");
   };
 
   const stopHeroSearch = () => setSearchLive(false);
@@ -869,15 +1017,21 @@ export default function LandingPage({ navigate }) {
     if (field) field.focus();
   };
 
-  const submitLoop = (event) => {
+  const submitLoop = async (event) => {
     event.preventDefault();
-    const value = email.trim();
+    const value = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       setLoopNote("Enter a valid email.");
       return;
     }
-    setLoopNote("Thanks. We’ll be in touch.");
-    setEmail("");
+    setLoopNote("Saving…");
+    const result = await subscribeNewsletter(value);
+    if (result.ok) {
+      setLoopNote("Thanks. You’re on the list.");
+      setEmail("");
+      return;
+    }
+    setLoopNote(result.message);
   };
 
   const footerGo = (link) => {
@@ -972,9 +1126,9 @@ export default function LandingPage({ navigate }) {
           </div>
           <p className="vh-sr">Live updates: {ticker.map(item => item.text).join(". ")}</p>
           <div className="vh-hero-grid">
-            <div className="vh-hero-copy">
+            <div className={"vh-hero-copy" + (headlineReady || reduceMotion ? " is-ready" : "")}>
               <p className="vh-hero-pill"><Icon name="bolt" size={14} /> The African Builders Network</p>
-              <h1 id="vh-headline">Africa’s next big<br />thing starts on<br /><span>VIBR.</span></h1>
+              <HeroHeadline reduceMotion={reduceMotion} onReady={markHeadlineReady} />
               <p className="vh-lede">A community for African builders, creators, startups and investors. Discover people, projects, opportunities and build what matters.</p>
               <form className="vh-hero-search" role="search" onSubmit={submitSearch}>
                 <Icon name="search" size={16} />
@@ -988,7 +1142,7 @@ export default function LandingPage({ navigate }) {
               <p className="vh-interest">
                 <span>Explore by interest:</span>
                 {TOPICS.map(topic => (
-                  <button type="button" key={topic} onClick={() => { setHeroQuery(topic); stopHeroSearch(); }}>{topic}</button>
+                  <button type="button" key={topic} onClick={() => { setHeroQuery(topic); stopHeroSearch(); searchFor(topic); }}>{topic}</button>
                 ))}
               </p>
               <div className="vh-hero-actions">
@@ -1017,7 +1171,7 @@ export default function LandingPage({ navigate }) {
           </div>
         </section>
 
-        <DataBands go={go} tab={insightTab} setTab={setInsightTab} startups={startups} investors={investors} builders={builders} funding={funding} />
+        <DataBands go={go} searchFor={searchFor} tab={insightTab} setTab={setInsightTab} startups={startups} investors={investors} builders={builders} funding={funding} featured={featuredCards} opportunities={opportunityCards} people={peopleCards} donut={sectorDonut} />
 
         <section className="vh-band" aria-labelledby="vh-discover-title">
           <div className="vh-wrap">
@@ -1031,7 +1185,7 @@ export default function LandingPage({ navigate }) {
             </div>
             <div className="vh-sectors">
               {SECTORS.map(sector => (
-                <button type="button" className={"vh-sector tone-" + sector.tone} key={sector.name} onClick={() => go("feed")}>
+                <button type="button" className={"vh-sector tone-" + sector.tone} key={sector.name} onClick={() => searchFor(sector.name)}>
                   <Icon name={sector.icon} size={26} />
                   <strong>{sector.name}</strong>
                   <small>{formatInt(sectorCount(home?.discover?.sectors, sector))} projects</small>
@@ -1055,7 +1209,15 @@ export default function LandingPage({ navigate }) {
                 </div>
               </div>
               <div className="vh-projects">
-                <button type="button" className="vh-project vh-project-feature" onClick={() => go("feed")}>
+                {home?.projects?.length ? featuredCards.map(project => (
+                  <button type="button" className="vh-project" key={project.name} onClick={() => go("feed")}>
+                    <span className={"vh-mark" + (project.tone === "green" ? " is-green" : project.tone === "amber" ? " is-blue" : "")}>{project.mark}</span>
+                    <strong>{project.name}</strong>
+                    <small>{project.copy}</small>
+                    <span className="vh-project-meta">{project.place}</span>
+                  </button>
+                )) : null}
+                {!home?.projects?.length && <button type="button" className="vh-project vh-project-feature" onClick={() => go("feed")}>
                   <span className="vh-project-copy">
                     <span className="vh-mark">Z</span>
                     <strong>ZuriPay</strong>
@@ -1064,19 +1226,19 @@ export default function LandingPage({ navigate }) {
                   </span>
                   <HdImage className="vh-project-photo" name="zuri" alt="ZuriPay founder, a young African woman with locs and glasses" width={738} height={1090} />
                   <span className="vh-project-go" aria-hidden="true"><Icon name="arrow" size={14} /></span>
-                </button>
-                <button type="button" className="vh-project" onClick={() => go("feed")}>
+                </button>}
+                {!home?.projects?.length && <button type="button" className="vh-project" onClick={() => go("feed")}>
                   <span className="vh-mark is-green"><Icon name="chart" size={18} /></span>
                   <strong>Mino Markets</strong>
                   <small>Kenyan prediction markets platform.</small>
                   <span className="vh-project-meta"><Flag code="ke" /> Kenya</span>
-                </button>
-                <button type="button" className="vh-project" onClick={() => go("feed")}>
+                </button>}
+                {!home?.projects?.length && <button type="button" className="vh-project" onClick={() => go("feed")}>
                   <span className="vh-mark is-blue"><Icon name="book" size={18} /></span>
                   <strong>Ivywell School</strong>
                   <small>Online school for African learners.</small>
                   <span className="vh-project-meta"><Flag code="gh" /> Ghana</span>
-                </button>
+                </button>}
               </div>
             </div>
 
@@ -1085,10 +1247,10 @@ export default function LandingPage({ navigate }) {
               <h2>Meet African builders</h2>
               <p className="vh-lede">Founders, creators, investors and operators building across the continent.</p>
               <div className="vh-people-grid">
-                {BUILDERS.map(person => (
-                  <button type="button" key={person.id} className={selected === person.id ? "vh-person is-selected" : "vh-person"} aria-pressed={selected === person.id} onClick={() => setSelected(person.id)}>
+                {peopleCards.map(person => (
+                  <button type="button" key={person.id || person.name} className={selected === (person.id || person.name) ? "vh-person is-selected" : "vh-person"} aria-pressed={selected === (person.id || person.name)} onClick={() => setSelected(person.id || person.name)}>
                     <span className="vh-person-frame">
-                      <HdImage name={person.avatar} alt="" width={640} height={840} />
+                      {person.avatar_url ? <img src={person.avatar_url} alt="" width={640} height={840} /> : <HdImage name={person.avatar} alt="" width={640} height={840} />}
                     </span>
                     <span className="vh-person-name">{person.name} <Verified /></span>
                     <span className="vh-person-role">{person.role}</span>
@@ -1096,9 +1258,9 @@ export default function LandingPage({ navigate }) {
                 ))}
               </div>
               <div className="vh-photo-row">
-                {BUILDERS.map(person => (
-                  <button type="button" key={person.id} className={selected === person.id ? "vh-photo-ring is-selected" : "vh-photo-ring"} onClick={() => setSelected(person.id)} aria-label={person.name + ", real photo"}>
-                    <HdImage name={person.photo} alt="" width={512} height={512} />
+                {peopleCards.map(person => (
+                  <button type="button" key={(person.id || person.name) + "-photo"} className={selected === (person.id || person.name) ? "vh-photo-ring is-selected" : "vh-photo-ring"} onClick={() => setSelected(person.id || person.name)} aria-label={person.name + ", real photo"}>
+                    {person.avatar_url ? <img src={person.avatar_url} alt="" width={512} height={512} /> : <HdImage name={person.photo} alt="" width={512} height={512} />}
                   </button>
                 ))}
                 <button type="button" className="vh-more-count" onClick={() => go("leaderboard")}>{plusLabel}</button>
@@ -1163,9 +1325,9 @@ export default function LandingPage({ navigate }) {
         <div className="vh-wrap vh-legal">
           <span>© {new Date().getFullYear()} VIBR. All rights reserved.</span>
           <div className="vh-legal-links">
-            <button type="button">Privacy</button>
-            <button type="button">Terms</button>
-            <button type="button">Guidelines</button>
+            <button type="button" onClick={() => go("community")}>Privacy</button>
+            <button type="button" onClick={() => go("community")}>Terms</button>
+            <button type="button" onClick={() => go("community")}>Guidelines</button>
           </div>
           <em>Built for Africa’s builders.</em>
         </div>
