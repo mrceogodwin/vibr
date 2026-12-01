@@ -324,23 +324,56 @@ function WalkerMedia({ walker }) {
   return <HdImage name={walker.fallback} alt="" width={480} height={860} />;
 }
 
-function GiantLine({ text, tone }) {
-  return (
-    <span className={"vh-giant-line is-" + tone}>
-      <span className="vh-giant-letters" aria-hidden="true">
-        {text.split("").map((char, index) => (
-          <span className="vh-giant-letter" key={tone + index}>
-            <span className="vh-giant-base">{char}</span>
-            <span className="vh-giant-glow" aria-hidden="true">{char}</span>
-          </span>
-        ))}
-      </span>
+function GiantLetters({ text, tone }) {
+  return text.split("").map((char, index) => (
+    <span className={"vh-giant-letter is-" + tone} key={tone + index}>
+      <span className="vh-giant-base">{char}</span>
+      <span className="vh-giant-glow" aria-hidden="true">{char}</span>
     </span>
-  );
+  ));
 }
 
 function GiantWordmark() {
   const rootRef = useRef(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const letters = root.querySelector(".vh-giant-letters");
+    if (!letters) return undefined;
+    let lastWidth = 0;
+    const fit = () => {
+      const width = root.clientWidth;
+      if (!width || Math.abs(width - lastWidth) < 2) return;
+      lastWidth = width;
+      const target = width * 0.96;
+      let low = 28;
+      let high = 220;
+      for (let step = 0; step < 12; step += 1) {
+        const mid = (low + high) / 2;
+        letters.style.fontSize = mid + "px";
+        if (letters.scrollWidth > target) high = mid;
+        else low = mid;
+      }
+      letters.style.fontSize = low + "px";
+    };
+    fit();
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        fit();
+      });
+    });
+    observer.observe(root);
+    const fonts = document.fonts;
+    if (fonts && fonts.ready) fonts.ready.then(fit).catch(() => {});
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -424,8 +457,14 @@ function GiantWordmark() {
     <div className="vh-wrap vh-giant-wrap">
       <div className="vh-giant" ref={rootRef} aria-label="VIBR Africa">
         <span className="vh-giant-spot" aria-hidden="true" />
-        <GiantLine text="VIBR" tone="vibr" />
-        <GiantLine text="AFRICA" tone="africa" />
+        <span className="vh-giant-line">
+          <span className="vh-giant-letters" aria-hidden="true">
+            <GiantLetters text="VIBR" tone="vibr" />
+            <span className="vh-giant-gap" aria-hidden="true"> </span>
+            <GiantLetters text="AFRICA" tone="africa" />
+            <i className="vh-wordmark-dot vh-giant-dot" aria-hidden="true" />
+          </span>
+        </span>
         <p className="vh-giant-kicker"><span>— Built by Africa, for the world</span></p>
       </div>
     </div>
