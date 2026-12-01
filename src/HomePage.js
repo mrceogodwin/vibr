@@ -219,7 +219,7 @@ function HdImage({ name, alt, className, priority = false, width = 800, height =
     <picture className={className}>
       <source type="image/avif" srcSet={base + "-1x.avif 1x, " + base + "-2x.avif 2x"} />
       <source type="image/webp" srcSet={base + "-1x.webp 1x, " + base + "-2x.webp 2x"} />
-      <img src={base + "-2x.webp"} alt={alt} width={width} height={height} loading={priority ? "eager" : "lazy"} decoding="async" />
+      <img src={base + "-2x.webp"} alt={alt} width={width} height={height} loading={priority ? "eager" : "lazy"} decoding="async" fetchpriority={priority ? "high" : undefined} />
     </picture>
   );
 }
@@ -274,7 +274,7 @@ function Globe() {
     <picture className="vh-globe">
       <source type="image/avif" srcSet="/home/flagship/globe-1x.avif 1x, /home/flagship/globe-2x.avif 2x" />
       <source type="image/webp" srcSet="/home/flagship/globe-1x.webp 1x, /home/flagship/globe-2x.webp 2x" />
-      <img src="/home/flagship/globe-2x.webp" alt="" width={1280} height={720} decoding="async" />
+      <img src="/home/flagship/globe-2x.webp" alt="" width={1280} height={720} decoding="async" loading="eager" fetchpriority="high" />
     </picture>
   );
 }
@@ -296,16 +296,16 @@ function ArrowLabel({ children }) {
 // by setting webm / hevc / sheet on each walker. Paths stay null until those files exist
 // so the page does not request missing media.
 const WALKERS = [
-  { id: "walker-01", label: "Young builder with a backpack", fallback: "walker-01", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 26, delay: 0, travel: "right", pause: false, height: 112, ratio: 0.6, step: 0.46, slot: "3%", z: 2 },
-  { id: "walker-02", label: "Builder with a tote bag", fallback: "walker-02", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 29, delay: -5.8, travel: "left", pause: false, height: 116, ratio: 0.556, step: 0.5, slot: "13%", z: 3 },
-  { id: "walker-03", label: "Builder in an orange hoodie", fallback: "walker-03", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 30, delay: -12, travel: "right", pause: true, height: 120, ratio: 0.593, step: 0.52, slot: "23%", z: 4 },
-  { id: "walker-04", label: "Shorter builder with a backpack", fallback: "walker-04", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 33, delay: -19.8, travel: "left", pause: false, height: 106, ratio: 0.565, step: 0.56, slot: "33%", z: 2 },
-  { id: "walker-05", label: "Builder with headphones", fallback: "walker-05", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 24, delay: -14.4, travel: "right", pause: false, height: 118, ratio: 0.574, step: 0.44, slot: "43%", z: 3 },
-  { id: "walker-06", label: "Builder looking at a phone", fallback: "walker-06", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 25, delay: 0, travel: "left", pause: false, height: 110, ratio: 0.538, step: 0.48, slot: "53%", z: 3 },
-  { id: "walker-07", label: "Builder in a cap", fallback: "walker-07", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 28, delay: -5.6, travel: "right", pause: false, height: 114, ratio: 0.511, step: 0.5, slot: "63%", z: 4 },
-  { id: "walker-08", label: "Builder carrying a laptop", fallback: "walker-08", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 31, delay: -12.4, travel: "left", pause: true, height: 112, ratio: 0.564, step: 0.54, slot: "73%", z: 2 },
-  { id: "walker-09", label: "Builder in a gray hoodie", fallback: "walker-09", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 32, delay: -25.6, travel: "right", pause: false, height: 108, ratio: 0.586, step: 0.58, slot: "83%", z: 2 },
-  { id: "walker-10", label: "Builder with a coffee cup", fallback: "walker-10", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 27, delay: -21.6, travel: "left", pause: true, height: 110, ratio: 0.55, step: 0.5, slot: "92%", z: 3 },
+  { id: "walker-01", label: "Young builder with a backpack", fallback: "walker-01", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: 0, travel: "right", pause: false, height: 112, ratio: 0.6, step: 0.46, slot: "2%", z: 2 },
+  { id: "walker-02", label: "Builder with a tote bag", fallback: "walker-02", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -4.6, travel: "right", pause: false, height: 116, ratio: 0.556, step: 0.5, slot: "12%", z: 3 },
+  { id: "walker-03", label: "Builder in an orange hoodie", fallback: "walker-03", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -9.2, travel: "right", pause: false, height: 120, ratio: 0.593, step: 0.52, slot: "21%", z: 4 },
+  { id: "walker-04", label: "Shorter builder with a backpack", fallback: "walker-04", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -13.8, travel: "right", pause: false, turn: true, height: 106, ratio: 0.565, step: 0.56, slot: "30%", z: 2 },
+  { id: "walker-05", label: "Builder with headphones", fallback: "walker-05", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -18.4, travel: "right", pause: false, height: 118, ratio: 0.574, step: 0.44, slot: "40%", z: 3 },
+  { id: "walker-06", label: "Builder looking at a phone", fallback: "walker-06", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -23, travel: "right", pause: false, height: 110, ratio: 0.538, step: 0.48, slot: "52%", z: 3 },
+  { id: "walker-07", label: "Builder in a cap", fallback: "walker-07", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -27.6, travel: "right", pause: false, height: 114, ratio: 0.511, step: 0.5, slot: "61%", z: 4 },
+  { id: "walker-08", label: "Builder carrying a laptop", fallback: "walker-08", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -32.2, travel: "right", pause: false, turn: true, height: 112, ratio: 0.564, step: 0.54, slot: "70%", z: 2 },
+  { id: "walker-09", label: "Builder in a gray hoodie", fallback: "walker-09", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -36.8, travel: "right", pause: false, height: 108, ratio: 0.586, step: 0.58, slot: "79%", z: 2 },
+  { id: "walker-10", label: "Builder with a coffee cup", fallback: "walker-10", webm: null, hevc: null, sheet: null, frames: 12, frameWidth: 480, frameHeight: 860, duration: 46, delay: -41.4, travel: "right", pause: false, turn: true, height: 110, ratio: 0.55, step: 0.5, slot: "90%", z: 3 },
 ];
 
 function WalkerMedia({ walker }) {
@@ -476,7 +476,7 @@ function WalkerParade() {
       {WALKERS.map(walker => (
         <div
           key={walker.id}
-          className={"vh-walker" + (walker.travel === "left" ? " is-left" : "") + (walker.pause ? " is-pause" : "")}
+          className={"vh-walker" + (walker.turn ? " is-turn" : "") + (walker.pause ? " is-pause" : "")}
           style={{ "--dur": walker.duration + "s", "--delay": walker.delay + "s", "--h": walker.height + "px", "--ratio": walker.ratio, "--step": walker.step + "s", "--slot": walker.slot, "--z": walker.z }}
         >
           <div className="vh-walker-bob">
@@ -635,7 +635,7 @@ function segmentsFor(items) {
 const HEADLINE_WORDS = ["thing", "startup", "founder", "idea", "unicorn", "investor", "innovation", "product", "breakthrough", "success story"];
 
 function HeroHeadline({ reduceMotion, onReady }) {
-  const [typed, setTyped] = useState(reduceMotion ? HEADLINE_WORDS[0] : "");
+  const [typed, setTyped] = useState(reduceMotion ? HEADLINE_WORDS[0] : HEADLINE_WORDS[0].slice(0, 1));
   useEffect(() => {
     if (reduceMotion) {
       setTyped(HEADLINE_WORDS[0]);
@@ -644,7 +644,7 @@ function HeroHeadline({ reduceMotion, onReady }) {
     }
     let cancelled = false;
     let word = 0;
-    let index = 0;
+    let index = 1;
     let mode = "type";
     let timer = 0;
     let revealed = false;
@@ -675,14 +675,16 @@ function HeroHeadline({ reduceMotion, onReady }) {
         timer = window.setTimeout(step, 30);
         return;
       }
-      index -= 1;
-      setTyped(current.slice(0, Math.max(index, 0)));
-      if (index <= 0) {
+      if (index <= 1) {
         word = (word + 1) % HEADLINE_WORDS.length;
+        index = 1;
         mode = "type";
-        timer = window.setTimeout(step, 160);
+        setTyped(HEADLINE_WORDS[word].slice(0, 1));
+        timer = window.setTimeout(step, 140);
         return;
       }
+      index -= 1;
+      setTyped(current.slice(0, index));
       timer = window.setTimeout(step, 26);
     };
     timer = window.setTimeout(step, 240);
@@ -770,33 +772,8 @@ function DataBands({ go, searchFor, tab, setTab, startups, investors, builders, 
         </div>
       </section>
 
-      <section className="vh-band" aria-label="Featured projects and opportunities">
-        <div className="vh-wrap vh-studio">
-          <div className="vh-studio-main">
-            <div className="vh-block-head">
-              <div>
-                <p className="vh-kicker">FEATURED PROJECTS</p>
-                <h2>Build, ship and get discovered on VIBR.</h2>
-                <p className="vh-lede">Explore innovative projects across different sectors.</p>
-              </div>
-              <button type="button" className="vh-soft-pill" onClick={() => go("feed")}><ArrowLabel>Explore all projects</ArrowLabel></button>
-            </div>
-            <div className="vh-mini-grid">
-              {featured.map(project => (
-                <button type="button" className="vh-mini" key={project.name} onClick={() => go("feed")}>
-                  <span className={"vh-mini-mark is-" + project.tone}>{project.mark}</span>
-                  <span className="vh-mini-copy">
-                    <strong>{project.name}</strong>
-                    <small>{project.place}</small>
-                    <span>{project.copy}</span>
-                  </span>
-                  <span className="vh-pills">
-                    {project.pills.map(([label, tone]) => <i key={label} className={"is-" + tone}>{label}</i>)}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+      <section className="vh-band" aria-label="Opportunities">
+        <div className="vh-wrap">
           <div className="vh-opp-card">
             <p className="vh-kicker">OPPORTUNITIES</p>
             <h2>Find your next opportunity</h2>
@@ -828,7 +805,11 @@ function EcosystemBand({ go }) {
             <p>Join VIBR today to showcase your work, meet collaborators, find opportunities and grow across Africa.</p>
             <button type="button" className="vh-join vh-join-lg" onClick={() => go("account-signup")}><ArrowLabel>Join VIBR</ArrowLabel></button>
           </div>
-          <HdImage className="vh-ecosystem-art" name="hero" alt="VIBR builder wearing purple headphones" width={688} height={1126} />
+          <picture className="vh-ecosystem-art">
+            <source type="image/avif" srcSet="/home/flagship/cta-woman-1x.avif 1x, /home/flagship/cta-woman-2x.avif 2x" />
+            <source type="image/webp" srcSet="/home/flagship/cta-woman-1x.webp 1x, /home/flagship/cta-woman-2x.webp 2x" />
+            <img src="/home/flagship/cta-woman-2x.webp" alt="African builder wearing headphones" width={768} height={1024} decoding="async" />
+          </picture>
         </article>
         <article className="vh-learn">
           <div className="vh-block-head">
@@ -1171,8 +1152,6 @@ export default function LandingPage({ navigate }) {
           </div>
         </section>
 
-        <DataBands go={go} searchFor={searchFor} tab={insightTab} setTab={setInsightTab} startups={startups} investors={investors} builders={builders} funding={funding} featured={featuredCards} opportunities={opportunityCards} people={peopleCards} donut={sectorDonut} />
-
         <section className="vh-band" aria-labelledby="vh-discover-title">
           <div className="vh-wrap">
             <div className="vh-block-head">
@@ -1194,6 +1173,8 @@ export default function LandingPage({ navigate }) {
             </div>
           </div>
         </section>
+
+        <DataBands go={go} searchFor={searchFor} tab={insightTab} setTab={setInsightTab} startups={startups} investors={investors} builders={builders} funding={funding} featured={featuredCards} opportunities={opportunityCards} people={peopleCards} donut={sectorDonut} />
 
         <section className="vh-band vh-band-last" aria-label="Featured projects and builders">
           <div className="vh-wrap vh-split">
@@ -1247,10 +1228,10 @@ export default function LandingPage({ navigate }) {
               <h2>Meet African builders</h2>
               <p className="vh-lede">Founders, creators, investors and operators building across the continent.</p>
               <div className="vh-people-grid">
-                {peopleCards.map(person => (
-                  <button type="button" key={person.id || person.name} className={selected === (person.id || person.name) ? "vh-person is-selected" : "vh-person"} aria-pressed={selected === (person.id || person.name)} onClick={() => setSelected(person.id || person.name)}>
+                {BUILDERS.map(person => (
+                  <button type="button" key={person.id} className={selected === person.id ? "vh-person is-selected" : "vh-person"} aria-pressed={selected === person.id} onClick={() => setSelected(person.id)}>
                     <span className="vh-person-frame">
-                      {person.avatar_url ? <img src={person.avatar_url} alt="" width={640} height={840} /> : <HdImage name={person.avatar} alt="" width={640} height={840} />}
+                      <HdImage name={person.avatar} alt="" width={1024} height={1024} />
                     </span>
                     <span className="vh-person-name">{person.name} <Verified /></span>
                     <span className="vh-person-role">{person.role}</span>
@@ -1258,12 +1239,12 @@ export default function LandingPage({ navigate }) {
                 ))}
               </div>
               <div className="vh-photo-row">
-                {peopleCards.map(person => (
-                  <button type="button" key={(person.id || person.name) + "-photo"} className={selected === (person.id || person.name) ? "vh-photo-ring is-selected" : "vh-photo-ring"} onClick={() => setSelected(person.id || person.name)} aria-label={person.name + ", real photo"}>
-                    {person.avatar_url ? <img src={person.avatar_url} alt="" width={512} height={512} /> : <HdImage name={person.photo} alt="" width={512} height={512} />}
+                {BUILDERS.map(person => (
+                  <button type="button" key={person.id + "-photo"} className={selected === person.id ? "vh-photo-ring is-selected" : "vh-photo-ring"} onClick={() => setSelected(person.id)} aria-label={person.name + ", real photo"}>
+                    <HdImage name={person.photo} alt="" width={512} height={512} />
                   </button>
                 ))}
-                <button type="button" className="vh-more-count" onClick={() => go("leaderboard")}>{plusLabel}</button>
+                <button type="button" className="vh-more-count" onClick={() => go("leaderboard")} aria-label="More builders"><b>{plusLabel}</b><small>More builders</small></button>
               </div>
               <button type="button" className="vh-soft-pill vh-people-cta" onClick={() => go("leaderboard")}><ArrowLabel>Explore people</ArrowLabel></button>
             </div>

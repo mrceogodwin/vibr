@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
       admin.from("posts").select("id", { count: "exact", head: true }),
       admin.from("collabs").select("id", { count: "exact", head: true }),
       admin.from("bounties").select("id", { count: "exact", head: true }).eq("status", "open"),
-      admin.from("challenges").select("id", { count: "exact", head: true }).in("status", ["upcoming", "live"]),
+      admin.from("challenges").select("id", { count: "exact", head: true }).in("status", ["open", "judging"]),
       admin.from("profiles").select("country").eq("role", "builder").limit(5000),
       resolve(admin.from("posts").select("id,tags").limit(1000)),
       resolve(admin.from("profiles").select("id,full_name,username,country,avatar_url,created_at,role").eq("role", "builder").order("created_at", { ascending: false }).limit(5)),
@@ -74,7 +74,7 @@ module.exports = async function handler(req, res) {
       resolve(
         admin.from("challenges")
           .select("id,title,description,prize,deadline,status,created_at")
-          .in("status", ["upcoming", "live"])
+          .in("status", ["open", "judging"])
           .order("created_at", { ascending: false })
           .limit(4)
       )
@@ -253,6 +253,16 @@ module.exports = async function handler(req, res) {
       opportunities: opportunityItems
     });
   } catch (error) {
-    return jsonError(res, error);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({
+      live: false,
+      error: String(error && error.message || "Homepage data is unavailable."),
+      stats: { builders: 0, projects: 0, collaborations: 0, opportunities: 0, countries: 0, growth: 0 },
+      showcasePhotos: [],
+      discover: { investors: 0, people: 0, sectors: [], countries: [], recentPeople: [], funding: { tracked: false } },
+      projects: [],
+      builders: [],
+      opportunities: []
+    });
   }
 };
